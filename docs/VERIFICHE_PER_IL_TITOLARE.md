@@ -14,7 +14,7 @@ Durante la ricostruzione del sito ho riletto tutti i testi e le tabelle prese da
 | IT.GMS | Riga «Peso» | La scheda PDF dice 230 / 250 / 380 kg (anche qui il modello da 15 kg salta a 380) | Conferma i pesi |
 | IT.GT | Dimensioni | Le schede PDF riportano 1210×750×1340 mm per tutti e tre i modelli, e 230 kg per GT20 e GT30 | Conferma, oppure le misure distinte dei modelli |
 | IT.KB | Scheda PDF | IT.KB08 senza potenza e capacità stampo di IT.KB04 e IT.KB08 mancanti (il PDF mostra solo i segnaposto «POWER» e «MOLD CAPACITY»). Il titolo della scheda PDF dice «Mod IT.BK» invece di IT.KB | Potenza di IT.KB08, capacità stampo di IT.KB04 e IT.KB08; conferma del nome IT.KB |
-| IT.MT e IT.SM | Tabelle | La scheda PDF di IT.MT coincide con il sito; non ho la scheda PDF di IT.SM | Scheda PDF di IT.SM, per verificare se coincide con quella di IT.MT |
+| IT.MT e IT.SM | Tabelle | Le schede PDF di IT.MT e IT.SM coincidono con il sito e sono identiche tra loro (potenze, pesi, dimensioni, tempi) | Conferma che i due prodotti hanno davvero gli stessi dati |
 
 ## 1b. Affermazioni nel testo Azienda da confermare
 

@@ -270,5 +270,6 @@ function contact_redirect_url(string $lang, bool $ok): string
 /** Real mailer used by contact.php. Returns false (never throws) when the host cannot send mail. */
 function contact_send_mail(string $to, string $subject, string $body, array $headers): bool
 {
-    return @mail($to, $subject, $body, $headers, '-f' . CONTACT_FROM);
+    // PHP 7.2+: an ARRAY of headers must be name => value; our headers are "Name: value" lines, so pass them as one CRLF-separated string.
+    return @mail($to, $subject, $body, implode("\r\n", $headers), '-f' . CONTACT_FROM);
 }

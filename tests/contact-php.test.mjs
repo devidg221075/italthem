@@ -201,3 +201,22 @@ test('default rate dir is per site and overridable', () => {
   const e = spawnSync('php', ['-r', "require 'server/contact-lib.php'; echo contact_rate_dir();"], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, ITALTHERM_RATE_DIR: '/x/y' } });
   assert.equal(e.stdout, '/x/y');
 });
+
+test('contact_send_mail() really calls PHP mail(): headers reach sendmail intact (regression: array headers fail on PHP 7.2+/8)', async () => {
+  const { mkdtempSync, writeFileSync, readFileSync, chmodSync, readdirSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const path = await import('node:path');
+  const dir = mkdtempSync(path.join(tmpdir(), 'italtherm-mail-'));
+  const out = path.join(dir, 'mail.eml');
+  const sm = path.join(dir, 'sendmail.sh');
+  writeFileSync(sm, `#!/bin/sh\ncat > "${out}"\n`);
+  chmodSync(sm, 0o755);
+  const code = `<?php require 'server/contact-lib.php'; $ok = contact_send_mail('info@ital-therm.it', 'Subject test', "Body line\\r\\n", ['From: no-reply@ital-therm.it', 'Reply-To: visitor@example.com', 'MIME-Version: 1.0']); echo $ok ? 'SENT' : 'FAILED';`;
+  const r = spawnSync('php', ['-d', `sendmail_path=${sm} -t`, '-r', code.replace(/^<\?php /, '')], { cwd: ROOT, encoding: 'utf8' });
+  assert.equal(r.stdout.trim(), 'SENT', r.stdout + r.stderr);
+  assert.ok(readdirSync(dir).includes('mail.eml'));
+  const eml = readFileSync(out, 'utf8');
+  assert.match(eml, /^To: info@ital-therm\.it/m);
+  assert.match(eml, /^Reply-To: visitor@example\.com/m);
+  assert.match(eml, /^Subject: Subject test/m);
+});
