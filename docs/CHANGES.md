@@ -530,3 +530,6 @@ Le schede erano appesantite da dati privati di Adobe Illustrator (`PieceInfo`, p
 
 ## Mittente delle email del modulo: info@ital-therm.it (4 dicembre)
 Su richiesta le email del modulo contatti escono ora da `info@ital-therm.it` (prima `no-reply@`), con `-f info@ital-therm.it` come mittente della busta. Reply-To resta l'indirizzo di chi scrive. SPF/DKIM vanno quindi verificati per `info@`, che deve esistere come casella sul dominio. Nota: mittente e destinatario coincidono, quindi alcuni provider possono segnalare il messaggio come sospetto se SPF/DKIM non sono a posto: prova di invio indispensabile dopo la pubblicazione.
+
+## Cartella release/ nel repository (4 dicembre)
+`dist/` è output di build e resta fuori da git (per questo non si trovava su GitHub). Aggiunta `release/` = copia di `dist/` pronta da caricare sull'hosting (182 file, ~12 MB, `.htaccess`, `contact.php` e `contact-lib.php` inclusi), con `LEGGIMI-CARICAMENTO.txt`. Si rigenera con `npm run release`.
