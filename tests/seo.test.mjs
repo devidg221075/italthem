@@ -199,12 +199,13 @@ test('/404.html is bilingual, noindex, with links, and is not in the sitemaps', 
   for (const f of ['sitemap-en.xml', 'sitemap-it.xml']) assert.ok(!read(f).includes('404'));
 });
 
-test('root language chooser has canonical and hreflang x-default', () => {
+test('root page opens the English site at once (meta refresh + script, no language choice) and keeps canonical and hreflang x-default', () => {
   const html = read('index.html');
   assert.equal(attr(html, /<link rel="canonical" href="([^"]*)"/), `${SITE_URL}/en/`);
   assert.ok(html.includes(`<link rel="alternate" hreflang="x-default" href="${SITE_URL}/en/">`));
   assert.ok(html.includes(`hreflang="it" href="${SITE_URL}/it/"`) && html.includes(`hreflang="en" href="${SITE_URL}/en/"`));
-  assert.ok(html.includes('http-equiv="refresh"') && html.includes('href="/en/"') && html.includes('href="/it/"'));
+  assert.ok(html.includes('http-equiv="refresh" content="0; url=en/"') && html.includes('location.replace("en/")'));
+  assert.ok(!html.includes('Italiano'), 'no language chooser');
 });
 
 // ---------------------------------------------------------------- sitemaps and robots

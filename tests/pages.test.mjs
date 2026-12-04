@@ -120,9 +120,9 @@ test('no Lorem ipsum, exactly one h1, language switch and image alt on every pag
   assert.ok(svc.includes('href="/en/services/italtherm-annealing-furnaces/" hreflang="en"'));
 });
 
-test('root page links to both languages', () => {
+test('root page goes straight to the English site (no language chooser)', () => {
   const html = read('index.html');
-  assert.ok(html.includes('http-equiv="refresh"') && html.includes('href="/en/"') && html.includes('href="/it/"'));
+  assert.ok(html.includes('http-equiv="refresh"') && html.includes('href="en/"') && !html.includes('href="/it/"'));
 });
 
 // Internal links must resolve.

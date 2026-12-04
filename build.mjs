@@ -13,7 +13,7 @@ import { buildSearchIndex } from './src/lib/search-index.mjs';
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(ROOT, 'dist');
 
-/** Language chooser at /. Canonical and x-default point at /en/ (the chooser meta-refreshes there). */
+/** Fallback for `/` when the server's own 301 to /en/ is not active (static hosts, file://): opens the English site at once, no language choice. */
 export function rootPage() {
   return `<!doctype html>
 <html lang="en">
@@ -21,7 +21,8 @@ export function rootPage() {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ITALTHERM</title>
-<meta http-equiv="refresh" content="0; url=/en/">
+<meta http-equiv="refresh" content="0; url=en/">
+<script>location.replace("en/")</script>
 <meta name="theme-color" content="${THEME_COLOR}">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/img/icon-192.png" type="image/png" sizes="192x192">
@@ -30,10 +31,9 @@ export function rootPage() {
 <link rel="alternate" hreflang="en" href="${SITE_URL}/en/">
 <link rel="alternate" hreflang="it" href="${SITE_URL}/it/">
 <link rel="alternate" hreflang="x-default" href="${SITE_URL}/en/">
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.6 system-ui,sans-serif;color:#112337;text-align:center}a{color:#204ce5;font-weight:600;margin:0 8px}</style>
 </head>
 <body>
-<main><h1>ITALTHERM</h1><p><a href="${esc('/en/')}" hreflang="en">English</a> · <a href="${esc('/it/')}" hreflang="it">Italiano</a></p></main>
+<h1><a href="en/" hreflang="en">ITALTHERM</a></h1>
 </body>
 </html>
 `;
