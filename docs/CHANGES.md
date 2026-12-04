@@ -502,3 +502,6 @@ Confermati identici alle schede: IT.AF (altre righe), IT.GMB, IT.GMS, IT.MT. Res
 - Titoli delle pagine servizio e indirizzi italiani con parole inglesi (`/it/servizi/gear-driven-…`): il titolo ora è tradotto, l'indirizzo no (cambiarlo richiederebbe un nuovo reindirizzamento).
 
 **Ortografia:** letto l'elenco delle parole rare di tutte le pagine italiane e inglesi: nessun refuso nuovo. Ortografia inglese uniformata all'americano nei miei testi (privacy: «authorized», «behavior»; etichetta «Catalog»), come i testi originali («aluminum», «optimized»).
+
+### Refusi sicuri corretti dopo la verifica (4 dicembre)
+IT.CC (EN): tolta la riga finale spuria «ItalTherm CONTINUOUS CASTING METAL MELTING FURNACE :». IT.CWA (EN): riunita la frase «for bright, oxide-free results» spezzata su due paragrafi. Contatti (EN): indirizzo «50/b» → «50/B». Regole in `scripts/extract-content.py` (`apply_text_fixes`, `RULES`) e voci in `content/corrections.json`. Restano da decidere: descrizione italiana di IT.CWA e pagina Azienda inglese.

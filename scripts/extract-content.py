@@ -89,6 +89,7 @@ RULES = [
     (r'ItalTherm ItalTherm Continuous Wire Annealing Furnace A ', 'ItalTherm Continuous Wire Annealing Furnace. A '),
     (r'ricottura filo ItalTherm Un sistema', 'ricottura filo ItalTherm. Un sistema'),
     (r'\b(Telefono|Phone) : ', r'\1: '),
+    (r'50/b(?=\n)', '50/B'),
 ]
 RULES = [(re.compile(a), b) for a, b in RULES]
 # (page file, section heading, raw text) -> corrected text, for corrections that need context
@@ -431,12 +432,25 @@ def apply_datasheet(pr, n, lang):
     return pr
 
 
+def apply_text_fixes(pr, n, lang):
+    """Two safe fixes in the English descriptions (see docs/CHANGES.md): a stray last line and a sentence split over two lines."""
+    file = 'content/%s/products/it-%s.json' % (lang, n)
+    old = pr['short']
+    if lang == 'en' and n == 'cc':
+        pr['short'] = '\n'.join(l for l in old.split('\n') if l.strip() != 'ItalTherm CONTINUOUS CASTING METAL MELTING FURNACE :')
+    if lang == 'en' and n == 'cwa':
+        pr['short'] = old.replace('for bright,\noxide-free', 'for bright, oxide-free')
+    if pr['short'] != old:
+        log(file, 'short', old, pr['short'])
+    return pr
+
+
 def main():
     en_hero = None
     for lang in ('en', 'it'):
         write_json('content/%s/site.json' % lang, SITE)
         for n in PRODUCTS:
-            write_json('content/%s/products/it-%s.json' % (lang, n), apply_datasheet(product(n, lang), n, lang))
+            write_json('content/%s/products/it-%s.json' % (lang, n), apply_text_fixes(apply_datasheet(product(n, lang), n, lang), n, lang))
         for html, slug in SERVICES:
             write_json('content/%s/services/%s.json' % (lang, slug), service(html, slug, lang))
         pages = []

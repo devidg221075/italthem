@@ -114,6 +114,12 @@
     "to": "10-20 CM/M"
   },
   {
+    "file": "content/en/products/it-cc.json",
+    "field": "short",
+    "from": "ItalTherm Continuous Casting Machine:\nA compact, versatile system for continuous casting of wires, strips, and tubes in precious metal alloys, featuring inert-gas closed-chamber melting, rapid shape change, and full metal discharge every batch.\nItalTherm CONTINUOUS CASTING METAL MELTING FURNACE :",
+    "to": "ItalTherm Continuous Casting Machine:\nA compact, versatile system for continuous casting of wires, strips, and tubes in precious metal alloys, featuring inert-gas closed-chamber melting, rapid shape change, and full metal discharge every batch."
+  },
+  {
     "file": "content/en/products/it-af.json",
     "field": "title",
     "from": "CONTROLLED ATMOSPHERE ANEALING FURNACE MODEL IT.AF",
@@ -238,6 +244,12 @@
     "field": "specs.rows[3].values[0]",
     "from": "NITROGENO / NITROGEN 2-3UM",
     "to": "NITROGENO / NITROGEN 2-3L/M"
+  },
+  {
+    "file": "content/en/products/it-cwa.json",
+    "field": "short",
+    "from": "ItalTherm Continuous Wire Annealing Furnace. A high-precision system for continuous annealing of precious-metal wires, offering uniform heating, controlled soaking, rapid water cooling, servo-regulated tension, and a hydrogen-rich protective atmosphere for bright,\noxide-free results.",
+    "to": "ItalTherm Continuous Wire Annealing Furnace. A high-precision system for continuous annealing of precious-metal wires, offering uniform heating, controlled soaking, rapid water cooling, servo-regulated tension, and a hydrogen-rich protective atmosphere for bright, oxide-free results."
   },
   {
     "file": "content/en/products/it-gt.json",
@@ -634,6 +646,12 @@
     "field": "sections[0].blocks[1].text",
     "from": "Phone : +39 0575 802485",
     "to": "Phone: +39 0575 802485"
+  },
+  {
+    "file": "content/en/pages.json#contact",
+    "field": "sections[0].blocks[4].text",
+    "from": "Viale S. Maria delle Vertighe, 50/b\nMonte San Savino 52048\n(AR) ITALY",
+    "to": "Viale S. Maria delle Vertighe, 50/B\nMonte San Savino 52048\n(AR) ITALY"
   },
   {
     "file": "content/en/pages.json#contact",
