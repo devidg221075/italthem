@@ -16,6 +16,14 @@ Durante la ricostruzione del sito ho riletto tutti i testi e le tabelle prese da
 | IT.KB | Scheda PDF | IT.KB08 senza potenza e capacità stampo di IT.KB04 e IT.KB08 mancanti (il PDF mostra solo i segnaposto «POWER» e «MOLD CAPACITY»). Il titolo della scheda PDF dice «Mod IT.BK» invece di IT.KB | Potenza di IT.KB08, capacità stampo di IT.KB04 e IT.KB08; conferma del nome IT.KB |
 | IT.MT e IT.SM | Tabelle | La scheda PDF di IT.MT coincide con il sito; non ho la scheda PDF di IT.SM | Scheda PDF di IT.SM, per verificare se coincide con quella di IT.MT |
 
+## 1b. Affermazioni nel testo Azienda da confermare
+
+| Affermazione | Dove | Cosa serve |
+|---|---|---|
+| «isolamento multistrato brevettato della bobina» | Azienda, sezione forni a induzione (IT e EN) | Conferma che esiste il brevetto; altrimenti va tolta la parola «brevettato» |
+| «+30% di velocità» / «30% faster heating» | Azienda, sezione forni a induzione | Conferma del dato e rispetto a cosa è calcolato |
+| «Frequenza adattiva», «funzionamento 24/7», «supporto tecnico specializzato» | Azienda | Conferma che sono caratteristiche vere di tutta la gamma |
+
 ## 2. Testi che non tornano con le tabelle
 
 | Prodotto | Cosa c'è ora | Cosa serve |
@@ -47,6 +55,7 @@ Durante la ricostruzione del sito ho riletto tutti i testi e le tabelle prese da
 |---|---|---|
 | Vantaggi (4 punti per prodotto) | Schede dei 10 prodotti diversi da IT.CC | Leggerli e dire se vanno bene. Ogni punto riformula una frase già presente nella descrizione del prodotto, senza numeri nuovi |
 | Traduzione italiana dei servizi | Le 4 pagine servizio e le tessere della home | Controllo di un madrelingua o di un tecnico (terminologia) |
+| Pagina Azienda in inglese | Pagina Azienda EN | Traduzione mia del testo italiano: controllo di un madrelingua inglese |
 | Informativa privacy | Pagina Privacy | Revisione di chi cura gli aspetti legali (consulente o DPO) |
 | Cookie policy | Pagina Cookie policy | Revisione di chi cura gli aspetti legali |
 

@@ -87,7 +87,10 @@ RULES = [
     (r'protettivaRobusto$', 'protettiva'), (r'^Design e funzionalità di sicurezza intelligenti$', 'Robusto design e funzionalità di sicurezza intelligenti'),
     (r'Protective AtmosphereRobust$', 'Protective Atmosphere'), (r'^Design and Smart Safety Features$', 'Robust Design and Smart Safety Features'),
     (r'ItalTherm ItalTherm Continuous Wire Annealing Furnace A ', 'ItalTherm Continuous Wire Annealing Furnace. A '),
-    (r'ricottura filo ItalTherm Un sistema', 'ricottura filo ItalTherm. Un sistema'),
+    # IT.CWA, Italian description (translated badly from the English): repeated name, "water cooling", "controlled soaking", "bright"
+    (r'^ItalTherm, il Forno continuo per ricottura filo ItalTherm Un sistema', 'Forno continuo per ricottura filo ItalTherm. Un sistema'),
+    (r'immersione controllata, raffreddamento rapido dell’acqua', 'mantenimento controllato, raffreddamento rapido in acqua'),
+    (r'per colori brillanti, risultati senza ossidi', 'per superfici brillanti e risultati privi di ossidi'),
     (r'\b(Telefono|Phone) : ', r'\1: '),
     (r'50/b(?=\n)', '50/B'),
 ]
@@ -445,6 +448,50 @@ def apply_text_fixes(pr, n, lang):
     return pr
 
 
+# English "About us" aligned to the Italian page (the original English page is a short summary; the Italian one is the full text).
+# Draft translation of the Italian text; the claim "patented multilayer coil insulation" is in the Italian original and must be confirmed.
+ABOUT_EN = {
+    'lead': 'ITALTHERM is an Italian company specializing in the design and supply of high-technology machinery for the melting, heat treatment and continuous casting of precious metals.',
+    'sections': [
+        ('ITALTHERM', 'Advanced Technologies for Melting and Processing Precious Metals', [
+            ('p', 'Founded by a team of experienced engineers and skilled technicians from the jewelry industry, the company combines industrial expertise and innovation to offer reliable, precise, made-to-measure solutions for refineries, jewelry manufacturers and precious metal industries.')]),
+        ('Our solutions', 'Medium-Frequency Induction Melting Furnaces', [
+            ('p', 'Developed specifically for gold, silver, platinum and palladium, ITALTHERM furnaces guarantee:'),
+            ('list', ['Contact-free melting: induction technology that eliminates contamination and preserves the purity of the metal.',
+                      'Ultra-precise temperature control (±1°C) for high-value alloys.',
+                      'Adaptive frequency to optimize the melting of metals with different melting points.',
+                      'Tilt-pour and vacuum options for oxidation-free pours, ideal for jewelry alloys and investment bars.',
+                      'Superior efficiency (+30% speed) and continuous operation thanks to the patented multilayer coil insulation.'])]),
+        ('Our solutions', 'Continuous Casting Machines', [
+            ('p', 'Designed to produce wires, tubes and strips in precious metals without oxidation, our machines offer:'),
+            ('list', ['Quick change of the casting section (<10 minutes) from strip to tube or wire.',
+                      'Controlled atmosphere with protective gas to prevent oxidation and preserve the quality of the metal.',
+                      'Protection of graphite crucibles and molds, ensuring complete discharge of the molten metal and longer component life.'])]),
+        ('Our solutions', 'High-Temperature Heat Treatment Furnaces', [
+            ('p', 'ITALTHERM completes its range with:'),
+            ('list', ['Furnaces for annealing and deoxidation of metals',
+                      'Belt furnaces for chain soldering',
+                      'Controlled-atmosphere thermal systems for delicate, high-precision processes'])]),
+        ('ITALTHERM', 'Why Choose ITALTHERM', [
+            ('p', 'These technologies ensure thermal uniformity, repeatability and consistent results in processing.'),
+            ('list', ['Technical expertise built directly in the precious metals sector',
+                      'Solutions designed to maximize purity, efficiency and production continuity',
+                      'Modular, customizable machinery designed for 24/7 operation',
+                      'Specialized technical support focused on the customer\'s needs'])]),
+    ],
+}
+
+
+def apply_about_en(pg):
+    file = 'content/en/pages.json#about'
+    old = json.dumps([pg['lead'], pg['sections']], ensure_ascii=False)
+    pg['lead'] = ABOUT_EN['lead']
+    pg['sections'] = [{'kicker': k, 'heading': h, 'blocks': [({'type': 'list', 'items': v} if t == 'list' else {'type': t, 'text': v}) for t, v in bl]}
+                      for k, h, bl in ABOUT_EN['sections']]
+    log(file, 'sections', 'original English summary page', 'translation of the Italian page (see docs/CHANGES.md)')
+    return pg
+
+
 def main():
     en_hero = None
     for lang in ('en', 'it'):
@@ -458,6 +505,8 @@ def main():
             pg = page(slug, lang, en_hero)
             if lang == 'en' and slug == 'home':
                 en_hero = {b['text'] for b in pg['sections'][0]['blocks'] if b['type'] != 'list'}
+            if lang == 'en' and slug == 'about':
+                pg = apply_about_en(pg)
             pages.append(pg)
         write_json('content/%s/pages.json' % lang, pages)
     write_json('content/corrections.json', LOG)

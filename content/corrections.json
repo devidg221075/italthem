@@ -636,6 +636,12 @@
     "to": "ITALTHERM is an Italian company specializing in high-technology systems for melting, casting, and heat treatment of precious metals. Founded by a team of experienced engineers and high skilled technicians, we provide reliable, precise, and customizable equipment for refineries, jewelry manufacturers, and bullion producers."
   },
   {
+    "file": "content/en/pages.json#about",
+    "field": "sections",
+    "from": "original English summary page",
+    "to": "translation of the Italian page (see docs/CHANGES.md)"
+  },
+  {
     "file": "content/en/pages.json#products",
     "field": "meta_description",
     "from": "high‑technology systems for melting, casting, and heat treatment of precious metals.",
@@ -843,7 +849,7 @@
     "file": "content/it/products/it-cwa.json",
     "field": "short",
     "from": "ItalTherm, il Forno continuo per ricottura filo ItalTherm Un sistema ad alta precisione per la ricottura continua di fili di metalli preziosi, che offre riscaldamento uniforme, immersione controllata, raffreddamento rapido dell’acqua, tensione servo-regolata e un’atmosfera protettiva ricca di idrogeno per colori brillanti, risultati senza ossidi.",
-    "to": "ItalTherm, il Forno continuo per ricottura filo ItalTherm. Un sistema ad alta precisione per la ricottura continua di fili di metalli preziosi, che offre riscaldamento uniforme, immersione controllata, raffreddamento rapido dell’acqua, tensione servo-regolata e un’atmosfera protettiva ricca di idrogeno per colori brillanti, risultati senza ossidi."
+    "to": "Forno continuo per ricottura filo ItalTherm. Un sistema ad alta precisione per la ricottura continua di fili di metalli preziosi, che offre riscaldamento uniforme, mantenimento controllato, raffreddamento rapido in acqua, tensione servo-regolata e un’atmosfera protettiva ricca di idrogeno per superfici brillanti e risultati privi di ossidi."
   },
   {
     "file": "content/it/products/it-cwa.json",

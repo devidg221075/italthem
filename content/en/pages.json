@@ -140,35 +140,36 @@
   {
     "slug": "about",
     "title": "About",
-    "lead": "ITALTHERM is an Italian company specializing in high-technology systems for melting, casting, and heat treatment of precious metals.",
+    "lead": "ITALTHERM is an Italian company specializing in the design and supply of high-technology machinery for the melting, heat treatment and continuous casting of precious metals.",
     "meta_description": "ITALTHERM is an Italian company specializing in high-technology systems for melting, casting, and heat treatment of precious metals. Founded by a team of experienced engineers and high skilled technicians, we provide reliable, precise, and customizable equipment for refineries, jewelry manufacturers, and bullion producers.",
     "old_path": "/italtherm-is-an-italian-company-specializing-in-high-technology-systems-for-melting-casting-and-heat-treatment-of-precious-metals/",
     "sections": [
       {
         "kicker": "ITALTHERM",
-        "heading": "Advanced Solutions for Precious Metal Processing",
+        "heading": "Advanced Technologies for Melting and Processing Precious Metals",
         "blocks": [
           {
             "type": "p",
-            "text": "Founded by a team of experienced engineers and high skilled technicians, we provide reliable, precise, and customizable equipment for refineries, jewelry manufacturers, and bullion producers."
+            "text": "Founded by a team of experienced engineers and skilled technicians from the jewelry industry, the company combines industrial expertise and innovation to offer reliable, precise, made-to-measure solutions for refineries, jewelry manufacturers and precious metal industries."
           }
         ]
       },
       {
         "kicker": "Our solutions",
-        "heading": "Melting Furnaces",
+        "heading": "Medium-Frequency Induction Melting Furnaces",
         "blocks": [
           {
             "type": "p",
-            "text": "Medium-frequency induction furnaces engineered for gold, silver, platinum, and palladium."
+            "text": "Developed specifically for gold, silver, platinum and palladium, ITALTHERM furnaces guarantee:"
           },
           {
             "type": "list",
             "items": [
-              "Contact-free, contamination-free melting",
-              "Temperature precision ±1°C",
-              "Tilt-pour and vacuum options",
-              "30% faster heating, continuous 24/7 operation"
+              "Contact-free melting: induction technology that eliminates contamination and preserves the purity of the metal.",
+              "Ultra-precise temperature control (±1°C) for high-value alloys.",
+              "Adaptive frequency to optimize the melting of metals with different melting points.",
+              "Tilt-pour and vacuum options for oxidation-free pours, ideal for jewelry alloys and investment bars.",
+              "Superior efficiency (+30% speed) and continuous operation thanks to the patented multilayer coil insulation."
             ]
           }
         ]
@@ -179,32 +180,32 @@
         "blocks": [
           {
             "type": "p",
-            "text": "Flexible systems for oxidation-free production of strips, tubes, and wires."
+            "text": "Designed to produce wires, tubes and strips in precious metals without oxidation, our machines offer:"
           },
           {
             "type": "list",
             "items": [
-              "Section change in under 10 minutes",
-              "Protective gas atmosphere",
-              "Full graphite mold protection"
+              "Quick change of the casting section (<10 minutes) from strip to tube or wire.",
+              "Controlled atmosphere with protective gas to prevent oxidation and preserve the quality of the metal.",
+              "Protection of graphite crucibles and molds, ensuring complete discharge of the molten metal and longer component life."
             ]
           }
         ]
       },
       {
         "kicker": "Our solutions",
-        "heading": "Heat Treatment Ovens",
+        "heading": "High-Temperature Heat Treatment Furnaces",
         "blocks": [
           {
             "type": "p",
-            "text": "Controlled-atmosphere thermal systems for:"
+            "text": "ITALTHERM completes its range with:"
           },
           {
             "type": "list",
             "items": [
-              "Annealing",
-              "Deoxidation",
-              "Chain soldering (belt furnaces)"
+              "Furnaces for annealing and deoxidation of metals",
+              "Belt furnaces for chain soldering",
+              "Controlled-atmosphere thermal systems for delicate, high-precision processes"
             ]
           }
         ]
@@ -220,10 +221,10 @@
           {
             "type": "list",
             "items": [
-              "Italian engineering and industry expertise",
-              "High-purity, high-efficiency performance",
-              "Modular and customizable systems",
-              "Built for continuous industrial use"
+              "Technical expertise built directly in the precious metals sector",
+              "Solutions designed to maximize purity, efficiency and production continuity",
+              "Modular, customizable machinery designed for 24/7 operation",
+              "Specialized technical support focused on the customer's needs"
             ]
           }
         ]
