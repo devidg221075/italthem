@@ -30,7 +30,7 @@ test('valid input: mailer called once, fixed recipient, Reply-To visitor', () =>
   assert.equal(mails.length, 1);
   assert.equal(mails[0].to, 'info@ital-therm.it');
   const h = mails[0].headers.join('\n');
-  assert.match(h, /^From: .*no-reply@ital-therm\.it/m);
+  assert.match(h, /^From: .*info@ital-therm\.it/m);
   assert.match(h, /^Reply-To: mario@example\.com$/m);
   assert.match(h, /charset=UTF-8/i);
   assert.equal(mails[0].subject, '[ital-therm.it] Request from Mario Rossi');
@@ -211,7 +211,7 @@ test('contact_send_mail() really calls PHP mail(): headers reach sendmail intact
   const sm = path.join(dir, 'sendmail.sh');
   writeFileSync(sm, `#!/bin/sh\ncat > "${out}"\n`);
   chmodSync(sm, 0o755);
-  const code = `<?php require 'server/contact-lib.php'; $ok = contact_send_mail('info@ital-therm.it', 'Subject test', "Body line\\r\\n", ['From: no-reply@ital-therm.it', 'Reply-To: visitor@example.com', 'MIME-Version: 1.0']); echo $ok ? 'SENT' : 'FAILED';`;
+  const code = `<?php require 'server/contact-lib.php'; $ok = contact_send_mail('info@ital-therm.it', 'Subject test', "Body line\\r\\n", ['From: info@ital-therm.it', 'Reply-To: visitor@example.com', 'MIME-Version: 1.0']); echo $ok ? 'SENT' : 'FAILED';`;
   const r = spawnSync('php', ['-d', `sendmail_path=${sm} -t`, '-r', code.replace(/^<\?php /, '')], { cwd: ROOT, encoding: 'utf8' });
   assert.equal(r.stdout.trim(), 'SENT', r.stdout + r.stderr);
   assert.ok(readdirSync(dir).includes('mail.eml'));

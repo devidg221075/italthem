@@ -8,7 +8,7 @@ if (PHP_SAPI !== 'cli' && isset($_SERVER['SCRIPT_FILENAME']) && realpath($_SERVE
 }
 
 const CONTACT_TO = 'info@ital-therm.it';          // fixed: never read from the request
-const CONTACT_FROM = 'no-reply@ital-therm.it';
+const CONTACT_FROM = 'info@ital-therm.it';
 const CONTACT_RATE_MAX = 3;                       // accepted submissions per IP ...
 const CONTACT_RATE_WINDOW = 3600;                 // ... per hour
 const CONTACT_PRODUCTS = [

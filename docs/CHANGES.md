@@ -527,3 +527,6 @@ Tre livelli, tutti verificati: (1) **server Apache:** `/` → 301 diretto a `/en
 
 ## PDF delle schede: da 62 MB a 3,7 MB, senza perdite (4 dicembre)
 Le schede erano appesantite da dati privati di Adobe Illustrator (`PieceInfo`, pagina di lavoro nascosta) che non servono alla lettura né alla stampa: IT.SM 34 MB → 223 KB, IT.AF 21 MB → 419 KB, le altre 9 da 1,2–1,9 MB → 170–480 KB. Rimossi solo quei dati e ricompattato il file: immagini e testo non sono toccati. Verifica su tutti gli 11 file: 1 pagina, testo estratto identico, pagina resa a 110 dpi identica pixel per pixel. Gli originali restano nella cronologia git (e sul sito attuale). Se il titolare modifica una scheda in Illustrator, conviene salvarla senza "Conserva funzionalità di modifica di Illustrator".
+
+## Mittente delle email del modulo: info@ital-therm.it (4 dicembre)
+Su richiesta le email del modulo contatti escono ora da `info@ital-therm.it` (prima `no-reply@`), con `-f info@ital-therm.it` come mittente della busta. Reply-To resta l'indirizzo di chi scrive. SPF/DKIM vanno quindi verificati per `info@`, che deve esistere come casella sul dominio. Nota: mittente e destinatario coincidono, quindi alcuni provider possono segnalare il messaggio come sospetto se SPF/DKIM non sono a posto: prova di invio indispensabile dopo la pubblicazione.
