@@ -37,7 +37,7 @@ export const T = {
     prev: 'Previous machine',
     next: 'Next machine',
     machines: 'Featured machines',
-    catalogue: 'Catalogue',
+    catalogue: 'Catalog',
     allSystems: (n) => `All ${n} systems`,
     whatWeDo: 'What we do',
     phone: 'Phone',

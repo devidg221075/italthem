@@ -483,3 +483,22 @@ Il titolare ha inviato le schede PDF (16 file, 10 prodotti diversi: ripetute pi�
 - **IT.BF:** camera di riscaldamento 1000(L)×60(W)×30(H) MM e dimensioni 3970(L)×550(W)×1448(H) MM («6o», «3o» e «sso» erano 60, 30 e 550).
 - **IT.AF:** zona di riscaldamento 400×300×150 MM (AF400) e 600×300×150 MM (AF600): nella scheda il testo è bianco quasi invisibile, quindi **da confermare**.
 Confermati identici alle schede: IT.AF (altre righe), IT.GMB, IT.GMS, IT.MT. Restano così nelle schede PDF stesse (quindi non sono errori del sito): FM e GMB con dati uguali, GMS con 380 kg, GT con stesse dimensioni, IT.BF «Gas protettivo 880°C/80MIN», KB08 senza potenza, titolo «Mod IT.BK». Il documento `docs/VERIFICHE_PER_IL_TITOLARE.md` è stato aggiornato.
+
+## Verifica completa IT/EN contro il sito online (4 dicembre)
+
+**Lingua predefinita:** aprendo il dominio ora il server risponde con un reindirizzamento 301 diretto da `/` a `/en/` (prima c'era solo una pagina di scelta lingua con refresh lato client). Regola in `server/.htaccess.tpl`, un solo passaggio da qualsiasi schema/host (http, www); testata in `tests/seo.test.mjs`. La pagina di scelta resta come riserva per server che ignorano le regole.
+
+**Confronto con https://ital-therm.it/** (38 pagine scaricate, 4.245 righe): il contenuto online coincide con la copia da cui è stato estratto; ogni riga di testo è presente nella pagina corrispondente del nuovo sito. Differenze solo volute: servizi tradotti in italiano, refusi e dati corretti (schede PDF), e il testo segnaposto «Lorem Ipsum» online in una pagina servizio, non riportato.
+
+**Indirizzi del sito vecchio:** controllati 73 indirizzi della mappa online. Mancavano 33 reindirizzamenti, ora aggiunti: il nuovo indirizzo inglese di IT.CWA (`/product/continuous-wire-annealing/`, il precedente era `anealing`), le 22 pagine «tag» dei prodotti (EN e IT, ognuna porta al prodotto) e gli 11 PDF delle schede nel vecchio percorso `wp-content/uploads/...` (ora vanno a `/assets/docs/<prodotto>.pdf`). Risultato: 73 su 73 portano a una pagina esistente, in un solo passaggio.
+
+**Controlli tecnici sul sito costruito:** 4.483 riferimenti (link, immagini, script, ancore) su 44 pagine, 0 rotti; nessuna immagine senza `alt`; 21 coppie di pagine IT/EN con la stessa struttura e `hreflang` reciproci corretti (4 scarti spiegati sotto); un solo titolo duplicato («Cookie policy | ITALTHERM», uguale in IT e EN); titoli e descrizioni presenti e di lunghezza adatta; sitemap EN/IT con 21 pagine ciascuna.
+
+**Differenze tra italiano e inglese nei testi originali (non è la stessa pagina tradotta):**
+- **Azienda:** l'inglese è una versione breve (171 parole) dell'italiana (353). L'italiano ha frasi che l'inglese non ha: «Frequenza adattiva…», «isolamento multistrato **brevettato** della bobina», «Supporto tecnico specializzato…», e l'ultimo elenco «Perché scegliere» è diverso. Anche il paragrafo iniziale e il testo introduttivo differiscono.
+- **IT.CWA:** descrizione italiana tradotta male dall'inglese («raffreddamento rapido **dell'acqua**» invece di «in acqua», «**colori** brillanti» invece di «superfici brillanti», «ItalTherm, il Forno continuo per ricottura filo ItalTherm» con il nome ripetuto). In inglese la frase «for bright, / oxide-free results» è spezzata su due righe (due paragrafi).
+- **IT.CC (EN):** riga finale spuria «ItalTherm CONTINUOUS CASTING METAL MELTING FURNACE :» nella scheda Descrizione.
+- **Contatti:** il modulo italiano nell'originale chiedeva «Azienda» e aveva un CAPTCHA, quello inglese no (ora il campo Azienda è facoltativo in entrambe le lingue); indirizzo «50/b» in inglese e «50/B» in italiano.
+- Titoli delle pagine servizio e indirizzi italiani con parole inglesi (`/it/servizi/gear-driven-…`): il titolo ora è tradotto, l'indirizzo no (cambiarlo richiederebbe un nuovo reindirizzamento).
+
+**Ortografia:** letto l'elenco delle parole rare di tutte le pagine italiane e inglesi: nessun refuso nuovo. Ortografia inglese uniformata all'americano nei miei testi (privacy: «authorized», «behavior»; etichetta «Catalog»), come i testi originali («aluminum», «optimized»).

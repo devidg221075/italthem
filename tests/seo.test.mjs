@@ -292,8 +292,12 @@ test('new URLs: https apex is 200 with no hop; http/www and missing trailing sla
     assert.equal(follow(rules, 'http', 'ital-therm.it', p.url, 'https').hops, 0, p.url);
     assert.equal(follow(rules, 'http', 'ital-therm.it', p.url.replace(/\/$/, ''), 'https').hops, 1, 'slash rule only');
   }
-  assert.equal(follow(rules, 'https', 'ital-therm.it', '/').hops, 0);
-  assert.equal(follow(rules, 'http', 'ital-therm.it', '/').hops, 1);
+  // the domain root opens the English home in ONE hop, from any scheme/host
+  for (const [scheme, host] of ORIGINS) {
+    const r = follow(rules, scheme, host, '/');
+    assert.equal(r.hops, 1, `${scheme}://${host}/`);
+    assert.deepEqual(r.final, { scheme: 'https', host: 'ital-therm.it', path: '/en/' });
+  }
   assert.equal(follow(rules, 'https', 'ital-therm.it', '/assets/css/site.css').status, 200);
   assert.equal(follow(rules, 'https', 'ital-therm.it', '/en/no-such-dir').hops, 0, 'unknown paths are left to 404');
 });
@@ -424,5 +428,22 @@ test('php -l is still clean', () => {
   for (const f of ['server/contact-lib.php', 'server/contact.php']) {
     const r = spawnSync('php', ['-l', f], { cwd: ROOT, encoding: 'utf8' });
     assert.equal(r.status, 0, r.stdout + r.stderr);
+  }
+});
+
+test('live-site URLs found in the current sitemap (renamed CWA slug, product tags, old PDF paths) reach their new page in one hop', () => {
+  const rules = parseRules(htaccess);
+  const cases = [
+    ['/product/continuous-wire-annealing/', '/en/products/it-cwa/'],
+    ['/product-tag/manual-tiltingit-mt/', '/en/products/it-mt/'],
+    ['/it/product-tag/manual-tiltingit-mt/', '/it/prodotti/it-mt/'],
+    ['/product-tag/annealing-furnaces', '/en/products/it-af/'],
+    ['/wp-content/uploads/2026/05/GRAINS PRODUCTION SYSTEM IT.GMS.pdf', '/assets/docs/it-gms.pdf'],
+    ['/wp-content/uploads/2026/05/AUTOMATIC-BULLION-BARS-PRODUCTION-SYSTEM-Mod-IT.BK_.pdf', '/assets/docs/it-kb.pdf'],
+  ];
+  for (const [from, to] of cases) {
+    const r = follow(rules, 'https', 'ital-therm.it', from);
+    assert.equal(r.hops, 1, from);
+    assert.equal(r.final.path, to, from);
   }
 });

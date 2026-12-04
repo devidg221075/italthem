@@ -13,6 +13,18 @@ export const DEMO_GONE = ['blog-grid', 'faqs', 'projects-gird', 'pricing', 'cart
 /** Demo pages that map to a real page instead: slug -> canonical page key. `home` was the theme's home copy; the continuous-casting draft duplicated "About us". */
 export const DEMO_MOVED = { home: 'home', 'italtherm-continuous-casting-machine': 'about' };
 
+/** Old WordPress product-tag slug -> product slug. */
+export const PRODUCT_TAGS = {
+  'automatic-bullion-bars-production-system-mod-it-kb': 'it-kb', 'continuous-casting-machines-it-cc': 'it-cc', 'annealing-furnaces': 'it-af',
+  'controlled-atmosphere-belt-furnace-model-it-bf': 'it-bf', 'continuous-wire-annealing': 'it-cwa',
+  'gear-driven-tilting-metal-melting-furnace-model-it-gt': 'it-gt', 'grains-production-system-it-gms': 'it-gms',
+  'grains-production-system-model-it-gmb': 'it-gmb', 'manual-tiltingit-mt': 'it-mt', 'static-metal-melting-furnace-it-sm': 'it-sm',
+  'vacuum-flake-production-system-it-fm': 'it-fm',
+};
+
+/** The shop renamed the English URL of IT.CWA after the content was captured ("anealing" -> "annealing"): both must redirect. */
+export const EXTRA_MOVED = [{ from: '/product/continuous-wire-annealing/', slug: 'it-cwa' }];
+
 const norm = (p) => (p === '/' ? p : p.replace(/\/+$/, ''));
 
 /**
@@ -33,8 +45,20 @@ export function buildRedirects(contents) {
     for (const s of c.services) if (s.old_path) add(s.old_path, serviceUrl(s, lang));
     const prefix = lang === 'en' ? '/' : '/it/';
     add(`${prefix}product-category/ital-therm/`, pageUrl('products', lang));
+    // "tag" archives of the old shop: each one listed a single product (the AF tag is "annealing-furnaces")
+    for (const [tag, slug] of Object.entries(PRODUCT_TAGS)) {
+      const p = c.products.find((x) => x.slug === slug);
+      add(`${prefix}product-tag/${tag}/`, p ? productUrl(p, lang) : pageUrl('products', lang));
+    }
     for (const slug of DEMO_GONE) add(`${prefix}${slug}/`);
     for (const [slug, key] of Object.entries(DEMO_MOVED)) add(`${prefix}${slug}/`, pageUrl(key, lang));
+  }
+  for (const x of EXTRA_MOVED) add(x.from, productUrl(contents.en.products.find((p) => p.slug === x.slug), 'en'));
+  // The old data-sheet PDFs (wp-content/uploads/...) now live in /assets/docs/<product>.pdf
+  for (const p of contents.en.products) {
+    if (!p.pdf) continue;
+    const from = decodeURIComponent(new URL(p.pdf).pathname);
+    if (!out.has(norm(from))) out.set(norm(from), { from, to: `/assets/docs/${p.slug}.pdf`, status: 301 });
   }
   return [...out.values()];
 }
@@ -42,7 +66,10 @@ export function buildRedirects(contents) {
 const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 function rule(r) {
-  const re = `^${escRe(r.from.replace(/^\/+/, '').replace(/\/+$/, ''))}/?$`;
+  const pdf = /\.pdf$/i.test(r.from);
+  // a space inside a RewriteRule pattern needs escaping: `.` matches it just as well
+  const body = escRe(r.from.replace(/^\/+/, '').replace(/\/+$/, '')).replace(/ /g, '.');
+  const re = pdf ? `^${body}$` : `^${body}/?$`;
   // Absolute https targets: any scheme or host reaches the final canonical URL in one hop, and a TLS-terminating proxy cannot downgrade it.
   return r.status === 410 ? `RewriteRule ${re} - [G,L]` : `RewriteRule ${re} ${SITE_URL}${r.to}? [R=301,L]`;
 }

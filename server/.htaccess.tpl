@@ -40,6 +40,10 @@ RewriteEngine On
 # catch what is left (already-new URLs requested over http or www).
 # {{REDIRECTS}}
 
+# The domain root opens the site in English (default language, as the old WordPress home): one hop to /en/, any scheme or host.
+# dist/index.html (language chooser, meta refresh to /en/) stays as the fallback for servers that ignore these rules.
+RewriteRule ^$ https://ital-therm.it/en/ [R=301,L]
+
 # Built directories (/en/products, /it/prodotti/it-cc ...) get their trailing slash here, with an absolute https target
 # (instead of mod_dir's DirectorySlash, which builds the scheme from the proxy-facing request). Only fires when the
 # directory has an index.html, and its target ends in "/" so it cannot loop.
