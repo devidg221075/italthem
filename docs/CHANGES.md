@@ -533,3 +533,6 @@ Su richiesta le email del modulo contatti escono ora da `info@ital-therm.it` (pr
 
 ## Cartella release/ nel repository (4 dicembre)
 `dist/` è output di build e resta fuori da git (per questo non si trovava su GitHub). Aggiunta `release/` = copia di `dist/` pronta da caricare sull'hosting (182 file, ~12 MB, `.htaccess`, `contact.php` e `contact-lib.php` inclusi), con `LEGGIMI-CARICAMENTO.txt`. Si rigenera con `npm run release`.
+
+## Confronto con il sito online (18 dicembre)
+Nuovo documento `docs/CONFRONTO_SITO_ONLINE.md` (71 pagine online confrontate con il nuovo sito). Unica correzione: titolo sezione servizi della home italiana "Services" → "Servizi" (`content/it/pages.json`; se si rigenera con l'estrattore va rifatta). `release/` rigenerata.
