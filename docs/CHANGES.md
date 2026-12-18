@@ -536,3 +536,8 @@ Su richiesta le email del modulo contatti escono ora da `info@ital-therm.it` (pr
 
 ## Confronto con il sito online (18 dicembre)
 Nuovo documento `docs/CONFRONTO_SITO_ONLINE.md` (71 pagine online confrontate con il nuovo sito). Unica correzione: titolo sezione servizi della home italiana "Services" → "Servizi" (`content/it/pages.json`; se si rigenera con l'estrattore va rifatta). `release/` rigenerata.
+
+## Home e Contatti: testi dal sito online riportati (18 dicembre)
+- **Home (en/it):** le 4 schede dei servizi mostrano la prima frase della pagina servizio (come l'anteprima del sito online, che però era troncata a metà frase), limitata a 4 righe; `src/lib/views.mjs`, `assets/css/site.css` (`.svt p`).
+- **Contatti (en/it):** aggiunta la frase introduttiva originale ("Please complete the form (required)…" / "Si prega di compilare il modulo (obbligatorio)…") come campo `intro` di `content/*/pages.json`, mostrata sopra il testo già presente nel riquadro del modulo.
+- **Azienda inglese:** non aggiunto l'elenco puntato online: le stesse informazioni sono già nel testo allineato all'italiano (corretto quanto scritto in `docs/CONFRONTO_SITO_ONLINE.md`).

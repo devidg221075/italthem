@@ -72,7 +72,7 @@ function homeBody(content, lang) {
 
   const svc = `<section class="sc flush"><div class="w"><div class="hd"><div><div class="ey">${esc(t.whatWeDo)}</div><h2>${esc(section(home, 2).heading)}</h2></div></div><div class="svt">${services.map((s) => {
     const ph = SERVICE_PHOTOS[s.slug];
-    return `<a href="${serviceUrl(s, lang)}"><div class="im">${ph ? img(photo(byCode(products, ph.code), ph.image), '', { sizes: SIZES.service }) : ''}</div><h3>${esc(s.title)}</h3></a>`;
+    return `<a href="${serviceUrl(s, lang)}"><div class="im">${ph ? img(photo(byCode(products, ph.code), ph.image), '', { sizes: SIZES.service }) : ''}</div><h3>${esc(s.title)}</h3><p>${esc((s.body || '').split('\n')[0])}</p></a>`;
   }).join('')}</div></div></section>`;
 
   const abt = `<section class="sc flush"><div class="w"><div class="hd"><div><div class="ey">${esc(aboutIntro.kicker)}</div><h2>${esc(aboutIntro.heading)}</h2></div><a class="btn b2" href="${pageUrl('about', lang)}">${esc(t.readMore)}</a></div>${(aboutIntro.blocks || []).filter((b) => b.type === 'p').map((b) => `<p class="lead" style="max-width:62ch;font-size:18px;color:var(--body)">${esc(b.text)}</p>`).join('')}</div></section>`;
@@ -270,7 +270,7 @@ function contactBody(content, lang) {
   }).join('');
   const map = `<div class="map" data-embed="${esc(mapEmbed(site, lang))}" data-title="${esc(`${c.mapTitle}: ${site.address}`)}"><div class="mp">${icon('pin')}<address>${esc(site.name)}<br>${esc(site.address)}</address><div class="row"><button class="btn b1 mlb" type="button" hidden>${esc(c.mapLoad)}</button><a class="btn b2" href="${esc(mapLink(site))}" target="_blank" rel="noopener">${esc(c.map)}</a></div><p class="mn">${esc(c.mapNote)}</p></div></div>`;
   return `<section class="ct-h"><div class="w"><p class="kick"><i aria-hidden="true"></i><span>${esc(page.title)}</span></p><h1>${esc(c.title)}</h1><p class="sub">${esc(c.sub)}</p></div>${bannerPhoto(content.products, BANNER_CONTACT)}</section>
-<section class="ct-b"><div class="w"><div class="cw"><div class="side">${side}${map}</div><div class="fcard"><h2>${esc(c.formTitle)}</h2>${page.lead ? `<p class="fl-lead">${esc(page.lead).replace(/\n/g, '<br>')}</p>` : ''}${formHtml}</div></div><p class="ct-t">${c.tags.map((x) => esc(x)).join('<i aria-hidden="true"></i>')}</p></div></section>`;
+<section class="ct-b"><div class="w"><div class="cw"><div class="side">${side}${map}</div><div class="fcard"><h2>${esc(c.formTitle)}</h2>${page.lead ? `<p class="fl-lead">${esc([page.intro, page.lead].filter(Boolean).join('\n')).replace(/\n/g, '<br>')}</p>` : ''}${formHtml}</div></div><p class="ct-t">${c.tags.map((x) => esc(x)).join('<i aria-hidden="true"></i>')}</p></div></section>`;
 }
 
 /** Privacy notice and cookie policy share one layout. `[[privacy]]` links to the privacy notice. */

@@ -242,6 +242,7 @@
   {
     "slug": "contact",
     "title": "Contact Us",
+    "intro": "Please complete the form (required) below to contact Us. Thank you",
     "lead": "Please fill out the form below to request information or an estimate of costs. We will answer back as soon as possible.\nPlease fill out all required fields.",
     "meta_description": "Please complete the form (required) below to contact Us. Thank you",
     "old_path": "/contact-us/",

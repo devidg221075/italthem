@@ -237,6 +237,7 @@
   {
     "slug": "contact",
     "title": "Contatti",
+    "intro": "Si prega di compilare il modulo (obbligatorio) qui sotto per contattarci. Grazie.",
     "lead": "Compila questo modulo per richiedere informazioni o preventivi. Sarai ricontattato prima possibile.\nTi preghiamo di compilare tutti i campi obbligatori.",
     "meta_description": "Contattaci. Si prega di compilare il modulo (obbligatorio) qui sotto per contattarci. Grazie.",
     "old_path": "/it/contattaci/",
