@@ -541,3 +541,6 @@ Nuovo documento `docs/CONFRONTO_SITO_ONLINE.md` (71 pagine online confrontate co
 - **Home (en/it):** le 4 schede dei servizi mostrano la prima frase della pagina servizio (come l'anteprima del sito online, che però era troncata a metà frase), limitata a 4 righe; `src/lib/views.mjs`, `assets/css/site.css` (`.svt p`).
 - **Contatti (en/it):** aggiunta la frase introduttiva originale ("Please complete the form (required)…" / "Si prega di compilare il modulo (obbligatorio)…") come campo `intro` di `content/*/pages.json`, mostrata sopra il testo già presente nel riquadro del modulo.
 - **Azienda inglese:** non aggiunto l'elenco puntato online: le stesse informazioni sono già nel testo allineato all'italiano (corretto quanto scritto in `docs/CONFRONTO_SITO_ONLINE.md`).
+
+## Rimossi 4 file .whl finiti nel repository per errore (19 dicembre)
+Quattro pacchetti Python (`lxml`, `packaging`, `pikepdf`, `pillow`, ~15 MB) erano finiti nella radice del repository per un `pip download` di prova. Rimossi e aggiunto `*.whl` a `.gitignore`. Nessun effetto sul sito.
