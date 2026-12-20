@@ -708,7 +708,7 @@ final class Admin
             fwrite($o, "\xEF\xBB\xBF");
             fputcsv($o, ['Data', 'Lingua', 'Nome', 'Azienda', 'Email', 'Telefono', 'Prodotto', 'Messaggio', 'Stato', 'Nota']);
             foreach ($this->db->all('SELECT * FROM requests ORDER BY id DESC') as $r) {
-                fputcsv($o, [View::dt($r['created_at']), $r['lang'], $r['name'], $r['company'], $r['email'], $r['phone'], $r['product'], $r['message'], $r['status'], $r['note']]);
+                fputcsv($o, array_map(static fn ($v) => preg_match('/^[=+\-@\t\r]/', (string) $v) ? "'" . $v : $v, [View::dt($r['created_at']), $r['lang'], $r['name'], $r['company'], $r['email'], $r['phone'], $r['product'], $r['message'], $r['status'], $r['note']]));
             }
             return;
         }
@@ -787,6 +787,7 @@ final class Admin
     // ------------------------------------------------------------------ redirects (custom, applied on publish)
     private function r_redirects(): void
     {
+        $this->requireAdmin();
         if ($this->post()) {
             if (isset($_POST['del'])) {
                 $this->db->run('DELETE FROM redirects WHERE id=?', [(int) $_POST['del']]);
@@ -794,8 +795,8 @@ final class Admin
             }
             $from = '/' . ltrim(trim((string) $_POST['from']), '/');
             $to = trim((string) $_POST['to']);
-            if (!preg_match('#^/[A-Za-z0-9/_.%~-]*$#', $from) || !preg_match('{^(/[A-Za-z0-9/_.%~?=&#-]*|https://[^\s]+)$}', $to)) {
-                throw new \InvalidArgumentException('Indirizzi non validi: usa percorsi come /vecchia-pagina/ e una destinazione come /it/prodotti/ oppure https://…');
+            if (!preg_match('#^/[A-Za-z0-9/_.%~-]*$#', $from) || preg_match('#^/(admin|_app)(/|$)#i', $from) || !preg_match('{^/(?!/)[A-Za-z0-9/_.%~?=&#-]*$}', $to)) {
+                throw new \InvalidArgumentException('Indirizzi non validi: usa percorsi come /vecchia-pagina/ e una destinazione interna al sito come /it/prodotti/');
             }
             $this->db->upsert('redirects', ['from_path' => $from, 'to_path' => $to, 'code' => in_array((int) $_POST['code'], [301, 302, 410], true) ? (int) $_POST['code'] : 301, 'note' => trim((string) $_POST['note']), 'created_at' => gmdate('Y-m-d H:i:s')], ['from_path']);
             $this->store->revision('redirect', $from, '', 'create', ['from' => $from, 'to' => $to], $this->user, "$from → $to");

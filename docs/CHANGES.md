@@ -568,3 +568,11 @@ Quattro pacchetti Python (`lxml`, `packaging`, `pikepdf`, `pillow`, ~15 MB) eran
 - **Archivio richieste**: `contact.php` ora salva ogni richiesta valida nel database (non quelle del campo trappola anti-spam), solo se il pannello è installato; l'email resta il canale principale.
 - **Contatore visite**: disattivato di default; si attiva da Statistiche (aggiunge `assets/js/hit.js` alle pagine alla pubblicazione). **Da fare prima di attivarlo**: l'informativa privacy/cookie dichiara «nessuna analisi statistica» e va aggiornata dal titolare/consulente.
 - `package.json`: lo script `release` ora assembla anche `_app/`, `admin/`, `hit.php`, i contenuti di partenza e il codice di installazione (`scripts/assemble-release.mjs`).
+
+## Back office: correzioni dalla revisione di sicurezza (20 dicembre)
+- **Redirect/.htaccess**: il «vecchio indirizzo» dei prodotti, servizi e pagine ora accetta solo percorsi semplici (prima un a-capo poteva inserire direttive Apache); `Redirects::rule()` elimina i caratteri di controllo; l'unione del blocco PHP di cPanel in `.htaccess` conserva solo le righe dei gestori PHP.
+- **Redirect nel pannello**: riservati agli amministratori, destinazione solo interna al sito (niente più reindirizzamenti verso siti esterni), vietato `/admin` e `/_app` come origine.
+- **Contatore visite**: conta solo se attivato e solo per pagine realmente pubblicate (niente righe a caso nel database).
+- **Esportazione CSV richieste**: neutralizzate le celle che iniziano con `= + - @` (formule in Excel).
+- **assets/.htaccess** (nuovo, nel pacchetto): nessun file `.php` eseguibile dentro `assets/`. Lo script di assemblaggio esclude `config.php`, `.bak`, `.sqlite` dal pacchetto.
+- `Store::savePage` valida lo slug anche per l'importazione zip.

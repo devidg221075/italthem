@@ -20,6 +20,15 @@ final class Publisher
         if (!isset($files['en/index.html'], $files['it/index.html'])) {
             throw new \RuntimeException('Rendering incompleto: pagine principali mancanti, pubblicazione annullata.');
         }
+        if ($this->store->setting('stats_enabled', '0') === '1') {
+            // Optional cookie-less visit counter: one tiny script that posts the page path to /hit.php.
+            foreach ($files as $rel => $content) {
+                if (str_ends_with($rel, '.html') && $rel !== '404.html' && str_contains($content, '</body>')) {
+                    $files[$rel] = str_replace('</body>', '<script src="/assets/js/hit.js" defer></script></body>', $content);
+                }
+            }
+            $files['assets/js/hit.js'] = "(function(){try{var p=location.pathname;if(/^\\/(en|it)\\//.test(p)&&navigator.sendBeacon){navigator.sendBeacon('/hit.php?p='+encodeURIComponent(p));}}catch(e){}})();\n";
+        }
         $written = 0;
         foreach ($files as $rel => $content) {
             if ($rel === '.htaccess') {
@@ -80,7 +89,18 @@ final class Publisher
         }
         $old = (string) file_get_contents($cur);
         if (preg_match_all('/^# php -- BEGIN cPanel-generated handler.*?# php -- END cPanel-generated handler, do not edit\R?/ms', $old, $m) && $m[0]) {
-            $new = rtrim($new) . "\n\n" . implode("\n", $m[0]);
+            // keep only what cPanel itself writes: comments, IfModule wrappers and php handlers for .php-like extensions
+            $keep = [];
+            foreach ($m[0] as $blk) {
+                foreach (preg_split('/\R/', $blk) as $line) {
+                    $ok = preg_match('/^\s*#/', $line) || preg_match('{^\s*</?IfModule(\s+[!a-z_]+)?>\s*$}i', $line)
+                        || preg_match('{^\s*(AddHandler|SetHandler)\s+(application/x-httpd-[a-z0-9_-]+|"?proxy:[^\s"]+"?|[a-z0-9_-]*lsphp[a-z0-9_-]*)(\s+\.(php[0-9]*|phtml|phps))*\s*$}i', $line);
+                    if ($ok) {
+                        $keep[] = $line;
+                    }
+                }
+            }
+            $new = rtrim($new) . "\n\n" . implode("\n", $keep) . "\n";
         }
         @copy($cur, $cur . '.bak');
         return $new;

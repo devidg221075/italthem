@@ -116,6 +116,9 @@ final class Redirects
     /** One RewriteRule line. */
     private static function rule(array $r): string
     {
+        // never let a line break (or any control character) open a new .htaccess directive
+        $r['from'] = (string) preg_replace('/[\x00-\x1F\x7F]+/', '', (string) $r['from']);
+        $r['to'] = (string) preg_replace('/[\x00-\x20\x7F]+/', '', (string) ($r['to'] ?? ''));
         $pdf = (bool) preg_match('/\.pdf\z/i', $r['from']);
         $trimmed = (string) preg_replace('~/+\z~', '', (string) preg_replace('~^/+~', '', $r['from']));
         // a space inside a RewriteRule pattern needs escaping: `.` matches it just as well

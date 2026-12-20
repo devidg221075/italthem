@@ -4,7 +4,7 @@ import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 
 const R = 'release';
-const skip = (src) => !/(^|\/)(\.DS_Store|Thumbs\.db)$/.test(src);
+const skip = (src) => !/(^|\/)(\.DS_Store|Thumbs\.db|config\.php|install-code\.txt|[^/]*\.(bak|sqlite))$/.test(src);
 
 rmSync(R, { recursive: true, force: true });
 cpSync('dist', R, { recursive: true, filter: skip });
@@ -19,6 +19,9 @@ for (const f of readdirSync('content')) {
   if (f === 'original' || f === 'corrections.json') continue;
   cpSync(join('content', f), join(dc, f), { recursive: true });
 }
+
+// Uploads can never be executed as scripts, whatever their name.
+writeFileSync(join(R, 'assets/.htaccess'), '<FilesMatch "\\.(php[0-9]?|phtml|phar)$">\n  <IfModule mod_authz_core.c>\n    Require all denied\n  </IfModule>\n  <IfModule !mod_authz_core.c>\n    Order allow,deny\n    Deny from all\n  </IfModule>\n</FilesMatch>\n');
 
 // One-time install code (the wizard asks for it; it is deleted when the installation completes).
 writeFileSync(join(R, '_app/install-code.txt'), randomBytes(6).toString('hex') + '\n');

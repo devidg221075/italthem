@@ -509,20 +509,20 @@ final class Admin
             . ($new ? '<div class="card"><label class="f">Indirizzo (uguale nelle due lingue)</label><input type="text" name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" required placeholder="es. assistenza-tecnica"></div>' : '')
             . '<div class="grid g2">';
         foreach (['it' => 'Italiano', 'en' => 'English'] as $l => $ln) {
-            $t = $p['i18n'][$l] ?? ['title' => '', 'lead' => '', 'intro' => null, 'meta_description' => '', 'sections' => [], 'extra' => [], 'form' => null, 'status' => 'draft'];
+            $t = $p['i18n'][$l] ?? ['title' => '', 'lead' => '', 'intro' => null, 'meta_description' => '', 'sections' => [], 'extra' => [], 'form' => null, 'status' => 'ready'];
             $h .= '<div class="card"><div class="lang-h"><i>' . strtoupper($l) . '</i>' . $ln . '</div><label class="f">Titolo</label><input type="text" name="title_' . $l . '" value="' . self::h($t['title']) . '">'
                 . '<label class="f">Sottotitolo / introduzione</label><textarea name="lead_' . $l . '" rows="3">' . self::h($t['lead'] ?? '') . '</textarea>'
                 . ($t['intro'] !== null ? '<label class="f">Frase introduttiva del modulo</label><textarea name="intro_' . $l . '" rows="2">' . self::h($t['intro']) . '</textarea>' : '')
                 . ($custom ? '<label class="f">Voce di menu (facoltativa)</label><input type="text" name="menu_' . $l . '" value="' . self::h($t['extra']['menu_label'] ?? '') . '">' : '')
                 . '<label class="f">Descrizione per Google (meta description)</label><textarea name="meta_' . $l . '" rows="3">' . self::h($t['meta_description'] ?? '') . '</textarea>'
                 . '<label class="f">Stato traduzione</label>' . $this->statusSelect("status_$l", $t['status'])
-                . '<h3>Sezioni e blocchi</h3><input type="hidden" id="sections_' . $l . '" name="sections_' . $l . '" value="' . View::json($t['sections']) . '"><div class="tree-ed" data-input="#sections_' . $l . '" data-schema="' . View::json(self::SECTION_SCHEMA) . '"></div>';
+                . '<h3>Sezioni e blocchi</h3><input type="hidden" id="sections_' . $l . '" name="sections_' . $l . '" value="' . View::json($t['sections']) . '"><div class="tree-ed" data-input="#sections_' . $l . '" data-root="sections" data-schema="' . View::json(self::SECTION_SCHEMA) . '"></div>';
             if ($t['form'] !== null) {
                 $h .= '<h3>Etichette del modulo</h3><input type="hidden" id="form_' . $l . '" name="form_' . $l . '" value="' . View::json($t['form']) . '"><div class="tree-ed" data-input="#form_' . $l . '"></div>';
             }
             $h .= '</div>';
         }
-        $h .= '</div><div class="sticky"><a class="btn" href="' . self::h($this->url('pages')) . '">Annulla</a>' . ($custom && !$new ? '<button class="btn d" name="do" value="delete" formnovalidate onclick="return confirm(\'Eliminare la pagina in entrambe le lingue?\')">Elimina pagina</button>' : '') . '<button class="btn p">Salva pagina</button></div></form>';
+        $h .= '</div><div class="sticky"><a class="btn" href="' . self::h($this->url('pages')) . '">Annulla</a>' . ($custom && !$new ? '<button class="btn d" name="do" value="delete" formnovalidate data-confirm="Eliminare la pagina in entrambe le lingue?">Elimina pagina</button>' : '') . '<button class="btn p">Salva pagina</button></div></form>';
         $this->page($new ? 'Nuova pagina' : 'Pagina · ' . ($p['i18n']['it']['title'] ?? $slug), $h, $new ? '' : '<a class="btn" href="' . self::h($this->url('history', ['entity' => 'page', 'key' => $slug])) . '">Cronologia</a>');
     }
 
@@ -576,7 +576,7 @@ final class Admin
             $h .= '<div class="card"><div class="lang-h"><i>' . strtoupper($l) . '</i>' . $ln . '</div><label class="f">Titolo</label><input type="text" name="title_' . $l . '" value="' . self::h($t['title']) . '">'
                 . '<label class="f">Testo di anteprima (card nella home)</label><textarea name="body_' . $l . '" rows="5">' . self::h($t['body']) . '</textarea>'
                 . '<label class="f">Stato traduzione</label>' . $this->statusSelect("status_$l", $t['status'])
-                . '<h3>Contenuto della pagina</h3><input type="hidden" id="blocks_' . $l . '" name="blocks_' . $l . '" value="' . View::json($t['blocks']) . '"><div class="tree-ed" data-input="#blocks_' . $l . '" data-schema="' . View::json(self::SECTION_SCHEMA) . '"></div></div>';
+                . '<h3>Contenuto della pagina</h3><input type="hidden" id="blocks_' . $l . '" name="blocks_' . $l . '" value="' . View::json($t['blocks']) . '"><div class="tree-ed" data-input="#blocks_' . $l . '" data-root="blocks" data-schema="' . View::json(self::SECTION_SCHEMA) . '"></div></div>';
         }
         $h .= '</div><div class="sticky"><a class="btn" href="' . self::h($this->url('services')) . '">Annulla</a><button class="btn p">Salva servizio</button></div></form>';
         if (!$new && $this->user['role'] === 'admin') {
@@ -708,7 +708,7 @@ final class Admin
             fwrite($o, "\xEF\xBB\xBF");
             fputcsv($o, ['Data', 'Lingua', 'Nome', 'Azienda', 'Email', 'Telefono', 'Prodotto', 'Messaggio', 'Stato', 'Nota']);
             foreach ($this->db->all('SELECT * FROM requests ORDER BY id DESC') as $r) {
-                fputcsv($o, [View::dt($r['created_at']), $r['lang'], $r['name'], $r['company'], $r['email'], $r['phone'], $r['product'], $r['message'], $r['status'], $r['note']]);
+                fputcsv($o, array_map(static fn ($v) => preg_match('/^[=+\-@\t\r]/', (string) $v) ? "'" . $v : $v, [View::dt($r['created_at']), $r['lang'], $r['name'], $r['company'], $r['email'], $r['phone'], $r['product'], $r['message'], $r['status'], $r['note']]));
             }
             return;
         }
@@ -738,6 +738,11 @@ final class Admin
     // ------------------------------------------------------------------ stats
     private function r_stats(): void
     {
+        if ($this->post() && isset($_POST['stats_toggle'])) {
+            $this->requireAdmin();
+            $this->store->setSetting('stats_enabled', !empty($_POST['stats_on']) ? '1' : '0');
+            $this->go('stats', [], 'Impostazione salvata. Pubblica il sito per applicarla.');
+        }
         $days = in_array((int) ($_GET['d'] ?? 30), [7, 30, 90], true) ? (int) ($_GET['d'] ?? 30) : 30;
         $since = gmdate('Y-m-d', time() - $days * 86400);
         $per = $this->db->all('SELECT day, SUM(hits) h FROM page_hits WHERE day>=? GROUP BY day ORDER BY day', [$since]);
@@ -749,7 +754,10 @@ final class Admin
         }
         $max = max(1, ...array_values($series));
         $total = array_sum($series);
-        $h = '<div class="card"><div class="row sp"><div><div class="mut sm">Visualizzazioni di pagina</div><div class="kpi">' . number_format($total, 0, ',', '.') . '</div></div><div class="row">';
+        $on = $this->store->setting('stats_enabled', '0') === '1';
+        $h = '<div class="card"><form method="post" class="row wrap">' . $this->csrf() . '<label><input type="checkbox" name="stats_on" value="1"' . ($on ? ' checked' : '') . '> Attiva il contatore di visite (anonimo, senza cookie)</label><input type="hidden" name="stats_toggle" value="1"><button class="btn s">Salva</button></form>'
+            . '<p class="mut sm">Attenzione: l’informativa privacy/cookie del sito oggi dichiara «nessuna analisi statistica». Prima di attivarlo fai verificare e aggiornare quei testi (Testi → Privacy e cookie).</p></div>'
+            . '<div class="card"><div class="row sp"><div><div class="mut sm">Visualizzazioni di pagina</div><div class="kpi">' . number_format($total, 0, ',', '.') . '</div></div><div class="row">';
         foreach ([7, 30, 90] as $d) {
             $h .= '<a class="btn s' . ($d === $days ? ' p' : '') . '" href="' . self::h($this->url('stats', ['d' => $d])) . '">' . $d . ' giorni</a>';
         }
@@ -779,6 +787,7 @@ final class Admin
     // ------------------------------------------------------------------ redirects (custom, applied on publish)
     private function r_redirects(): void
     {
+        $this->requireAdmin();
         if ($this->post()) {
             if (isset($_POST['del'])) {
                 $this->db->run('DELETE FROM redirects WHERE id=?', [(int) $_POST['del']]);
@@ -786,8 +795,8 @@ final class Admin
             }
             $from = '/' . ltrim(trim((string) $_POST['from']), '/');
             $to = trim((string) $_POST['to']);
-            if (!preg_match('#^/[A-Za-z0-9/_.%~-]*$#', $from) || !preg_match('#^(/[A-Za-z0-9/_.%~?=&#-]*|https://[^\s]+)$#', $to)) {
-                throw new \InvalidArgumentException('Indirizzi non validi: usa percorsi come /vecchia-pagina/ e una destinazione come /it/prodotti/ oppure https://…');
+            if (!preg_match('#^/[A-Za-z0-9/_.%~-]*$#', $from) || preg_match('#^/(admin|_app)(/|$)#i', $from) || !preg_match('{^/(?!/)[A-Za-z0-9/_.%~?=&#-]*$}', $to)) {
+                throw new \InvalidArgumentException('Indirizzi non validi: usa percorsi come /vecchia-pagina/ e una destinazione interna al sito come /it/prodotti/');
             }
             $this->db->upsert('redirects', ['from_path' => $from, 'to_path' => $to, 'code' => in_array((int) $_POST['code'], [301, 302, 410], true) ? (int) $_POST['code'] : 301, 'note' => trim((string) $_POST['note']), 'created_at' => gmdate('Y-m-d H:i:s')], ['from_path']);
             $this->store->revision('redirect', $from, '', 'create', ['from' => $from, 'to' => $to], $this->user, "$from → $to");

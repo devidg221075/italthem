@@ -88,7 +88,7 @@
         parent.appendChild(o);
       } else { leaf(parent, key, val, set); }
     }
-    render(box, node, function () {}, null, 0);
+    render(box, node, function () {}, ctx.root || null, 0);
     return box;
   }
   var ROOTS = [];
@@ -97,7 +97,7 @@
     var input = $(host.dataset.input); var data; try { data = JSON.parse(input.value); } catch (e) { data = {}; }
     var schema = host.dataset.schema ? JSON.parse(host.dataset.schema) : {};
     var root = { input: input, data: data }; ROOTS.push(root);
-    host.appendChild(build(data, { schema: schema }));
+    host.appendChild(build(data, { schema: schema, root: host.dataset.root || null }));
   });
   $$('form').forEach(function (f) { f.addEventListener('submit', sync); });
 

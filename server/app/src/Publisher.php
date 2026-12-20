@@ -89,7 +89,18 @@ final class Publisher
         }
         $old = (string) file_get_contents($cur);
         if (preg_match_all('/^# php -- BEGIN cPanel-generated handler.*?# php -- END cPanel-generated handler, do not edit\R?/ms', $old, $m) && $m[0]) {
-            $new = rtrim($new) . "\n\n" . implode("\n", $m[0]);
+            // keep only what cPanel itself writes: comments, IfModule wrappers and php handlers for .php-like extensions
+            $keep = [];
+            foreach ($m[0] as $blk) {
+                foreach (preg_split('/\R/', $blk) as $line) {
+                    $ok = preg_match('/^\s*#/', $line) || preg_match('{^\s*</?IfModule(\s+[!a-z_]+)?>\s*$}i', $line)
+                        || preg_match('{^\s*(AddHandler|SetHandler)\s+(application/x-httpd-[a-z0-9_-]+|"?proxy:[^\s"]+"?|[a-z0-9_-]*lsphp[a-z0-9_-]*)(\s+\.(php[0-9]*|phtml|phps))*\s*$}i', $line);
+                    if ($ok) {
+                        $keep[] = $line;
+                    }
+                }
+            }
+            $new = rtrim($new) . "\n\n" . implode("\n", $keep) . "\n";
         }
         @copy($cur, $cur . '.bak');
         return $new;

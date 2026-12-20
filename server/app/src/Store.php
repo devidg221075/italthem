@@ -153,8 +153,20 @@ final class Store
         return $p;
     }
 
+    /** Old URLs end up in .htaccess rules: only plain URL paths are accepted. */
+    private static function checkOldPaths(array $p): void
+    {
+        foreach ($p['i18n'] ?? [] as $t) {
+            $o = $t['old_path'] ?? null;
+            if ($o !== null && $o !== '' && !preg_match('{^/[A-Za-z0-9/_.%~-]*$}', (string) $o)) {
+                throw new \InvalidArgumentException('Vecchio indirizzo non valido: usa un percorso come /vecchia-pagina/ (solo lettere, numeri e / _ . - ~ %).');
+            }
+        }
+    }
+
     public function saveProduct(array $p, ?array $user, string $action = 'update'): void
     {
+        self::checkOldPaths($p);
         $slug = (string) $p['slug'];
         if (!preg_match('/^[a-z0-9][a-z0-9-]{1,78}$/', $slug)) {
             throw new \InvalidArgumentException('Slug non valido (solo minuscole, numeri e trattini).');
@@ -221,6 +233,7 @@ final class Store
 
     public function saveService(array $s, ?array $user, string $action = 'update'): void
     {
+        self::checkOldPaths($s);
         $slug = (string) $s['slug'];
         if (!preg_match('/^[a-z0-9][a-z0-9-]{1,118}$/', $slug)) {
             throw new \InvalidArgumentException('Slug non valido.');
@@ -279,6 +292,10 @@ final class Store
     public function savePage(array $pg, ?array $user, string $action = 'update'): void
     {
         $slug = (string) $pg['slug'];
+        if (!in_array($slug, self::FIXED_PAGES, true) && !self::validCustomSlug($slug)) {
+            throw new \InvalidArgumentException('Indirizzo di pagina non valido: usa solo lettere minuscole, numeri e trattini.');
+        }
+        self::checkOldPaths($pg);
         $exists = (bool) $this->db->val('SELECT 1 FROM pages WHERE slug=?', [$slug]);
         $this->db->tx(function () use ($pg, $slug, $user) {
             $this->db->upsert('pages', ['slug' => $slug, 'sort_order' => (int) ($pg['sort'] ?? 0), 'updated_at' => self::now()], ['slug']);
