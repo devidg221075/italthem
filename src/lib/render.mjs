@@ -21,8 +21,8 @@ const LOGO_H = 44;
 const logo = (cls = 'lgo', lazy = false) => `<img class="${cls}" src="/assets/img/italtherm.svg" width="${Math.round(LOGO_H * 724 / 183)}" height="${LOGO_H}" alt="ItalTherm" decoding="async"${lazy ? ' loading="lazy"' : ''}>`;
 
 const UI = {
-  en: { main: 'Main', menu: 'Open menu', close: 'Close menu', contact: 'Contact', privacy: 'Privacy', home: 'Italtherm home', lang: 'Language', notice: 'Notice', noticeText: 'This site does not use tracking or advertising cookies.', noticeLink: 'Read the privacy notice.', sub: 'Open the products menu' },
-  it: { main: 'Principale', menu: 'Apri menu', close: 'Chiudi menu', contact: 'Contatti', privacy: 'Privacy', home: 'Italtherm home', lang: 'Lingua', notice: 'Avviso', noticeText: 'Questo sito non usa cookie di tracciamento o pubblicitari.', noticeLink: 'Leggi l’informativa sulla privacy.', sub: 'Apri il menu prodotti' },
+  en: { main: 'Main', menu: 'Open menu', close: 'Close menu', contact: 'Contact', privacy: 'Privacy', home: 'Italtherm home', lang: 'Language', notice: 'Notice', noticeText: 'This site does not use tracking or advertising cookies.', noticeLink: 'Read the privacy notice', noticeCookies: 'cookie policy', sub: 'Open the products menu' },
+  it: { main: 'Principale', menu: 'Apri menu', close: 'Chiudi menu', contact: 'Contatti', privacy: 'Privacy', home: 'Italtherm home', lang: 'Lingua', notice: 'Avviso', noticeText: 'Questo sito non usa cookie di tracciamento o pubblicitari.', noticeLink: 'Leggi l’informativa sulla privacy', noticeCookies: 'cookie policy', sub: 'Apri il menu prodotti' },
 };
 
 const tel = (p) => `tel:${p.replace(/[^+\d]/g, '')}`;
@@ -105,7 +105,7 @@ function footer(lang, slug, site, products, cta, menuPages) {
 /** Cookie notice: markup is `hidden`; site.js reveals it until the visitor presses OK (cookie it_notice). */
 function notice(lang) {
   const ui = UI[lang];
-  return `<div class="nb" role="region" aria-label="${esc(ui.notice)}" hidden><p>${esc(ui.noticeText)} <a href="${pageUrl('privacy', lang)}">${esc(ui.noticeLink)}</a></p><button type="button">OK</button></div>`;
+  return `<div class="nb" role="region" aria-label="${esc(ui.notice)}" hidden><p>${esc(ui.noticeText)} <a href="${pageUrl('privacy', lang)}">${esc(ui.noticeLink)}</a> · <a href="${pageUrl('cookies', lang)}">${esc(ui.noticeCookies)}</a>.</p><button type="button">OK</button></div>`;
 }
 
 /**

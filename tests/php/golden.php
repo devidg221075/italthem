@@ -7,7 +7,7 @@
 // \Italtherm\Render\Site::build() from the repository's content/ folder, using as "now" the date found in
 // dist/sitemap.xml (<lastmod>), and compares every produced file with dist/. Prints a summary with the first
 // differing line of each mismatch and exits non-zero on any difference. Files that Site::build() does not
-// produce (assets/, contact*.php) are not compared, but every other file of dist/ must have been produced.
+// produce (assets/, contact*.php, favicon.ico) are not compared, but every other file of dist/ must have been produced.
 declare(strict_types=1);
 
 require __DIR__ . '/../../server/app/Render/load-from-files.php';
@@ -93,7 +93,7 @@ foreach ($it as $f) {
     if (str_starts_with($rel, 'assets/') && !preg_match('~^assets/search-(en|it)\.json$~', $rel)) {
         continue;
     }
-    if (in_array($rel, ['contact.php', 'contact-lib.php'], true)) {
+    if (in_array($rel, ['contact.php', 'contact-lib.php', 'favicon.ico'], true)) {
         continue;
     }
     if (!array_key_exists($rel, $files)) {

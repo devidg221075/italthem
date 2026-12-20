@@ -217,6 +217,7 @@ final class Seo
         $type = $page['type'] ?? null;
         $out[] = self::meta('robots', $type === 'notfound' ? 'noindex,follow' : 'index,follow');
         $out[] = self::meta('theme-color', self::THEME_COLOR);
+        $out[] = '<link rel="icon" href="/favicon.ico" sizes="any">';
         $out[] = '<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">';
         $out[] = '<link rel="icon" href="/assets/img/icon-192.png" type="image/png" sizes="192x192">';
         $out[] = '<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">';

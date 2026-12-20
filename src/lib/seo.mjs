@@ -142,6 +142,7 @@ export function seoHead(page, lang, ctx = {}) {
     out.push(meta('robots', 'index,follow'));
   }
   out.push(meta('theme-color', THEME_COLOR));
+  out.push('<link rel="icon" href="/favicon.ico" sizes="any">');
   out.push('<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">');
   out.push('<link rel="icon" href="/assets/img/icon-192.png" type="image/png" sizes="192x192">');
   out.push('<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">');

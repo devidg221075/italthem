@@ -24,6 +24,7 @@ export function rootPage() {
 <meta http-equiv="refresh" content="0; url=en/">
 <script>location.replace("en/")</script>
 <meta name="theme-color" content="${THEME_COLOR}">
+<link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/img/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
@@ -60,6 +61,7 @@ export async function build(outDir = DIST, options = {}) {
   const SRC_IMG = path.join(ROOT, 'assets/img/src');
   await cp(path.join(ROOT, 'assets'), path.join(outDir, 'assets'), { recursive: true, filter: (f) => f !== SRC_IMG });
   for (const l of ['en', 'it']) await writeFile(path.join(outDir, `assets/search-${l}.json`), JSON.stringify(buildSearchIndex(contents[l], l)));
+  await copyFile(path.join(ROOT, 'assets/img/favicon.ico'), path.join(outDir, 'favicon.ico'));
   for (const f of ['contact.php', 'contact-lib.php']) await copyFile(path.join(ROOT, 'server', f), path.join(outDir, f));
   return pages;
 }

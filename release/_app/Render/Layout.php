@@ -14,8 +14,8 @@ final class Layout
     private const LOGO_H = 44;
 
     private const UI = [
-        'en' => ['main' => 'Main', 'menu' => 'Open menu', 'close' => 'Close menu', 'contact' => 'Contact', 'privacy' => 'Privacy', 'home' => 'Italtherm home', 'lang' => 'Language', 'notice' => 'Notice', 'noticeText' => 'This site does not use tracking or advertising cookies.', 'noticeLink' => 'Read the privacy notice.', 'sub' => 'Open the products menu'],
-        'it' => ['main' => 'Principale', 'menu' => 'Apri menu', 'close' => 'Chiudi menu', 'contact' => 'Contatti', 'privacy' => 'Privacy', 'home' => 'Italtherm home', 'lang' => 'Lingua', 'notice' => 'Avviso', 'noticeText' => 'Questo sito non usa cookie di tracciamento o pubblicitari.', 'noticeLink' => 'Leggi l’informativa sulla privacy.', 'sub' => 'Apri il menu prodotti'],
+        'en' => ['main' => 'Main', 'menu' => 'Open menu', 'close' => 'Close menu', 'contact' => 'Contact', 'privacy' => 'Privacy', 'home' => 'Italtherm home', 'lang' => 'Language', 'notice' => 'Notice', 'noticeText' => 'This site does not use tracking or advertising cookies.', 'noticeLink' => 'Read the privacy notice', 'noticeCookies' => 'cookie policy', 'sub' => 'Open the products menu'],
+        'it' => ['main' => 'Principale', 'menu' => 'Apri menu', 'close' => 'Chiudi menu', 'contact' => 'Contatti', 'privacy' => 'Privacy', 'home' => 'Italtherm home', 'lang' => 'Lingua', 'notice' => 'Avviso', 'noticeText' => 'Questo sito non usa cookie di tracciamento o pubblicitari.', 'noticeLink' => 'Leggi l’informativa sulla privacy', 'noticeCookies' => 'cookie policy', 'sub' => 'Apri il menu prodotti'],
     ];
 
     public function __construct(private readonly Context $ctx)
@@ -199,7 +199,7 @@ final class Layout
     private function notice(string $lang): string
     {
         $ui = self::UI[$lang];
-        return '<div class="nb" role="region" aria-label="' . e($ui['notice']) . '" hidden><p>' . e($ui['noticeText']) . ' <a href="' . Routes::pageUrl('privacy', $lang) . '">' . e($ui['noticeLink']) . '</a></p><button type="button">OK</button></div>';
+        return '<div class="nb" role="region" aria-label="' . e($ui['notice']) . '" hidden><p>' . e($ui['noticeText']) . ' <a href="' . Routes::pageUrl('privacy', $lang) . '">' . e($ui['noticeLink']) . '</a> · <a href="' . Routes::pageUrl('cookies', $lang) . '">' . e($ui['noticeCookies']) . '</a>.</p><button type="button">OK</button></div>';
     }
 
     /**

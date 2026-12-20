@@ -22,7 +22,7 @@ function wizard_page(string $title, string $body, int $step): void
     foreach ($steps as $i => $s) {
         $nav .= '<li class="' . ($i + 1 === $step ? 'on' : ($i + 1 < $step ? 'done' : '')) . '">' . ($i + 1) . '. ' . $h($s) . '</li>';
     }
-    echo '<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>' . $h($title) . ' · Installazione ItalTherm</title>'
+    echo '<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Back office · ' . $h($title) . ' · Installazione ItalTherm</title><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">'
         . '<link rel="stylesheet" href="../assets/admin.css"><style>body{display:block}.w{max-width:720px;margin:5vh auto;padding:0 16px}ol.st{display:flex;gap:8px;list-style:none;padding:0;margin:0 0 18px;flex-wrap:wrap}ol.st li{padding:6px 12px;border-radius:99px;background:#e6ebf3;color:#5d6b82;font-size:13px;font-weight:600}ol.st li.on{background:#112337;color:#fff}ol.st li.done{background:#e3f4ea;color:#16794c}.ok{color:#16794c}.ko{color:#b3261e}code{background:#eef2f8;padding:1px 6px;border-radius:6px}</style></head><body><div class="w">'
         . '<h1>ITALTHERM · Installazione del back office</h1><ol class="st">' . $nav . '</ol><div class="card">' . $body . '</div></div></body></html>';
 }

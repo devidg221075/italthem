@@ -588,3 +588,11 @@ Quattro pacchetti Python (`lxml`, `packaging`, `pikepdf`, `pillow`, ~15 MB) eran
 ## Panoramica con statistiche, changelog nella barra laterale (20 dicembre)
 - **Panoramica** rifatta con schede: visite 30/7 giorni e oggi (con variazione sul periodo precedente), richieste nuove, prodotti pubblicati, traduzioni da completare, pagine/servizi, foto, ultima pubblicazione; grafico visite 30 giorni, ripartizione EN/IT, **prodotti più visitati**, pagine più visitate, ultime richieste, ultime modifiche. I dati di visita compaiono se il contatore è attivo (Statistiche).
 - **Barra laterale in basso a sinistra**: utente collegato, ruolo, **ultima modifica (chi, quando)** e link al **Changelog** (la voce «Cronologia» del menu si chiama ora «Changelog»; mostra utente, data/ora e permette il ripristino).
+
+## Favicon, titoli schede, revisione cookie/GDPR (20 dicembre)
+- **Favicon ItalTherm** nel back office (login, tutte le pagine, wizard) e nel sito: aggiunto `/favicon.ico` (16/32/48 px) nella radice, oltre a `favicon.svg` e `apple-touch-icon`; prima il back office non aveva nessuna icona e i browser cercavano un `/favicon.ico` inesistente (errore 404).
+- **Titolo della scheda nel back office**: «Back office · <pagina> · ItalTherm» (login e wizard compresi).
+- **Avviso cookie**: aggiunto il link alla *cookie policy* accanto a quello dell'informativa privacy (il testo è corretto: solo un cookie tecnico `it_notice`, mappa caricata al clic, nessun consenso richiesto). Esito della revisione: nessun banner con accetta/rifiuta necessario finché non si attivano strumenti non tecnici.
+- Anomalia: informativa e cookie policy dicono «nessuna analisi statistica»; se si attiva il contatore visite vanno aggiornate prima (il contatore non usa cookie e non salva l'IP).
+- Nuovo `docs/STANDARDS.md`: regole comuni (GDPR/Italia, SEO, design, accessibilità, responsabilità) per tutti i siti; richiamato in `CLAUDE.md`.
+

@@ -6,6 +6,9 @@ namespace Italtherm\App;
 /** Admin panel front controller: one method per screen, route = ?r=name. All writes are POST + CSRF. */
 final class Admin
 {
+    /** Favicon ItalTherm (le stesse del sito) per tutte le pagine del back office. */
+    private const ICONS = '<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">';
+
     private Store $store;
     private Auth $auth;
     private ?array $user = null;
@@ -147,7 +150,7 @@ final class Admin
         }
         header('Content-Type: text/html; charset=utf-8');
         echo '<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">'
-            . '<title>' . self::h($title) . ' · Back office ItalTherm</title><link rel="stylesheet" href="assets/admin.css"></head><body>'
+            . '<title>Back office · ' . self::h($title) . ' · ItalTherm</title>' . self::ICONS . '<link rel="stylesheet" href="assets/admin.css"></head><body>'
             . '<aside class="sb"><a class="lg" href="' . self::h($this->url('dash')) . '">ITALTHERM<small>BACK OFFICE</small></a>' . $nav . '<hr>'
             . '<a class="m" href="/it/" target="_blank" rel="noopener">' . View::icon('pages') . 'Vedi il sito ↗</a>'
             . '<div class="who"><b>' . self::h($this->user['name']) . '</b>' . self::h($this->user['role'] === 'admin' ? 'Amministratore' : 'Redattore') . $lastChange . '<a href="' . self::h($this->url('account')) . '" style="color:#8ea0bb">Il mio account</a> · '
@@ -180,7 +183,7 @@ final class Admin
         }
         header('Content-Type: text/html; charset=utf-8');
         header('Cache-Control: no-store');
-        echo '<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Accesso · Back office ItalTherm</title><link rel="stylesheet" href="assets/admin.css"></head><body style="display:block"><div class="login"><div class="card"><h1 style="margin-top:0">ITALTHERM</h1><p class="mut">Back office · accedi per gestire i contenuti.</p>'
+        echo '<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Back office · Accesso · ItalTherm</title>' . self::ICONS . '<link rel="stylesheet" href="assets/admin.css"></head><body style="display:block"><div class="login"><div class="card"><h1 style="margin-top:0">ITALTHERM</h1><p class="mut">Back office · accedi per gestire i contenuti.</p>'
             . ($err ? '<div class="flash err">' . self::h($err) . '</div>' : '')
             . '<form method="post" action="' . self::h($this->url('login')) . '">' . $this->csrf() . '<label class="f">Email</label><input type="email" name="email" autocomplete="username" required autofocus><label class="f">Password</label><input type="password" name="password" autocomplete="current-password" required><p><button class="btn p" style="width:100%;justify-content:center">Accedi</button></p></form></div></div></body></html>';
     }
