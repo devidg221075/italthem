@@ -1,6 +1,3 @@
-# The old WordPress rules (Disallow: /wp-admin/ and friends) are gone on purpose: this static site has no admin area,
-# and CSS/JS must stay crawlable so search engines can render the pages.
+# Test site: not for search engines.
 User-agent: *
-Allow: /
-
-Sitemap: https://ital-therm.it/sitemap.xml
+Disallow: /

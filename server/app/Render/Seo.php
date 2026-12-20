@@ -6,13 +6,26 @@ namespace Italtherm\Render;
 
 final class Seo
 {
-    /** The one place that knows the production origin. */
-    public const SITE_URL = 'https://ital-therm.it';
+    /** Production origin; the back office (or SITE_URL in the environment) can override it for a test site. */
+    public const DEFAULT_SITE_URL = 'https://ital-therm.it';
+    public static ?string $siteUrl = null;
+    public static ?bool $noindex = null;
+
+    public static function site(): string
+    {
+        $u = self::$siteUrl ?? ((string) getenv('SITE_URL') ?: self::DEFAULT_SITE_URL);
+        return rtrim($u, '/');
+    }
+
+    public static function noindex(): bool
+    {
+        return self::$noindex ?? (getenv('NOINDEX') === '1');
+    }
+
     public const BRAND = 'ITALTHERM';
     public const THEME_COLOR = '#112337';
     private const LOCALES = ['en' => 'en_US', 'it' => 'it_IT'];
     private const LOGO_PATH = '/assets/img/icon-192.png';
-    private const ORG_ID = self::SITE_URL . '/#organization';
 
     private const ADDRESS = [
         '@type' => 'PostalAddress',
@@ -26,7 +39,7 @@ final class Seo
     public static function absUrl(mixed $p): string
     {
         $s = Html::str($p);
-        return preg_match('~^https?://~', $s) ? $s : self::SITE_URL . $s;
+        return preg_match('~^https?://~', $s) ? $s : self::site() . $s;
     }
 
     /** `<page title> | ITALTHERM`; the page title is cut at a word boundary (with an ellipsis) only when the result would pass 70 characters. */
@@ -137,9 +150,9 @@ final class Seo
         return [
             '@context' => 'https://schema.org',
             '@type' => ['Organization', 'LocalBusiness'],
-            '@id' => self::ORG_ID,
+            '@id' => (self::site() . '/#organization'),
             'name' => $site['name'] ?? null,
-            'url' => self::SITE_URL . '/',
+            'url' => self::site() . '/',
             'logo' => self::absUrl(self::LOGO_PATH),
             'image' => self::absUrl(self::LOGO_PATH),
             'email' => $site['email'] ?? null,
@@ -155,11 +168,11 @@ final class Seo
         return [
             '@context' => 'https://schema.org',
             '@type' => 'WebSite',
-            '@id' => self::SITE_URL . '/#website',
+            '@id' => self::site() . '/#website',
             'name' => self::BRAND,
-            'url' => self::SITE_URL . '/',
+            'url' => self::site() . '/',
             'inLanguage' => $lang,
-            'publisher' => ['@id' => self::ORG_ID],
+            'publisher' => ['@id' => (self::site() . '/#organization')],
         ];
     }
 
@@ -182,7 +195,7 @@ final class Seo
             'sku' => $p['code'] ?? null,
             'image' => array_map([self::class, 'absUrl'], array_values($page['images'] ?? [])),
             'description' => Html::clean($p['short'] ?? null),
-            'brand' => ['@id' => self::ORG_ID],
+            'brand' => ['@id' => (self::site() . '/#organization')],
             'url' => self::absUrl($page['url'] ?? null),
         ];
     }
@@ -308,15 +321,18 @@ final class Seo
             }
             $files["sitemap-$l.xml"] = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\" xmlns:xhtml=\"http://www.w3.org/1999/xhtml\">\n" . implode("\n", $urls) . "\n</urlset>\n";
         }
-        $entries = array_map(static fn ($l) => "  <sitemap>\n    <loc>" . self::SITE_URL . "/sitemap-$l.xml</loc>\n    <lastmod>$lastmod</lastmod>\n  </sitemap>", $langs);
+        $entries = array_map(static fn ($l) => "  <sitemap>\n    <loc>" . self::site() . "/sitemap-$l.xml</loc>\n    <lastmod>$lastmod</lastmod>\n  </sitemap>", $langs);
         $files['sitemap.xml'] = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<sitemapindex xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n" . implode("\n", $entries) . "\n</sitemapindex>\n";
         return $files;
     }
 
     public static function robotsTxt(): string
     {
+        if (self::noindex()) {
+            return "# Test site: not for search engines.\nUser-agent: *\nDisallow: /\n";
+        }
         return "# The old WordPress rules (Disallow: /wp-admin/ and friends) are gone on purpose: this static site has no admin area,\n"
             . "# and CSS/JS must stay crawlable so search engines can render the pages.\n"
-            . "User-agent: *\nAllow: /\n\nSitemap: " . self::SITE_URL . "/sitemap.xml\n";
+            . "User-agent: *\nAllow: /\n\nSitemap: " . self::site() . "/sitemap.xml\n";
     }
 }

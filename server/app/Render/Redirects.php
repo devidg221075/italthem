@@ -128,7 +128,7 @@ final class Redirects
         if ($r['status'] === 410) {
             return "RewriteRule $re - [G,L]";
         }
-        $target = preg_match('~^https?://~', $r['to']) ? $r['to'] : Seo::SITE_URL . $r['to'];
+        $target = preg_match('~^https?://~', $r['to']) ? $r['to'] : Seo::site() . $r['to'];
         return 'RewriteRule ' . $re . ' ' . $target . '? [R=' . $r['status'] . ',L]';
     }
 
@@ -144,6 +144,8 @@ final class Redirects
             '# --- 410 Gone: demo pages of the old theme, never real content ---',
             ...$gone,
         ]);
-        return Html::replaceFirst($template, '# {{REDIRECTS}}', $section);
+        $out = Html::replaceFirst($template, '# {{REDIRECTS}}', $section);
+        $out = str_replace('{{SITE_URL}}', Seo::site(), $out);
+        return Html::replaceFirst($out, '# {{NOINDEX}}', Seo::noindex() ? 'Header always set X-Robots-Tag "noindex, nofollow"' : '# (production: indexing allowed)');
     }
 }

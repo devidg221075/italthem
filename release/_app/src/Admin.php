@@ -128,6 +128,7 @@ final class Admin
             ['history', 'Cronologia', 'history'], ['redirects', 'Redirect', 'redirects']];
         if ($this->user['role'] === 'admin') {
             $menu[] = ['users', 'Utenti', 'users'];
+            $menu[] = ['settings', 'Impostazioni', 'settings'];
             $menu[] = ['tools', 'Strumenti', 'tools'];
         }
         $nav = '';
@@ -785,6 +786,40 @@ final class Admin
     }
 
     // ------------------------------------------------------------------ redirects (custom, applied on publish)
+    private function r_settings(): void
+    {
+        $this->requireAdmin();
+        if ($this->post()) {
+            $url = rtrim(trim((string) $_POST['site_url']), '/');
+            if ($url !== '' && !preg_match('{^https?://[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:\d{1,5})?$}i', $url)) {
+                throw new \InvalidArgumentException('Indirizzo del sito non valido: scrivi solo il dominio, es. https://italtherm.keyidea.it');
+            }
+            foreach (['mail_to' => 'destinatario', 'mail_from' => 'mittente'] as $k => $lbl) {
+                $v = trim((string) $_POST[$k]);
+                if ($v !== '' && !filter_var($v, FILTER_VALIDATE_EMAIL)) {
+                    throw new \InvalidArgumentException("Email del $lbl non valida.");
+                }
+                $this->store->setSetting($k, $v);
+            }
+            $this->store->setSetting('site_url', $url);
+            $this->store->setSetting('noindex', !empty($_POST['noindex']) ? '1' : '0');
+            $this->store->setSetting('dirty', gmdate('Y-m-d H:i:s'));
+            $this->go('settings', [], 'Impostazioni salvate. Premi «Pubblica» per rigenerare le pagine con il nuovo indirizzo.');
+        }
+        $g = fn (string $k, string $d = '') => $this->store->setting($k, $d) ?? $d;
+        $h = '<form method="post" data-guard>' . $this->csrf() . '<div class="card" style="max-width:720px"><h2>Indirizzo del sito</h2>'
+            . '<label class="f">Indirizzo pubblico (senza / finale)</label><input type="text" name="site_url" value="' . self::h($g('site_url')) . '" placeholder="https://ital-therm.it">'
+            . '<p class="mut sm">Usato per canonical, hreflang, sitemap, redirect e dati strutturati. Vuoto = https://ital-therm.it (dominio ufficiale). Durante i test scrivi l’indirizzo di prova, es. <code>https://italtherm.keyidea.it</code>; al passaggio in produzione cambialo e premi Pubblica.</p>'
+            . '<label><input type="checkbox" name="noindex" value="1"' . ($g('noindex', '0') === '1' ? ' checked' : '') . '> Sito di prova: nascondi ai motori di ricerca (robots.txt + noindex)</label>'
+            . '<p class="mut sm">Da togliere quando il sito va in produzione.</p></div>'
+            . '<div class="card" style="max-width:720px"><h2>Email del modulo contatti</h2>'
+            . '<label class="f">Destinatario delle richieste</label><input type="text" name="mail_to" value="' . self::h($g('mail_to')) . '" placeholder="info@ital-therm.it">'
+            . '<label class="f">Mittente</label><input type="text" name="mail_from" value="' . self::h($g('mail_from')) . '" placeholder="info@ital-therm.it">'
+            . '<p class="mut sm">Vuoti = info@ital-therm.it. Durante i test metti il tuo indirizzo come destinatario, così le prove non arrivano al cliente; come mittente conviene un indirizzo del dominio che ospita il sito (es. no-reply@keyidea.it) per evitare lo spam.</p></div>'
+            . '<div class="sticky"><button class="btn p">Salva impostazioni</button></div></form>';
+        $this->page('Impostazioni', $h);
+    }
+
     private function r_redirects(): void
     {
         $this->requireAdmin();

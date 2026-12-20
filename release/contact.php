@@ -6,6 +6,22 @@ require __DIR__ . '/contact-lib.php';
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 
+// Installed back office: recipient/sender settings (valid e-mail addresses only).
+if (is_file(__DIR__ . '/_app/bootstrap.php')) {
+    try {
+        require_once __DIR__ . '/_app/bootstrap.php';
+        $ov = [];
+        foreach (\Italtherm\App\Archive::settings(['mail_to', 'mail_from']) as $k => $v) {
+            if ($v !== null && filter_var($v, FILTER_VALIDATE_EMAIL) && !preg_match('/[\r\n]/', $v)) {
+                $ov[substr($k, 5)] = $v;
+            }
+        }
+        $GLOBALS['contact_overrides'] = $ov;
+    } catch (\Throwable) {
+        // keep the defaults
+    }
+}
+
 $res = handle_contact($_POST, $_SERVER, 'contact_send_mail', contact_rate_dir(), time());
 
 // Archive in the back-office DB (best effort; only when the admin is installed, never for honeypot hits).

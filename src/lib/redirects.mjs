@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SITE_URL } from './seo.mjs';
+import { SITE_URL, NOINDEX } from './seo.mjs';
 import { pageUrl, productUrl, serviceUrl } from './routes.mjs';
 
 const TPL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../server/.htaccess.tpl');
@@ -85,5 +85,8 @@ export function buildHtaccess(map) {
     '# --- 410 Gone: demo pages of the old theme, never real content ---',
     ...gone,
   ].join('\n');
-  return readFileSync(TPL, 'utf8').replace('# {{REDIRECTS}}', () => section);
+  return readFileSync(TPL, 'utf8')
+    .replace('# {{REDIRECTS}}', () => section)
+    .replaceAll('{{SITE_URL}}', SITE_URL)
+    .replace('# {{NOINDEX}}', () => (NOINDEX ? 'Header always set X-Robots-Tag "noindex, nofollow"' : '# (production: indexing allowed)'));
 }

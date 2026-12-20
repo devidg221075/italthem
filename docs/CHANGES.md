@@ -576,3 +576,7 @@ Quattro pacchetti Python (`lxml`, `packaging`, `pikepdf`, `pillow`, ~15 MB) eran
 - **Esportazione CSV richieste**: neutralizzate le celle che iniziano con `= + - @` (formule in Excel).
 - **assets/.htaccess** (nuovo, nel pacchetto): nessun file `.php` eseguibile dentro `assets/`. Lo script di assemblaggio esclude `config.php`, `.bak`, `.sqlite` dal pacchetto.
 - `Store::savePage` valida lo slug anche per l'importazione zip.
+
+## Indirizzo del sito configurabile, sito di prova su sottodominio (20 dicembre)
+- Il sito puntava ovunque a `https://ital-therm.it` (canonical, sitemap, JSON-LD e soprattutto le regole `.htaccess`, che avrebbero **reindirizzato il sottodominio di prova al dominio ufficiale**). Ora l'indirizzo è una variabile: `SITE_URL` e `NOINDEX=1` in fase di build (`npm run release:test` = `https://italtherm.keyidea.it`, nascosto ai motori) e, nel back office, **Impostazioni** (+ campi nel wizard). Default invariato = dominio ufficiale (golden identico).
+- Destinatario e mittente del modulo contatti configurabili da Impostazioni (default `info@ital-therm.it`): le prove non arrivano al cliente.

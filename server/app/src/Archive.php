@@ -16,6 +16,23 @@ final class Archive
         }
     }
 
+    /** @return array<string,?string> */
+    public static function settings(array $keys): array
+    {
+        $out = array_fill_keys($keys, null);
+        $db = self::db();
+        if ($db) {
+            try {
+                foreach ($keys as $k) {
+                    $v = $db->val('SELECT v FROM settings WHERE k=?', [$k]);
+                    $out[$k] = ($v === false || $v === '') ? null : (string) $v;
+                }
+            } catch (\Throwable) {
+            }
+        }
+        return $out;
+    }
+
     public static function request(array $post, string $ip, string $secret): void
     {
         $db = self::db();

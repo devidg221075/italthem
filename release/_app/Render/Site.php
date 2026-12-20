@@ -57,7 +57,7 @@ final class Site
     /** Fallback for `/` when the server's own 301 to /en/ is not active (static hosts, file://): opens the English site at once. */
     public static function rootPage(): string
     {
-        $u = Seo::SITE_URL;
+        $u = Seo::site();
         $c = Seo::THEME_COLOR;
         return <<<HTML
 <!doctype html>

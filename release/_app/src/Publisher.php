@@ -14,6 +14,8 @@ final class Publisher
     public function publish(?array $user): array
     {
         require_once $this->appRoot . '/Render/bootstrap.php';
+        \Italtherm\Render\Seo::$siteUrl = $this->store->setting('site_url') ?: null;
+        \Italtherm\Render\Seo::$noindex = $this->store->setting('noindex', '0') === '1';
         $bundle = $this->store->exportBundle(true);
         $bundle['redirects'] = array_map(fn ($r) => ['from' => $r['from_path'], 'to' => $r['to_path'], 'code' => (int) $r['code']], $this->store->db->all('SELECT from_path, to_path, code FROM redirects ORDER BY id'));
         $files = \Italtherm\Render\Site::build($bundle, $this->root);

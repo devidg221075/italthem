@@ -35,30 +35,31 @@ ErrorDocument 410 /404.html
 <IfModule mod_rewrite.c>
 RewriteEngine On
 
-# Order matters: old URLs and the directory-slash rule come FIRST and redirect to absolute https://ital-therm.it targets,
+# Order matters: old URLs and the directory-slash rule come FIRST and redirect to absolute {{SITE_URL}} targets,
 # so any scheme/host (http, www, behind a proxy) reaches the final URL in ONE hop. The canonical host rules below only
 # catch what is left (already-new URLs requested over http or www).
 # {{REDIRECTS}}
 
 # The domain root opens the site in English (default language, as the old WordPress home): one hop to /en/, any scheme or host.
 # dist/index.html (language chooser, meta refresh to /en/) stays as the fallback for servers that ignore these rules.
-RewriteRule ^$ https://ital-therm.it/en/ [R=301,L]
+RewriteRule ^$ {{SITE_URL}}/en/ [R=301,L]
 
 # Built directories (/en/products, /it/prodotti/it-cc ...) get their trailing slash here, with an absolute https target
 # (instead of mod_dir's DirectorySlash, which builds the scheme from the proxy-facing request). Only fires when the
 # directory has an index.html, and its target ends in "/" so it cannot loop.
 RewriteCond %{DOCUMENT_ROOT}/$0/index.html -f
-RewriteRule ^(en|it)(/[a-z0-9-]+)*$ https://ital-therm.it/$0/? [R=301,L]
+RewriteRule ^(en|it)(/[a-z0-9-]+)*$ {{SITE_URL}}/$0/? [R=301,L]
 
-# Canonical host: https://ital-therm.it (no www, always HTTPS). The query string is kept.
+# Canonical host: {{SITE_URL}} (no www, always HTTPS). The query string is kept.
 RewriteCond %{HTTP_HOST} ^www\. [NC]
-RewriteRule ^ https://ital-therm.it%{REQUEST_URI} [R=301,L]
+RewriteRule ^ {{SITE_URL}}%{REQUEST_URI} [R=301,L]
 RewriteCond %{HTTPS} off
 RewriteCond %{HTTP:X-Forwarded-Proto} !https
-RewriteRule ^ https://ital-therm.it%{REQUEST_URI} [R=301,L]
+RewriteRule ^ {{SITE_URL}}%{REQUEST_URI} [R=301,L]
 </IfModule>
 
 <IfModule mod_headers.c>
+  # {{NOINDEX}}
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set X-Frame-Options "SAMEORIGIN"

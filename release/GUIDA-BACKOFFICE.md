@@ -17,6 +17,12 @@ Il sito pubblico resta **statico** (veloce): il pulsante **«Pubblica»** rigene
 
 Dopo l'installazione il wizard si blocca da solo e il file con il codice viene cancellato.
 
+## Sito di prova (sottodominio) e passaggio in produzione
+
+Lo zip «di prova» è costruito per `https://italtherm.keyidea.it`: canonical, sitemap e reindirizzamenti puntano lì, e il sito è nascosto ai motori di ricerca (robots.txt + noindex). Il wizard propone già l'indirizzo da cui stai installando e la casella «sito di prova».
+In **Impostazioni** (solo amministratori) si cambiano: indirizzo pubblico, noindex, destinatario e mittente del modulo contatti. Durante i test metti **il tuo** indirizzo come destinatario, così le prove non arrivano al cliente.
+Al passaggio sul dominio ufficiale: Impostazioni → indirizzo `https://ital-therm.it`, togli la spunta «sito di prova», svuota destinatario/mittente (tornano `info@ital-therm.it`), poi **Pubblica**. Se il sito è in una sottocartella o su un dominio diverso, riesegui anche l'attivazione SPF/DKIM per il mittente scelto.
+
 ## Cosa si può modificare
 
 - **Catalogo**: per ogni prodotto testi IT/EN, foto (carica, riordina, didascalie), PDF, **tabelle dati modificabili** (righe/colonne), prodotti correlati, SEO, stato (Bozza / Da verificare / Pronta).

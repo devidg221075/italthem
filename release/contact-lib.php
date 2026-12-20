@@ -7,8 +7,19 @@ if (PHP_SAPI !== 'cli' && isset($_SERVER['SCRIPT_FILENAME']) && realpath($_SERVE
     exit;
 }
 
-const CONTACT_TO = 'info@ital-therm.it';          // fixed: never read from the request
+const CONTACT_TO = 'info@ital-therm.it';          // default recipient; never read from the request
 const CONTACT_FROM = 'info@ital-therm.it';
+
+/** Recipient / sender: the back office (Impostazioni) can override them, e.g. for a test site. Never from the request. */
+function contact_to(): string
+{
+    return $GLOBALS['contact_overrides']['to'] ?? CONTACT_TO;
+}
+
+function contact_from(): string
+{
+    return $GLOBALS['contact_overrides']['from'] ?? CONTACT_FROM;
+}
 const CONTACT_RATE_MAX = 3;                       // accepted submissions per IP ...
 const CONTACT_RATE_WINDOW = 3600;                 // ... per hour
 const CONTACT_PRODUCTS = [
@@ -193,7 +204,7 @@ function handle_contact(array $post, array $server, callable $mailer, string $ra
         . "Message:\n$message\n";
     $body = quoted_printable_encode(str_replace("\n", "\r\n", $body));
     $headers = [
-        'From: ' . CONTACT_FROM,
+        'From: ' . contact_from(),
         'Reply-To: ' . $email,
         'MIME-Version: 1.0',
         'Content-Type: text/plain; charset=UTF-8',
@@ -225,7 +236,7 @@ function handle_contact(array $post, array $server, callable $mailer, string $ra
     }
     $sent = false;
     try {
-        $sent = $mailer(CONTACT_TO, $subject, $body, $headers);
+        $sent = $mailer(contact_to(), $subject, $body, $headers);
     } catch (Throwable $e) {
         $sent = false;
     }
@@ -271,5 +282,5 @@ function contact_redirect_url(string $lang, bool $ok): string
 function contact_send_mail(string $to, string $subject, string $body, array $headers): bool
 {
     // PHP 7.2+: an ARRAY of headers must be name => value; our headers are "Name: value" lines, so pass them as one CRLF-separated string.
-    return @mail($to, $subject, $body, implode("\r\n", $headers), '-f' . CONTACT_FROM);
+    return @mail($to, $subject, $body, implode("\r\n", $headers), '-f' . contact_from());
 }
