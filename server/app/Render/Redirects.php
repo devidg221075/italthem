@@ -128,7 +128,7 @@ final class Redirects
         if ($r['status'] === 410) {
             return "RewriteRule $re - [G,L]";
         }
-        $target = preg_match('~^https?://~', $r['to']) ? $r['to'] : Seo::site() . $r['to'];
+        $target = preg_match('~^https?://~', $r['to']) ? $r['to'] : 'https://%{ENV:ITHOST}' . $r['to'];
         return 'RewriteRule ' . $re . ' ' . $target . '? [R=' . $r['status'] . ',L]';
     }
 
@@ -145,7 +145,7 @@ final class Redirects
             ...$gone,
         ]);
         $out = Html::replaceFirst($template, '# {{REDIRECTS}}', $section);
-        $out = str_replace('{{SITE_URL}}', Seo::site(), $out);
+        $out = str_replace('{{SITE_URL}}', 'https://%{ENV:ITHOST}', $out);
         return Html::replaceFirst($out, '# {{NOINDEX}}', Seo::noindex() ? 'Header always set X-Robots-Tag "noindex, nofollow"' : '# (production: indexing allowed)');
     }
 }

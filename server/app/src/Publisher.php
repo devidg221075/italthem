@@ -14,7 +14,8 @@ final class Publisher
     public function publish(?array $user): array
     {
         require_once $this->appRoot . '/Render/bootstrap.php';
-        \Italtherm\Render\Seo::$siteUrl = $this->store->setting('site_url') ?: null;
+        // Public address: the one set in Impostazioni, otherwise the address this request came from (works on any domain/subdomain).
+        \Italtherm\Render\Seo::$siteUrl = $this->store->setting('site_url') ?: self::requestOrigin();
         \Italtherm\Render\Seo::$noindex = $this->store->setting('noindex', '0') === '1';
         $bundle = $this->store->exportBundle(true);
         $bundle['redirects'] = array_map(fn ($r) => ['from' => $r['from_path'], 'to' => $r['to_path'], 'code' => (int) $r['code']], $this->store->db->all('SELECT from_path, to_path, code FROM redirects ORDER BY id'));
@@ -56,6 +57,16 @@ final class Publisher
         $this->store->setSetting('last_publish', $at);
         $this->store->revision('publish', 'site', '', 'publish', ['files' => $written], $user, "$written file");
         return ['files' => $written, 'removed' => $removed, 'at' => $at];
+    }
+
+    private static function requestOrigin(): ?string
+    {
+        $host = (string) ($_SERVER['HTTP_HOST'] ?? '');
+        if ($host === '' || !preg_match('/^[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:\d{1,5})?$/i', $host)) {
+            return null;
+        }
+        $https = (($_SERVER['HTTPS'] ?? '') !== '' && ($_SERVER['HTTPS'] ?? '') !== 'off') || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+        return ($https ? 'https' : 'http') . '://' . strtolower($host);
     }
 
     private function write(string $rel, string $content): void

@@ -17,11 +17,11 @@ Il sito pubblico resta **statico** (veloce): il pulsante **«Pubblica»** rigene
 
 Dopo l'installazione il wizard si blocca da solo e il file con il codice viene cancellato.
 
-## Sito di prova (sottodominio) e passaggio in produzione
+## Un'unica cartella, qualsiasi dominio o sottodominio
 
-Lo zip «di prova» è costruito per `https://italtherm.keyidea.it`: canonical, sitemap e reindirizzamenti puntano lì, e il sito è nascosto ai motori di ricerca (robots.txt + noindex). Il wizard propone già l'indirizzo da cui stai installando e la casella «sito di prova».
-In **Impostazioni** (solo amministratori) si cambiano: indirizzo pubblico, noindex, destinatario e mittente del modulo contatti. Durante i test metti **il tuo** indirizzo come destinatario, così le prove non arrivano al cliente.
-Al passaggio sul dominio ufficiale: Impostazioni → indirizzo `https://ital-therm.it`, togli la spunta «sito di prova», svuota destinatario/mittente (tornano `info@ital-therm.it`), poi **Pubblica**. Se il sito è in una sottocartella o su un dominio diverso, riesegui anche l'attivazione SPF/DKIM per il mittente scelto.
+Tutto vive nella cartella del sito (sito pubblico + `_app` + `admin`): per spostarlo basta caricare lo zip nella cartella del dominio o sottodominio che vuoi, aprire `/admin/install/` e inserire nome database, utente e password. Nessun dominio è scritto nei file: l'indirizzo viene rilevato dal wizard, che alla fine **pubblica da solo** il sito con l'indirizzo giusto. Per spostare il sito su un altro dominio/sottodominio: copia la cartella (e il database, o rifai il wizard con un database vuoto) e premi **Pubblica**.
+
+In **Impostazioni** (solo amministratori): indirizzo pubblico (vuoto = automatico), «sito di prova» (nascosto ai motori di ricerca, **attivo di default**: da togliere quando il sito va online), destinatario e mittente del modulo contatti. Durante i test metti **il tuo** indirizzo come destinatario, così le prove non arrivano al cliente.
 
 ## Cosa si può modificare
 

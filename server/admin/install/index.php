@@ -101,7 +101,7 @@ if ($step === 2) {
             $_SESSION['inst_db'] = $cfgDb;
             $b = '<h2>3. Account amministratore</h2><p class="ok">✔ Connessione al database riuscita (' . $h($v) . ').</p><p>Verranno create le tabelle e importati tutti i contenuti attuali del sito (prodotti, pagine, servizi, testi in italiano e inglese).</p>'
                 . '<form method="post">' . $hidden . '<input type="hidden" name="step" value="3">' . $field('admin_name', 'Nome e cognome') . $field('admin_email', 'Email di accesso', '', 'email')
-                . $field('admin_pass', 'Password (min. 10 caratteri, lettere e numeri)', '', 'password') . $field('admin_pass2', 'Ripeti la password', '', 'password') . '<h3 style="margin-top:20px">Indirizzo e posta</h3>' . '<label class="f">Indirizzo pubblico del sito</label><input type="text" name="site_url" value="' . $h($detected) . '" required><div class="mut sm">Preimpostato con l’indirizzo da cui stai installando. Si può cambiare in seguito da Impostazioni (per esempio al passaggio sul dominio ufficiale).</div>'
+                . $field('admin_pass', 'Password (min. 10 caratteri, lettere e numeri)', '', 'password') . $field('admin_pass2', 'Ripeti la password', '', 'password') . '<h3 style="margin-top:20px">Indirizzo e posta</h3>' . '<p class="mut sm">L’indirizzo del sito viene rilevato automaticamente: funziona su qualsiasi dominio o sottodominio, e puoi cambiarlo in seguito da Impostazioni.</p>'
                 . '<p><label><input type="checkbox" name="noindex" value="1"' . ($isTest ? ' checked' : '') . '> Sito di prova: nascondi ai motori di ricerca</label></p>'
                 . '<label class="f">Email che riceve le richieste del modulo contatti (vuoto = info@ital-therm.it)</label><input type="text" name="mail_to" value="">'
                 . '<p><button class="btn p">Installa</button></p></form>';
@@ -140,15 +140,11 @@ if ($step === 3) {
         $auth->createUser((string) $_POST['admin_email'], $name, (string) $_POST['admin_pass'], 'admin');
         $store = new Store($db);
         $n = $store->importBundle(Store::bundleFromFiles(SITE_ROOT . '/_app/defaults/content'), ['id' => 1, 'name' => $name], true);
-        $siteUrl = rtrim(trim((string) ($_POST['site_url'] ?? '')), '/');
-        if ($siteUrl !== '' && !preg_match('{^https?://[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:\d{1,5})?$}i', $siteUrl)) {
-            throw new InvalidArgumentException('Indirizzo del sito non valido (esempio: https://italtherm.keyidea.it).');
-        }
         $mailTo = trim((string) ($_POST['mail_to'] ?? ''));
         if ($mailTo !== '' && !filter_var($mailTo, FILTER_VALIDATE_EMAIL)) {
             throw new InvalidArgumentException('Email destinataria non valida.');
         }
-        $store->setSetting('site_url', $siteUrl);
+        $store->setSetting('site_url', '');
         $store->setSetting('noindex', !empty($_POST['noindex']) ? '1' : '0');
         $store->setSetting('mail_to', $mailTo);
         $store->setSetting('installed_at', gmdate('Y-m-d H:i:s'));
@@ -160,8 +156,16 @@ if ($step === 3) {
         }
         @chmod(SITE_ROOT . '/_app/config.php', 0640);
         @unlink($codeFile);
+        // First publication: regenerates every page with this site's own address (any domain or subdomain).
+        $pubNote = '';
+        try {
+            $pubRes = (new \Italtherm\App\Publisher($store, SITE_ROOT, APP_ROOT))->publish(['id' => 1, 'name' => $name]);
+            $pubNote = '<p class="ok">✔ Sito pubblicato (' . (int) $pubRes['files'] . ' file).</p>';
+        } catch (Throwable $pe) {
+            $pubNote = '<div class="flash err">Il sito non è stato ancora pubblicato automaticamente (' . $h($pe->getMessage()) . '). Dal back office premi «Pubblica».</div>';
+        }
         unset($_SESSION['inst_db'], $_SESSION['inst_ok']);
-        wizard_page('Installazione completata', '<h2>4. Fatto!</h2><p class="ok">✔ Tabelle create e contenuti importati: ' . (int) $n['products'] . ' prodotti, ' . (int) $n['services'] . ' servizi, ' . (int) $n['pages'] . ' pagine, in italiano e inglese.</p>'
+        wizard_page('Installazione completata', '<h2>4. Fatto!</h2>' . $pubNote . '<p class="ok">✔ Tabelle create e contenuti importati: ' . (int) $n['products'] . ' prodotti, ' . (int) $n['services'] . ' servizi, ' . (int) $n['pages'] . ' pagine, in italiano e inglese.</p>'
             . '<ol><li><a href="../">Accedi al back office</a> con l’email e la password appena create.</li><li>Controlla i contenuti e premi <b>«Pubblica sul sito»</b> per rigenerare le pagine dal database.</li><li>Per sicurezza elimina (o rendi inaccessibile) la cartella <code>admin/install</code>.</li></ol>', 4);
     } catch (Throwable $e) {
         wizard_page('Errore', '<div class="flash err">' . $h($e->getMessage()) . '</div><p><a href="./">Ricomincia</a></p>', 3);

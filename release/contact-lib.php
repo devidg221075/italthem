@@ -109,7 +109,14 @@ function contact_rate_ip(string $ip): string
 function contact_rate_dir(): string
 {
     $env = getenv('ITALTHERM_RATE_DIR');
-    return is_string($env) && $env !== '' ? $env : sys_get_temp_dir() . '/italtherm-contact-' . substr(md5(__DIR__), 0, 12);
+    if (is_string($env) && $env !== '') {
+        return $env;
+    }
+    // Everything stays inside the site folder when the back office is installed (_app is closed to the web).
+    if (is_dir(__DIR__ . '/_app') && (is_writable(__DIR__ . '/_app') || is_dir(__DIR__ . '/_app/var'))) {
+        return __DIR__ . '/_app/var/contact-rate';
+    }
+    return sys_get_temp_dir() . '/italtherm-contact-' . substr(md5(__DIR__), 0, 12);
 }
 
 /**

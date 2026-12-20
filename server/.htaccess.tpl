@@ -35,6 +35,11 @@ ErrorDocument 410 /404.html
 <IfModule mod_rewrite.c>
 RewriteEngine On
 
+# The requested host without "www": every redirect below targets it, so the same files work on any domain or subdomain
+# (no domain is written in this file) and www/non-www always converge in ONE hop.
+RewriteCond %{HTTP_HOST} ^(?:www\.)?(.+)$ [NC]
+RewriteRule ^ - [E=ITHOST:%1]
+
 # Order matters: old URLs and the directory-slash rule come FIRST and redirect to absolute {{SITE_URL}} targets,
 # so any scheme/host (http, www, behind a proxy) reaches the final URL in ONE hop. The canonical host rules below only
 # catch what is left (already-new URLs requested over http or www).
@@ -50,7 +55,8 @@ RewriteRule ^$ {{SITE_URL}}/en/ [R=301,L]
 RewriteCond %{DOCUMENT_ROOT}/$0/index.html -f
 RewriteRule ^(en|it)(/[a-z0-9-]+)*$ {{SITE_URL}}/$0/? [R=301,L]
 
-# Canonical host: {{SITE_URL}} (no www, always HTTPS). The query string is kept.
+# Canonical host: the host being requested, without "www", always HTTPS (no domain is written here, so the same files work on any
+# domain or subdomain). The query string is kept.
 RewriteCond %{HTTP_HOST} ^www\. [NC]
 RewriteRule ^ {{SITE_URL}}%{REQUEST_URI} [R=301,L]
 RewriteCond %{HTTPS} off

@@ -577,6 +577,10 @@ Quattro pacchetti Python (`lxml`, `packaging`, `pikepdf`, `pillow`, ~15 MB) eran
 - **assets/.htaccess** (nuovo, nel pacchetto): nessun file `.php` eseguibile dentro `assets/`. Lo script di assemblaggio esclude `config.php`, `.bak`, `.sqlite` dal pacchetto.
 - `Store::savePage` valida lo slug anche per l'importazione zip.
 
-## Indirizzo del sito configurabile, sito di prova su sottodominio (20 dicembre)
-- Il sito puntava ovunque a `https://ital-therm.it` (canonical, sitemap, JSON-LD e soprattutto le regole `.htaccess`, che avrebbero **reindirizzato il sottodominio di prova al dominio ufficiale**). Ora l'indirizzo è una variabile: `SITE_URL` e `NOINDEX=1` in fase di build (`npm run release:test` = `https://italtherm.keyidea.it`, nascosto ai motori) e, nel back office, **Impostazioni** (+ campi nel wizard). Default invariato = dominio ufficiale (golden identico).
-- Destinatario e mittente del modulo contatti configurabili da Impostazioni (default `info@ital-therm.it`): le prove non arrivano al cliente.
+## Sito indipendente dal dominio, tutto in un'unica cartella (20 dicembre)
+- Nessun dominio scritto nel `.htaccess`: i reindirizzamenti usano l'host richiesto (`RewriteRule ^ - [E=ITHOST:%1]`, host senza `www`, un solo salto). Verificato su Apache 2.4 reale con host diversi, www, http/https dietro proxy.
+- Indirizzo del sito nelle pagine (canonical, sitemap, dati strutturati): impostazione «Indirizzo pubblico», **vuoto = automatico** (indirizzo da cui si preme Pubblica). Il wizard di installazione pubblica il sito da solo a fine procedura.
+- Sito di prova nascosto ai motori di ricerca di default (spunta in wizard/Impostazioni); destinatario e mittente del modulo contatti configurabili (default `info@ital-therm.it`).
+- Il limite anti-spam del modulo contatti salva i suoi file in `_app/var` (cartella del sito) invece che nella cartella temporanea di sistema.
+- `npm run release` costruisce il pacchetto con `NOINDEX=1` (`NOINDEX=0 npm run release` per il sito pubblico senza back office).
+- Test `.htaccess` e simulatore aggiornati alle nuove regole (185 test ok, golden PHP 0 differenze).

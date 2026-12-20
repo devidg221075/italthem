@@ -808,8 +808,8 @@ final class Admin
         }
         $g = fn (string $k, string $d = '') => $this->store->setting($k, $d) ?? $d;
         $h = '<form method="post" data-guard>' . $this->csrf() . '<div class="card" style="max-width:720px"><h2>Indirizzo del sito</h2>'
-            . '<label class="f">Indirizzo pubblico (senza / finale)</label><input type="text" name="site_url" value="' . self::h($g('site_url')) . '" placeholder="https://ital-therm.it">'
-            . '<p class="mut sm">Usato per canonical, hreflang, sitemap, redirect e dati strutturati. Vuoto = https://ital-therm.it (dominio ufficiale). Durante i test scrivi l’indirizzo di prova, es. <code>https://italtherm.keyidea.it</code>; al passaggio in produzione cambialo e premi Pubblica.</p>'
+            . '<label class="f">Indirizzo pubblico (senza / finale)</label><input type="text" name="site_url" value="' . self::h($g('site_url')) . '" placeholder="automatico">'
+            . '<p class="mut sm">Usato per canonical, hreflang, sitemap e dati strutturati. <b>Vuoto = automatico</b>: a ogni «Pubblica» viene usato l’indirizzo da cui stai lavorando nel pannello, quindi il sito funziona su qualsiasi dominio o sottodominio senza configurare nulla. Compilalo solo se vuoi forzare un indirizzo preciso (es. <code>https://ital-therm.it</code>).</p>'
             . '<label><input type="checkbox" name="noindex" value="1"' . ($g('noindex', '0') === '1' ? ' checked' : '') . '> Sito di prova: nascondi ai motori di ricerca (robots.txt + noindex)</label>'
             . '<p class="mut sm">Da togliere quando il sito va in produzione.</p></div>'
             . '<div class="card" style="max-width:720px"><h2>Email del modulo contatti</h2>'
