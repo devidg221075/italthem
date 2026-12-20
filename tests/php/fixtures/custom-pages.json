@@ -1,0 +1,699 @@
+{
+  "pages": {
+    "en": [
+      {
+        "slug": "quality-certifications",
+        "title": "Quality & certifications",
+        "lead": "Lead text for the page.",
+        "sections": [
+          {
+            "kicker": "Kicker",
+            "heading": "First section",
+            "blocks": [
+              {
+                "type": "p",
+                "text": "Intro \"quoted\" & <b>escaped</b> it's fine."
+              },
+              {
+                "type": "h",
+                "level": 2,
+                "text": "Level two"
+              },
+              {
+                "type": "h",
+                "level": 4,
+                "text": "Level four"
+              },
+              {
+                "type": "h",
+                "text": "No level"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "One",
+                  "Two & three"
+                ]
+              },
+              {
+                "type": "image",
+                "file": "AUTOMATIC-BULLION-BARS-PRODUCTION-SYSTEM-Mod-IT.jpg",
+                "alt": "Furnace photo",
+                "caption": "A caption"
+              },
+              {
+                "type": "image",
+                "file": "https://ital-therm.it/wp-content/uploads/not-in-manifest.jpg",
+                "alt": "x"
+              },
+              {
+                "type": "table",
+                "columns": [
+                  "Model",
+                  "Power"
+                ],
+                "rows": [
+                  [
+                    "IT.CC05",
+                    "25 kW"
+                  ],
+                  [
+                    "IT.CC10",
+                    "30 kW\nthree phase"
+                  ],
+                  [
+                    "A & B"
+                  ]
+                ],
+                "caption": "Data"
+              },
+              {
+                "type": "table",
+                "columns": [],
+                "rows": []
+              },
+              {
+                "type": "cta",
+                "text": "Need help?",
+                "label": "Contact us",
+                "url": "/en/contact/"
+              },
+              {
+                "type": "cta",
+                "text": "External",
+                "label": "Go",
+                "url": "https://example.com/a?b=1&c=2"
+              },
+              {
+                "type": "cta",
+                "text": "Bad",
+                "label": "Bad",
+                "url": "javascript:alert(1)"
+              },
+              {
+                "type": "cta",
+                "text": "Bad2",
+                "label": "Bad2",
+                "url": "//evil.example"
+              },
+              {
+                "type": "quote",
+                "text": "Quality is a habit.",
+                "cite": "Someone"
+              },
+              {
+                "type": "quote",
+                "text": "No cite"
+              },
+              {
+                "type": "quote",
+                "text": ""
+              },
+              {
+                "type": "video",
+                "src": "x"
+              },
+              {
+                "type": "p",
+                "text": "Last paragraph."
+              }
+            ]
+          },
+          {
+            "blocks": [
+              {
+                "type": "p",
+                "text": "Second section without heading."
+              }
+            ]
+          }
+        ],
+        "menu_label": "Quality",
+        "meta_description": "Our quality system and certifications explained in a short meta description of decent length."
+      },
+      {
+        "slug": "only-english",
+        "title": "Only-English",
+        "lead": "Lead text for the page.",
+        "sections": [
+          {
+            "kicker": "Kicker",
+            "heading": "First section",
+            "blocks": [
+              {
+                "type": "p",
+                "text": "Intro \"quoted\" & <b>escaped</b> it's fine."
+              },
+              {
+                "type": "h",
+                "level": 2,
+                "text": "Level two"
+              },
+              {
+                "type": "h",
+                "level": 4,
+                "text": "Level four"
+              },
+              {
+                "type": "h",
+                "text": "No level"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "One",
+                  "Two & three"
+                ]
+              },
+              {
+                "type": "image",
+                "file": "AUTOMATIC-BULLION-BARS-PRODUCTION-SYSTEM-Mod-IT.jpg",
+                "alt": "Furnace photo",
+                "caption": "A caption"
+              },
+              {
+                "type": "image",
+                "file": "https://ital-therm.it/wp-content/uploads/not-in-manifest.jpg",
+                "alt": "x"
+              },
+              {
+                "type": "table",
+                "columns": [
+                  "Model",
+                  "Power"
+                ],
+                "rows": [
+                  [
+                    "IT.CC05",
+                    "25 kW"
+                  ],
+                  [
+                    "IT.CC10",
+                    "30 kW\nthree phase"
+                  ],
+                  [
+                    "A & B"
+                  ]
+                ],
+                "caption": "Data"
+              },
+              {
+                "type": "table",
+                "columns": [],
+                "rows": []
+              },
+              {
+                "type": "cta",
+                "text": "Need help?",
+                "label": "Contact us",
+                "url": "/en/contact/"
+              },
+              {
+                "type": "cta",
+                "text": "External",
+                "label": "Go",
+                "url": "https://example.com/a?b=1&c=2"
+              },
+              {
+                "type": "cta",
+                "text": "Bad",
+                "label": "Bad",
+                "url": "javascript:alert(1)"
+              },
+              {
+                "type": "cta",
+                "text": "Bad2",
+                "label": "Bad2",
+                "url": "//evil.example"
+              },
+              {
+                "type": "quote",
+                "text": "Quality is a habit.",
+                "cite": "Someone"
+              },
+              {
+                "type": "quote",
+                "text": "No cite"
+              },
+              {
+                "type": "quote",
+                "text": ""
+              },
+              {
+                "type": "video",
+                "src": "x"
+              },
+              {
+                "type": "p",
+                "text": "Last paragraph."
+              }
+            ]
+          },
+          {
+            "blocks": [
+              {
+                "type": "p",
+                "text": "Second section without heading."
+              }
+            ]
+          }
+        ],
+        "menu_label": "English only",
+        "seo": {
+          "title": "Custom SEO title",
+          "description": "A custom SEO description written by the editor."
+        }
+      },
+      {
+        "slug": "no-menu",
+        "title": "No-Menu",
+        "lead": "Lead text for the page.",
+        "sections": [
+          {
+            "kicker": "Kicker",
+            "heading": "First section",
+            "blocks": [
+              {
+                "type": "p",
+                "text": "Intro \"quoted\" & <b>escaped</b> it's fine."
+              },
+              {
+                "type": "h",
+                "level": 2,
+                "text": "Level two"
+              },
+              {
+                "type": "h",
+                "level": 4,
+                "text": "Level four"
+              },
+              {
+                "type": "h",
+                "text": "No level"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "One",
+                  "Two & three"
+                ]
+              },
+              {
+                "type": "image",
+                "file": "AUTOMATIC-BULLION-BARS-PRODUCTION-SYSTEM-Mod-IT.jpg",
+                "alt": "Furnace photo",
+                "caption": "A caption"
+              },
+              {
+                "type": "image",
+                "file": "https://ital-therm.it/wp-content/uploads/not-in-manifest.jpg",
+                "alt": "x"
+              },
+              {
+                "type": "table",
+                "columns": [
+                  "Model",
+                  "Power"
+                ],
+                "rows": [
+                  [
+                    "IT.CC05",
+                    "25 kW"
+                  ],
+                  [
+                    "IT.CC10",
+                    "30 kW\nthree phase"
+                  ],
+                  [
+                    "A & B"
+                  ]
+                ],
+                "caption": "Data"
+              },
+              {
+                "type": "table",
+                "columns": [],
+                "rows": []
+              },
+              {
+                "type": "cta",
+                "text": "Need help?",
+                "label": "Contact us",
+                "url": "/en/contact/"
+              },
+              {
+                "type": "cta",
+                "text": "External",
+                "label": "Go",
+                "url": "https://example.com/a?b=1&c=2"
+              },
+              {
+                "type": "cta",
+                "text": "Bad",
+                "label": "Bad",
+                "url": "javascript:alert(1)"
+              },
+              {
+                "type": "cta",
+                "text": "Bad2",
+                "label": "Bad2",
+                "url": "//evil.example"
+              },
+              {
+                "type": "quote",
+                "text": "Quality is a habit.",
+                "cite": "Someone"
+              },
+              {
+                "type": "quote",
+                "text": "No cite"
+              },
+              {
+                "type": "quote",
+                "text": ""
+              },
+              {
+                "type": "video",
+                "src": "x"
+              },
+              {
+                "type": "p",
+                "text": "Last paragraph."
+              }
+            ]
+          },
+          {
+            "blocks": [
+              {
+                "type": "p",
+                "text": "Second section without heading."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "it": [
+      {
+        "slug": "quality-certifications",
+        "title": "Qualità e certificazioni",
+        "lead": "Testo introduttivo della pagina.",
+        "sections": [
+          {
+            "kicker": "Kicker",
+            "heading": "Prima sezione",
+            "blocks": [
+              {
+                "type": "p",
+                "text": "Intro «citata» & <b>escape</b> l'apostrofo."
+              },
+              {
+                "type": "h",
+                "level": 2,
+                "text": "Livello due"
+              },
+              {
+                "type": "h",
+                "level": 4,
+                "text": "Livello quattro"
+              },
+              {
+                "type": "h",
+                "text": "Senza livello"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "One",
+                  "Two & three"
+                ]
+              },
+              {
+                "type": "image",
+                "file": "AUTOMATIC-BULLION-BARS-PRODUCTION-SYSTEM-Mod-IT.jpg",
+                "alt": "Foto forno",
+                "caption": "Una didascalia"
+              },
+              {
+                "type": "image",
+                "file": "https://ital-therm.it/wp-content/uploads/not-in-manifest.jpg",
+                "alt": "x"
+              },
+              {
+                "type": "table",
+                "columns": [
+                  "Model",
+                  "Power"
+                ],
+                "rows": [
+                  [
+                    "IT.CC05",
+                    "25 kW"
+                  ],
+                  [
+                    "IT.CC10",
+                    "30 kW\nthree phase"
+                  ],
+                  [
+                    "A & B"
+                  ]
+                ],
+                "caption": "Dati"
+              },
+              {
+                "type": "table",
+                "columns": [],
+                "rows": []
+              },
+              {
+                "type": "cta",
+                "text": "Serve aiuto?",
+                "label": "Contattaci",
+                "url": "/it/contatti/"
+              },
+              {
+                "type": "cta",
+                "text": "External",
+                "label": "Go",
+                "url": "https://example.com/a?b=1&c=2"
+              },
+              {
+                "type": "cta",
+                "text": "Bad",
+                "label": "Bad",
+                "url": "javascript:alert(1)"
+              },
+              {
+                "type": "cta",
+                "text": "Bad2",
+                "label": "Bad2",
+                "url": "//evil.example"
+              },
+              {
+                "type": "quote",
+                "text": "Quality is a habit.",
+                "cite": "Someone"
+              },
+              {
+                "type": "quote",
+                "text": "No cite"
+              },
+              {
+                "type": "quote",
+                "text": ""
+              },
+              {
+                "type": "video",
+                "src": "x"
+              },
+              {
+                "type": "p",
+                "text": "Last paragraph."
+              }
+            ]
+          },
+          {
+            "blocks": [
+              {
+                "type": "p",
+                "text": "Second section without heading."
+              }
+            ]
+          }
+        ],
+        "menu_label": "Qualità"
+      },
+      {
+        "slug": "no-menu",
+        "title": "No-Menu",
+        "lead": "Testo introduttivo della pagina.",
+        "sections": [
+          {
+            "kicker": "Kicker",
+            "heading": "Prima sezione",
+            "blocks": [
+              {
+                "type": "p",
+                "text": "Intro «citata» & <b>escape</b> l'apostrofo."
+              },
+              {
+                "type": "h",
+                "level": 2,
+                "text": "Livello due"
+              },
+              {
+                "type": "h",
+                "level": 4,
+                "text": "Livello quattro"
+              },
+              {
+                "type": "h",
+                "text": "Senza livello"
+              },
+              {
+                "type": "list",
+                "items": [
+                  "One",
+                  "Two & three"
+                ]
+              },
+              {
+                "type": "image",
+                "file": "AUTOMATIC-BULLION-BARS-PRODUCTION-SYSTEM-Mod-IT.jpg",
+                "alt": "Foto forno",
+                "caption": "Una didascalia"
+              },
+              {
+                "type": "image",
+                "file": "https://ital-therm.it/wp-content/uploads/not-in-manifest.jpg",
+                "alt": "x"
+              },
+              {
+                "type": "table",
+                "columns": [
+                  "Model",
+                  "Power"
+                ],
+                "rows": [
+                  [
+                    "IT.CC05",
+                    "25 kW"
+                  ],
+                  [
+                    "IT.CC10",
+                    "30 kW\nthree phase"
+                  ],
+                  [
+                    "A & B"
+                  ]
+                ],
+                "caption": "Dati"
+              },
+              {
+                "type": "table",
+                "columns": [],
+                "rows": []
+              },
+              {
+                "type": "cta",
+                "text": "Serve aiuto?",
+                "label": "Contattaci",
+                "url": "/it/contatti/"
+              },
+              {
+                "type": "cta",
+                "text": "External",
+                "label": "Go",
+                "url": "https://example.com/a?b=1&c=2"
+              },
+              {
+                "type": "cta",
+                "text": "Bad",
+                "label": "Bad",
+                "url": "javascript:alert(1)"
+              },
+              {
+                "type": "cta",
+                "text": "Bad2",
+                "label": "Bad2",
+                "url": "//evil.example"
+              },
+              {
+                "type": "quote",
+                "text": "Quality is a habit.",
+                "cite": "Someone"
+              },
+              {
+                "type": "quote",
+                "text": "No cite"
+              },
+              {
+                "type": "quote",
+                "text": ""
+              },
+              {
+                "type": "video",
+                "src": "x"
+              },
+              {
+                "type": "p",
+                "text": "Last paragraph."
+              }
+            ]
+          },
+          {
+            "blocks": [
+              {
+                "type": "p",
+                "text": "Second section without heading."
+              }
+            ]
+          }
+        ],
+        "seo": {
+          "title": "Pagina senza menu"
+        }
+      }
+    ]
+  },
+  "service_blocks": {
+    "en": [
+      {
+        "type": "quote",
+        "text": "Service quote",
+        "cite": "Customer"
+      },
+      {
+        "type": "cta",
+        "label": "Ask",
+        "url": "/en/contact/"
+      },
+      {
+        "type": "h",
+        "level": 5,
+        "text": "Service h"
+      },
+      {
+        "type": "mystery"
+      }
+    ],
+    "it": [
+      {
+        "type": "quote",
+        "text": "Citazione",
+        "cite": "Cliente"
+      },
+      {
+        "type": "table",
+        "columns": [
+          "A"
+        ],
+        "rows": [
+          [
+            "1"
+          ]
+        ]
+      }
+    ]
+  }
+}

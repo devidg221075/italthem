@@ -8,6 +8,19 @@ header('X-Content-Type-Options: nosniff');
 
 $res = handle_contact($_POST, $_SERVER, 'contact_send_mail', contact_rate_dir(), time());
 
+// Archive in the back-office DB (best effort; only when the admin is installed, never for honeypot hits).
+if ($res['ok'] && trim((string) ($_POST['website'] ?? '')) === '' && is_file(__DIR__ . '/_app/bootstrap.php')) {
+    try {
+        require __DIR__ . '/_app/bootstrap.php';
+        $cfgApp = \app_config();
+        if ($cfgApp) {
+            \Italtherm\App\Archive::request($_POST, (string) ($_SERVER['REMOTE_ADDR'] ?? ''), (string) $cfgApp['secret']);
+        }
+    } catch (\Throwable) {
+        // the email is the primary channel
+    }
+}
+
 if ($res['status'] === 405) {
     header('Allow: POST');
 }

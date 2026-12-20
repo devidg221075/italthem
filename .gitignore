@@ -3,3 +3,4 @@ node_modules/
 dist/
 export/
 *.whl
+release/_app/install-code.txt

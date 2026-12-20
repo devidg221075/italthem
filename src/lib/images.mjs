@@ -17,6 +17,7 @@ export const SIZES = {
   about: '(min-width:1001px) 600px, 100vw',
   banner: '(min-width:1001px) 46vw, 1px',
   gallery: '(min-width:1001px) 50vw, 100vw',
+  block: '(min-width:1001px) 720px, 100vw',
   thumb: '96px',
   menu: '64px',
 };

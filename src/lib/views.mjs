@@ -1,5 +1,6 @@
 // Page bodies for home, about, catalogue and service pages. Text comes from content/<lang>; only chrome strings are in strings.mjs.
-import { esc, displayTitle, layout, renderBlock } from './render.mjs';
+import { esc, displayTitle, layout, renderBlock, pageBody } from './render.mjs';
+import { menuPages } from './site-pages.mjs';
 import { icon } from './icons.mjs';
 import { pageUrl, productUrl, serviceUrl, NAV_LABELS } from './routes.mjs';
 import { imageUrl, imgTag, hasImage, preloadLink, SIZES } from './images.mjs';
@@ -64,7 +65,7 @@ function homeBody(content, lang) {
   const cats = MENU_PRODUCTS.map((code) => slides.find((s) => s.p.code === code)).map((s) => `<li><a href="${productUrl(s.p, lang)}">${catIcon(s.cat)}<span>${esc(t.cats[s.cat])}</span><b>${esc(s.p.code)}</b></a></li>`).join('');
   const hero = `<section class="hero${PH ? ' bleed' : ''}" aria-roledescription="carousel" aria-label="${esc(t.machines)}"><div class="hbg" aria-hidden="true">${PH ? phBleed('Foto hero a tutto schermo in arrivo') : ''}</div><div class="w hbody"><div class="htx"><p class="kick"><i aria-hidden="true"></i><span lang="${t.heroKickerLang}">${esc(t.heroKicker)}</span></p><h1>${esc(t.heroTitle)}</h1><p class="sub">${esc(t.heroSub)}</p><div class="hb"><a class="btn b1" href="${pageUrl('products', lang)}">${esc(t.discoverProducts)}${icon('arrow', 'ic ar')}</a></div></div>`
     + `<div class="stage">${slides.map((s, i) => `<div class="m${i ? '' : ' on'}"${i ? ' aria-hidden="true"' : ''}>${PH ? phBlock(`Foto in arrivo · ${s.p.code}`, 600, 500) : img(s.src, altOf(s.p), { sizes: SIZES.hero, priority: i === 0 })}</div>`).join('')}</div></div>`
-    + `<ul class="w cats">${cats}</ul><div class="dots" role="group" aria-label="${esc(t.dots)}">${slides.map((s, i) => `<button type="button"${i ? '' : ' class="on" aria-current="true"'} aria-label="${esc(`${t.cats[s.cat]} ${s.p.code}`)}"></button>`).join('')}</div></section>`;
+    + `<ul class="w cats">${cats}</ul><div class="dots" role="group" aria-label="${esc(t.dots)}">${slides.map((s, i) => `<button type="button"${i ? '' : ' class="on" aria-current="true"'} aria-label="${esc(`${t.cats[s.cat] ?? t.filters[s.cat]} ${s.p.code}`)}"></button>`).join('')}</div></section>`;
 
   const tg = `<section class="tg"><div class="w" style="--n:${taglines.length}">${taglines.map((x) => `<div>${esc(x)}</div>`).join('')}</div></section>`;
 
@@ -328,6 +329,13 @@ function seoFor(page, content) {
       return { title: page.title, description: makeDescription([COOKIES[lang].lead, COOKIES[lang].sections[1].p[0]]), seo: { ...base, crumbs: [home, { name: page.title, url: page.url }] } };
     case 'privacy':
       return { title: page.title, description: makeDescription([PRIVACY[lang].lead, PRIVACY[lang].sections[0].p[0].replace(/\[\[\w+\]\]/g, '')]), seo: { ...base, crumbs: [home, { name: page.title, url: page.url }] } };
+    case 'page': {
+      // Custom page: seo.description if the editor wrote one, otherwise the meta description, the lead and the first paragraphs.
+      const seoDesc = String(src?.seo?.description ?? '').trim();
+      const texts = (src?.sections ?? []).flatMap((s) => (s.blocks ?? []).filter((b) => b.type === 'p').map((b) => b.text));
+      const description = seoDesc ? makeDescription([seoDesc]) : makeDescription([src?.meta_description, src?.lead, ...texts]);
+      return { title: page.title, description, seo: { ...base, crumbs: [home, { name: page.title, url: page.url }] } };
+    }
     case 'service': {
       const s = content.services.find((x) => x.slug === page.key);
       const ph = SERVICE_PHOTOS[s.slug];
@@ -353,7 +361,8 @@ export function renderSitePage(page, contents) {
   const content = contents[page.lang];
   const { lang } = page;
   const switchUrls = Object.fromEntries(page.alternates.map((a) => [a.lang, a.url]));
-  const common = { lang, site: content.site, products: content.products, switchUrls, alternates: page.alternates };
+  for (const l of ['en', 'it']) switchUrls[l] ??= pageUrl('home', l); // a custom page that exists in one language only: the switch goes to the other home
+  const common = { lang, site: content.site, products: content.products, switchUrls, alternates: page.alternates, menuPages: menuPages(content) };
   const src = content.pages.find((p) => p.slug === page.key);
   const { title, description, seo } = seoFor(page, content);
   // The LCP image (first hero slide / first gallery image) is preloaded with the same srcset/sizes as its <img>.
@@ -377,6 +386,8 @@ export function renderSitePage(page, contents) {
       return layout({ ...withSeo, slug: 'privacy', head: undefined, body: privacyBody(lang, content.site) });
     case 'cookies':
       return layout({ ...withSeo, slug: 'cookies', head: undefined, body: privacyBody(lang, content.site, COOKIES) });
+    case 'page':
+      return layout({ ...withSeo, slug: page.key, body: pageBody(src, { levels: true }) });
     case 'service': {
       const s = content.services.find((x) => x.slug === page.key);
       return layout({ ...withSeo, slug: `services/${s.slug}`, navKey: 'products', head: undefined, body: serviceBody(s, content, lang) });

@@ -6,7 +6,7 @@ import { pageUrl, productUrl, NAV_KEYS, MENU_LABELS, canonicalKey } from './rout
 import { seoHead } from './seo.mjs';
 import { assetUrl } from './assets.mjs';
 import { icon } from './icons.mjs';
-import { imgTag, SIZES } from './images.mjs';
+import { imgTag, hasImage, SIZES } from './images.mjs';
 import { T } from './strings.mjs';
 import { MENU_PRODUCTS, MENU_LIST, HERO_SLIDES, CATALOGUE_ORDER } from './featured.mjs';
 
@@ -30,12 +30,20 @@ const byCode = (products, code) => products.find((x) => x.code === code);
 const shortTitle = (p) => displayTitle(p.title);
 
 /** Main navigation links. Products becomes a mega-menu trigger (`mega`) in the header and a drill-down button in the drawer. */
-function nav(lang, slug, { cls = '', products = [], mega = false, drawer = false } = {}) {
+/** Menu entries: the four fixed pages, with the custom pages that have a `menu_label` ([{slug, label}]) between Products and Contact. */
+function navItems(lang, menuPages = []) {
+  const items = NAV_KEYS.map((k) => ({ k, label: MENU_LABELS[lang][k] }));
+  const at = items.findIndex((x) => x.k === 'contact');
+  items.splice(at < 0 ? items.length : at, 0, ...menuPages.map((m) => ({ k: m.slug, label: m.label })));
+  return items;
+}
+
+function nav(lang, slug, { cls = '', products = [], mega = false, drawer = false, menuPages = [] } = {}) {
   const cur = canonicalKey(slug);
   const t = T[lang];
-  return NAV_KEYS.map((k) => {
+  return navItems(lang, menuPages).map(({ k, label: raw }) => {
     const c = cls ? ` class="${cls}"` : '';
-    const label = esc(MENU_LABELS[lang][k]);
+    const label = esc(raw);
     const attrs = `href="${pageUrl(k, lang)}" data-n="${k}"${k === cur ? ' aria-current="page"' : ''}`;
     if (k === 'products' && mega && products.length) {
       return `<div class="hm"><a${c} ${attrs} aria-haspopup="true" aria-expanded="false" aria-controls="mega">${label}${icon('down', 'ic dn')}</a>${megaMenu(lang, products, t)}</div>`;
@@ -67,15 +75,15 @@ function langSwitch(lang, slug, switchUrls) {
   return `<span class="lang" aria-label="${esc(UI[lang].lang)}">${item('it')}<i aria-hidden="true"></i>${item('en')}</span>`;
 }
 
-function header(lang, slug, site, switchUrls, navKey, products) {
+function header(lang, slug, site, switchUrls, navKey, products, menuPages) {
   const ui = UI[lang];
   const t = T[lang];
   const key = navKey ?? slug;
   const phones = site.phones.map((p) => `<a href="${tel(p)}">${esc(p)}</a>`).join(' · ');
   const subList = (products.length ? MENU_LIST : []).map(({ cat, g }) => `<a class="l" href="${pageUrl('products', lang)}?g=${g}">${catIcon(cat)}<span>${esc(t.menuCats[cat])}</span>${icon('chevron', 'ic ch')}</a>`).join('');
   const prodList = (products.length ? CATALOGUE_ORDER.filter((code) => products.some((x) => x.code === code)) : []).map((code) => { const p = byCode(products, code); return `<a class="l pl" href="${productUrl(p, lang)}"><b>${esc(p.code)}</b><span>${esc(shortTitle(p))}</span>${icon('chevron', 'ic ch')}</a>`; }).join('');
-  return `<header class="hdr"><div class="w"><a class="brand" href="${pageUrl('home', lang)}" aria-label="${esc(ui.home)}">${logo()}</a><nav aria-label="${esc(ui.main)}">${nav(lang, key, { products, mega: true })}</nav><div class="rt"><button class="sb" type="button" aria-label="${esc(t.search)}" aria-haspopup="dialog" data-js="${assetUrl('/assets/js/search.js')}" data-css="${assetUrl('/assets/css/search.css')}" data-index="/assets/search-${lang}.json" data-ph="${esc(t.searchPlaceholder)}" data-none="${esc(t.searchNone)}" data-close="${esc(t.searchClose)}" data-types="${esc(JSON.stringify(t.searchTypes))}">${icon('search')}</button>${langSwitch(lang, slug, switchUrls)}<button class="bur" type="button" aria-label="${esc(ui.menu)}" aria-expanded="false" aria-controls="drawer">${icon('menu')}</button></div></div></header>
-<div class="drw" id="drawer"><div class="dp pm"><div class="top"><a class="brand" href="${pageUrl('home', lang)}" aria-label="${esc(ui.home)}">${logo()}</a><button class="x" type="button" aria-label="${esc(ui.close)}">${icon('close')}</button></div>${nav(lang, key, { cls: 'l', drawer: true })}<div class="info"><div class="lg">${icon('globe')}${langSwitch(lang, slug, switchUrls)}</div><b>${esc(site.name)}</b><br>${esc(site.address)}<br>${phones}<br><a href="mailto:${esc(site.email)}">${esc(site.email)}</a></div></div><div class="dp ps" aria-hidden="true"><div class="top"><button class="bk" type="button">${icon('back')}<span>${esc(t.productsMenu)}</span></button><button class="x" type="button" aria-label="${esc(ui.close)}">${icon('close')}</button></div>${subList}${prodList ? `<p class="gh">${esc(t.allMachines)}</p>${prodList}` : ''}<a class="l all" href="${pageUrl('products', lang)}"><span>${esc(t.allProductsMenu)}</span>${icon('arrow', 'ic ar')}</a></div></div>`;
+  return `<header class="hdr"><div class="w"><a class="brand" href="${pageUrl('home', lang)}" aria-label="${esc(ui.home)}">${logo()}</a><nav aria-label="${esc(ui.main)}">${nav(lang, key, { products, mega: true, menuPages })}</nav><div class="rt"><button class="sb" type="button" aria-label="${esc(t.search)}" aria-haspopup="dialog" data-js="${assetUrl('/assets/js/search.js')}" data-css="${assetUrl('/assets/css/search.css')}" data-index="/assets/search-${lang}.json" data-ph="${esc(t.searchPlaceholder)}" data-none="${esc(t.searchNone)}" data-close="${esc(t.searchClose)}" data-types="${esc(JSON.stringify(t.searchTypes))}">${icon('search')}</button>${langSwitch(lang, slug, switchUrls)}<button class="bur" type="button" aria-label="${esc(ui.menu)}" aria-expanded="false" aria-controls="drawer">${icon('menu')}</button></div></div></header>
+<div class="drw" id="drawer"><div class="dp pm"><div class="top"><a class="brand" href="${pageUrl('home', lang)}" aria-label="${esc(ui.home)}">${logo()}</a><button class="x" type="button" aria-label="${esc(ui.close)}">${icon('close')}</button></div>${nav(lang, key, { cls: 'l', drawer: true, menuPages })}<div class="info"><div class="lg">${icon('globe')}${langSwitch(lang, slug, switchUrls)}</div><b>${esc(site.name)}</b><br>${esc(site.address)}<br>${phones}<br><a href="mailto:${esc(site.email)}">${esc(site.email)}</a></div></div><div class="dp ps" aria-hidden="true"><div class="top"><button class="bk" type="button">${icon('back')}<span>${esc(t.productsMenu)}</span></button><button class="x" type="button" aria-label="${esc(ui.close)}">${icon('close')}</button></div>${subList}${prodList ? `<p class="gh">${esc(t.allMachines)}</p>${prodList}` : ''}<a class="l all" href="${pageUrl('products', lang)}"><span>${esc(t.allProductsMenu)}</span>${icon('arrow', 'ic ar')}</a></div></div>`;
 }
 
 /** Call-to-action strip above the footer (approved component "Hai un progetto da realizzare?"). */
@@ -84,11 +92,11 @@ export function ctaStrip(lang) {
   return `<section class="cta-s"><div class="w"><div class="cs"><h2>${esc(t.ctaTitle)}</h2><p>${esc(t.ctaText)}</p><a class="btn b1" href="${pageUrl('contact', lang)}">${esc(t.ctaButton)}${icon('arrow', 'ic ar')}</a></div></div></section>`;
 }
 
-function footer(lang, slug, site, products, cta) {
+function footer(lang, slug, site, products, cta, menuPages) {
   const ui = UI[lang];
   const t = T[lang];
   const year = new Date().getFullYear();
-  const pages = NAV_KEYS.map((k) => `<a href="${pageUrl(k, lang)}">${icon('chevron', 'ic ch')}${esc(MENU_LABELS[lang][k])}</a>`).join('');
+  const pages = navItems(lang, menuPages).map(({ k, label }) => `<a href="${pageUrl(k, lang)}">${icon('chevron', 'ic ch')}${esc(label)}</a>`).join('');
   const prods = (products.length ? CATALOGUE_ORDER.filter((code) => products.some((x) => x.code === code)) : []).map((code) => { const p = byCode(products, code); return `<a href="${productUrl(p, lang)}">${icon('chevron', 'ic ch')}<span><b>${esc(code)}</b> ${esc(shortTitle(p))}</span></a>`; }).join('');
   const phones = site.phones.map((p) => `<a class="ci" href="${tel(p)}">${icon('phone')}<span>${esc(p)}</span></a>`).join('');
   return `${cta ? ctaStrip(lang) : ''}<footer class="ft"><div class="w"><div class="fc"><div class="fb"><a class="brand" href="${pageUrl('home', lang)}" aria-label="${esc(ui.home)}">${logo('lgo', true)}</a><p>${esc(t.footTagline)}</p><i class="bar" aria-hidden="true"></i></div><details class="fd" open><summary>${esc(t.footNav)}${icon('down', 'ic dn')}</summary><div class="fl">${pages}</div></details><details class="fd" open><summary>${esc(t.footProducts)}${icon('down', 'ic dn')}</summary><div class="fl">${prods}</div></details><details class="fd" open><summary>${esc(t.footContacts)}${icon('down', 'ic dn')}</summary><div class="fl"><b>${esc(site.name)}</b><address class="ci">${icon('pin')}<span>${esc(site.address)}</span></address><a class="ci" href="mailto:${esc(site.email)}">${icon('mail')}<span>${esc(site.email)}</span></a>${phones}</div></details></div><div class="bt"><span>© <span data-year>${year}</span> ${esc(site.name)} · P.IVA ${esc(site.vat)} · REA ${esc(site.rea)}</span><span class="lg"><a href="${pageUrl('privacy', lang)}">${esc(ui.privacy)}</a><a href="${pageUrl('cookies', lang)}">${esc(t.cookies)}</a></span><a class="up" href="#main" aria-label="${esc(t.toTop)}">${icon('up')}</a></div></div></footer>`;
@@ -107,7 +115,7 @@ function notice(lang) {
  * `products` feeds the mega menu and footer; `cta: false` omits the CTA strip above the footer (home and contact have their own).
  */
 /** `switchUrls` ({en, it}) overrides the language-switch targets and `navKey` the highlighted nav item, for pages whose url is not derived from `slug` (services, products). */
-export function layout({ lang, slug, title, description, body, site, products = [], cta = true, styles = [], scripts = [], alternates = [], head, preload = '', bodyClass = '', switchUrls, navKey, seo: seoExtra = {} }) {
+export function layout({ lang, slug, title, description, body, site, products = [], cta = true, styles = [], scripts = [], alternates = [], head, preload = '', bodyClass = '', switchUrls, navKey, menuPages = [], seo: seoExtra = {} }) {
   const seo = head ?? seoHead({ title, description, alternates, ...seoExtra }, lang, { site });
   return `<!doctype html>
 <html lang="${esc(lang)}">
@@ -115,11 +123,11 @@ export function layout({ lang, slug, title, description, body, site, products = 
 ${HEAD.replace('{{seo}}', () => seo).replace('{{preload}}', () => preload).replace('{{css}}', () => assetUrl('/assets/css/site.css'))}
 ${styles.map((u) => `<link rel="stylesheet" href="${assetUrl(u)}">`).join('\n')}${styles.length ? '\n' : ''}</head>
 <body${bodyClass ? ` class="${bodyClass}"` : ''}>
-${header(lang, slug, site, switchUrls, navKey, products)}
+${header(lang, slug, site, switchUrls, navKey, products, menuPages)}
 <main id="main">
 ${body}
 </main>
-${footer(lang, slug, site, products, cta)}
+${footer(lang, slug, site, products, cta, menuPages)}
 ${notice(lang)}
 <script src="${assetUrl('/assets/js/site.js')}" defer></script>
 ${scripts.map((u) => `<script src="${assetUrl(u)}" defer></script>`).join('\n')}${scripts.length ? '\n' : ''}</body>
@@ -127,16 +135,51 @@ ${scripts.map((u) => `<script src="${assetUrl(u)}" defer></script>`).join('\n')}
 `;
 }
 
-export function renderBlock(b) {
+const text = (v) => String(v ?? '').trim();
+/** Only same-site paths and https links are accepted for CTA buttons. */
+const safeUrl = (u) => /^\/(?!\/)/.test(u) || /^https:\/\//.test(u);
+const cell = (v) => esc(v).replace(/\r?\n/g, '<br>');
+
+/**
+ * One content block. p / h / list as always; image, table, cta and quote are the blocks the back office can add.
+ * Unknown or incomplete blocks (image not in the manifest, cta without a safe url...) render nothing.
+ * `opts.levels`: honour `level` 2-5 of an `h` block (custom pages); otherwise every `h` is an h3, as in the existing pages.
+ */
+export function renderBlock(b, opts) {
+  if (!b || typeof b !== 'object') return '';
   if (b.type === 'p') return `<p>${esc(b.text)}</p>`;
-  if (b.type === 'h') return `<h3>${esc(b.text)}</h3>`;
+  if (b.type === 'h') {
+    const lv = opts?.levels === true && [2, 3, 4, 5].includes(Number(b.level)) ? Number(b.level) : 3;
+    return lv === 3 ? `<h3>${esc(b.text)}</h3>` : `<h${lv} class="blk-h">${esc(b.text)}</h${lv}>`;
+  }
   if (b.type === 'list') return `<ul>${(b.items || []).map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`;
-  throw new Error(`unknown block type "${b.type}"`);
+  if (b.type === 'image') {
+    if (!text(b.file) || !hasImage(b.file)) return '';
+    const cap = text(b.caption);
+    return `<figure class="blk-img">${imgTag(text(b.file), { alt: String(b.alt ?? ''), sizes: SIZES.block })}${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure>`;
+  }
+  if (b.type === 'table') {
+    const cols = Array.isArray(b.columns) ? b.columns : [];
+    const rows = Array.isArray(b.rows) ? b.rows.filter(Array.isArray) : [];
+    if (!cols.length && !rows.length) return '';
+    const cap = text(b.caption);
+    return `<div class="blk-tbl"><table>${cap ? `<caption>${esc(cap)}</caption>` : ''}${cols.length ? `<thead><tr>${cols.map((c) => `<th scope="col">${cell(c)}</th>`).join('')}</tr></thead>` : ''}<tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${cell(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  }
+  if (b.type === 'cta') {
+    const url = text(b.url);
+    if (!text(b.label) || !safeUrl(url)) return '';
+    return `<aside class="blk-cta">${text(b.text) ? `<p>${esc(text(b.text))}</p>` : ''}<a class="btn b1" href="${esc(url)}">${esc(text(b.label))}${icon('arrow', 'ic ar')}</a></aside>`;
+  }
+  if (b.type === 'quote') {
+    if (!text(b.text)) return '';
+    return `<blockquote class="blk-q"><p>${esc(text(b.text))}</p>${text(b.cite) ? `<footer>${esc(text(b.cite))}</footer>` : ''}</blockquote>`;
+  }
+  return '';
 }
 
-/** Generic page body: title as the single h1, lead, sections. */
-export function pageBody(page) {
-  const sections = (page.sections || []).map((s) => `<section class="prose"><div class="w">${s.kicker ? `<small>${esc(s.kicker)}</small>` : ''}${s.heading ? `<h2>${esc(s.heading)}</h2>` : ''}${(s.blocks || []).map(renderBlock).join('')}</div></section>`).join('\n');
+/** Generic page body: title as the single h1, lead, sections. `opts.levels` is passed on to renderBlock. */
+export function pageBody(page, opts) {
+  const sections = (page.sections || []).map((s) => `<section class="prose"><div class="w">${s.kicker ? `<small>${esc(s.kicker)}</small>` : ''}${s.heading ? `<h2>${esc(s.heading)}</h2>` : ''}${(s.blocks || []).map((b) => renderBlock(b, opts)).join('')}</div></section>`).join('\n');
   return `<section class="pgh"><div class="w"><h1>${esc(page.title)}</h1>${page.lead ? `<p class="sub">${esc(page.lead)}</p>` : ''}</div></section>\n${sections}`;
 }
 

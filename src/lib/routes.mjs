@@ -11,6 +11,18 @@ const SLUGS = {
 };
 const ALIASES = { 'about-us': 'about', 'chi-siamo': 'about', prodotti: 'products', contatti: 'contact', contattaci: 'contact' };
 
+/** Pages the site always has (their content comes from fixed templates). Any other slug in pages.json is a custom page: /<lang>/<slug>/. */
+export const FIXED_SLUGS = ['home', 'about', 'products', 'contact', 'privacy', 'cookies'];
+export const isCustomSlug = (slug) => !FIXED_SLUGS.includes(slug);
+const RESERVED_SLUGS = new Set([...FIXED_SLUGS, ...Object.keys(ALIASES), 'products', 'prodotti', 'services', 'servizi', 'about-us', 'chi-siamo', 'contact', 'contatti', 'cookie-policy']);
+
+/** A custom page slug is lowercase words joined by single hyphens and must not collide with a fixed route or section folder. */
+export function validateCustomSlug(slug) {
+  if (typeof slug !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error(`custom page slug "${slug}" is not valid (lowercase letters, digits and single hyphens)`);
+  if (RESERVED_SLUGS.has(slug)) throw new Error(`custom page slug "${slug}" is reserved`);
+  return slug;
+}
+
 export const NAV_KEYS = ['home', 'about', 'products', 'contact'];
 
 export const NAV_LABELS = {

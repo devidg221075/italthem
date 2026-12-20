@@ -544,3 +544,27 @@ Nuovo documento `docs/CONFRONTO_SITO_ONLINE.md` (71 pagine online confrontate co
 
 ## Rimossi 4 file .whl finiti nel repository per errore (19 dicembre)
 Quattro pacchetti Python (`lxml`, `packaging`, `pikepdf`, `pillow`, ~15 MB) erano finiti nella radice del repository per un `pip download` di prova. Rimossi e aggiunto `*.whl` a `.gitignore`. Nessun effetto sul sito.
+
+## Renderer PHP per hosting senza Node + correzione etichetta pallini hero (20 dicembre)
+- **Nuovo `server/app/Render/*.php`** (namespace `Italtherm\Render`, PHP >= 8.1, senza Composer): port 1:1 del renderer Node. `Site::build($bundle, $root, $now)` restituisce `percorso => contenuto` di tutto ciò che `build.mjs` scrive in `dist/` tranne `assets/` e `contact*.php`. `Site::bundleFromFiles('content')` costruisce il bundle dai JSON. Template copiati in `server/app/templates/` (`head.html`, `htaccess.tpl`): vanno tenuti allineati a `templates/head.html` e `server/.htaccess.tpl` (lo verifica `tests/php-render.test.mjs`).
+- **Test**: `php tests/php/golden.php dist` confronta byte per byte l'output PHP con quello Node (51 file, 0 differenze); `tests/php-render.test.mjs` lo esegue in `npm test` (saltato se manca `php`). `build(outDir)` accetta ora una cartella di destinazione (default `dist/`).
+- **Errore corretto (Node)**: nella home i pallini del carosello hero avevano `aria-label="undefined IT.KB"` perché la prima slide ha `cat: "prod"`, che non esiste in `strings.cats`. Ora usa `t.cats[cat] ?? t.filters[cat]` ("Production systems IT.KB" / "Sistemi di produzione IT.KB"); `src/lib/views.mjs` e port PHP.
+
+## Traduzioni e correzioni in vista del back office (20 dicembre)
+- **Home italiana, sezione «Servizi»**: i 10 blocchi di testo erano rimasti in inglese (non visibili sul sito, ma comparivano nel back office). Sostituiti con i testi italiani già presenti nelle pagine servizio. Nessun testo nuovo inventato.
+- **Meta description italiane (Home, Azienda, Prodotti)**: contenevano testo "incollato" dal vecchio sito (`ITALTHERMTecnologie Avanzate…`, elenchi di titoli senza spazi). Sostituite con la traduzione italiana delle descrizioni inglesi, già corrette. Il sito pubblico già scartava quei testi; ora il campo è pulito nel pannello.
+- **Verifica traduzioni (script IT↔EN)**: restano uguali nelle due lingue solo dati tecnici bilingue per origine («TEMPO DI FUSIONE/ MELTING TIME»), indirizzi di foto/PDF, indirizzo aziendale e slug: non sono mancanze. Struttura diversa tra IT ed EN nei moduli (16/19/20 etichette) e un blocco in più nella pagina Contatti: derivano dal sito originale, da non toccare senza il titolare.
+
+## Pagine personalizzate e nuovi blocchi (20 dicembre)
+- Ogni slug di `pages.json` diverso da home/about/products/contact/privacy/cookies diventa una pagina generica `/<lang>/<slug>/` (solo nelle lingue in cui esiste); campo opzionale `menu_label` = voce di menu tra Prodotti e Contatti (header, drawer, footer).
+- Nuovi blocchi `image`, `table`, `cta`, `quote` (stile `blk-*` in coda a `site.css`); i blocchi sconosciuti o incompleti non producono più errore ma nessun output. Livelli `h` 2-5 rispettati solo nelle pagine personalizzate.
+- Port PHP allineato; fixture `tests/php/fixtures/custom-pages.json` per il golden con pagine personalizzate.
+
+## Back office: errori trovati e corretti durante i test (20 dicembre)
+- **Redirect nel pannello**: l'espressione regolare che controlla l'indirizzo di destinazione conteneva il carattere `#` usato anche come delimitatore, quindi **ogni** redirect veniva rifiutato ("Indirizzi non validi"). Corretto (`server/app/src/Admin.php`).
+- **Editor ad albero (sezioni/blocchi)**: su una pagina senza sezioni il pulsante «+ Aggiungi» inseriva una semplice stringa invece di una sezione (la pagina risultava corrotta). Ora l'editor conosce la radice (`data-root`) e usa il modello giusto; cambiando il tipo di blocco si carica il modello dei campi (immagine, tabella, pulsante, citazione…).
+- **Elimina pagina**: il pulsante usava un gestore `onclick` bloccato dalla Content-Security-Policy; ora usa `data-confirm`.
+- **Stato predefinito delle pagine nuove**: «Pronta» (prima «Bozza» → non venivano pubblicate senza che l'utente capisse perché).
+- **Archivio richieste**: `contact.php` ora salva ogni richiesta valida nel database (non quelle del campo trappola anti-spam), solo se il pannello è installato; l'email resta il canale principale.
+- **Contatore visite**: disattivato di default; si attiva da Statistiche (aggiunge `assets/js/hit.js` alle pagine alla pubblicazione). **Da fare prima di attivarlo**: l'informativa privacy/cookie dichiara «nessuna analisi statistica» e va aggiornata dal titolare/consulente.
+- `package.json`: lo script `release` ora assembla anche `_app/`, `admin/`, `hit.php`, i contenuti di partenza e il codice di installazione (`scripts/assemble-release.mjs`).

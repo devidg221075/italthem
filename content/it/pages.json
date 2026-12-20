@@ -3,7 +3,7 @@
     "slug": "home",
     "title": "Home Italtherm",
     "lead": "Italtherm: forni industriali per la fusione, colata e trattamento termico di metalli preziosi. Tecnologia italiana per oreficeria e industria.",
-    "meta_description": "ITALTHERM Soluzioni Avanzate per la Lavorazione dei Metalli Preziosi",
+    "meta_description": "ITALTHERM è un’azienda italiana specializzata in sistemi ad alta tecnologia per la fusione, la colata e il trattamento termico dei metalli preziosi.",
     "old_path": "/it/",
     "sections": [
       {
@@ -59,47 +59,47 @@
         "blocks": [
           {
             "type": "p",
-            "text": "Precision Meets Affordability: 10-50kg Gear-Driven Tilting Metal Melting Furnace."
+            "text": "Precisione e convenienza: forno di fusione metalli ribaltabile a ingranaggi da 10-50 kg."
           },
           {
             "type": "p",
-            "text": "Unlock exceptional value without compromising performance with our 10-50kg Gear-Driven Tilting Metal Melting Furnace. Designed for savvy investors and practical operators, this furnace delivers robust melting capabilities through a cost-effective gear reduction drive system. Ideal for small to large-scale operations processing gold, silver, copper, and other non-ferrous metals, it combines efficiency, durability, and affordability in one powerful package."
+            "text": "Un valore eccezionale senza compromessi sulle prestazioni: il nostro forno di fusione metalli ribaltabile a ingranaggi da 10-50 kg. Pensato per investitori attenti e operatori pratici, offre solide capacità di fusione grazie a un sistema di trasmissione con riduttore a ingranaggi conveniente. Ideale per attività di piccola e media scala che lavorano oro, argento, rame e altri metalli non ferrosi, unisce efficienza, durata e convenienza in un'unica soluzione."
           },
           {
             "type": "h",
             "level": 5,
-            "text": "ItalTherm Mesh Belt Heat Treatment Furnace"
+            "text": "Forno per trattamento termico a nastro a rete ItalTherm"
           },
           {
             "type": "p",
-            "text": "The ItalTherm mesh belt heat treatment furnace is designed for continuous"
+            "text": "Il forno per trattamento termico a nastro a rete ItalTherm è progettato per la saldatura, la brasatura, la sinterizzazione e la ricottura in continuo di componenti metallici, compresi gioielli e parti di precisione. Il sistema di trasporto a nastro a rete consente una lavorazione ininterrotta, mentre l'intero ciclo si svolge sotto protezione di gas inerte per prevenire l'ossidazione."
           },
           {
             "type": "h",
             "level": 5,
-            "text": "ItalTherm Continuous Wire Annealing Furnace"
+            "text": "Forno continuo di ricottura filo ItalTherm"
           },
           {
             "type": "p",
-            "text": "A high-precision system engineered for the continuous annealing of precious-metal wires,"
+            "text": "Un sistema ad alta precisione progettato per la ricottura continua di fili di metalli preziosi, con eccezionale stabilità della temperatura, costanza metallurgica e superfici brillanti."
           },
           {
             "type": "h",
             "level": 5,
-            "text": "ItalTherm Annealing Furnaces"
+            "text": "Forni di ricottura ItalTherm"
           },
           {
             "type": "p",
-            "text": "Engineered for precision annealing of gold, silver, platinum, and other precious"
+            "text": "Progettati per la ricottura di precisione di oro, argento, platino e altre leghe di metalli preziosi, i forni ItalTherm offrono la combinazione ideale di precisione della temperatura, purezza dell'atmosfera ed efficienza produttiva."
           },
           {
             "type": "h",
             "level": 5,
-            "text": "Gear-Driven Tilting Metal Melting Furnace"
+            "text": "Forno ribaltabile per fusione metalli a ingranaggi"
           },
           {
             "type": "p",
-            "text": "Precision Meets Affordability: 10-50kg Gear-Driven Tilting Metal Melting Furnace\nUnlock exceptional"
+            "text": "Precisione e convenienza: forno di fusione metalli ribaltabile a ingranaggi da 10-50 kg."
           }
         ]
       },
@@ -136,7 +136,7 @@
     "slug": "about",
     "title": "Chi siamo",
     "lead": "ITALTHERM è un’azienda italiana specializzata nella progettazione e fornitura di macchinari ad alta tecnologia per la fusione, il trattamento termico e la colata continua dei metalli preziosi.",
-    "meta_description": "ITALTHERMTecnologie Avanzate per la Fusione e la Lavorazione dei Metalli Preziosi ITALTHERM è un’azienda italiana specializzata nella progettazione e fornitura di macchinari ad alta tecnologia per la fusione, il trattamento termico e la colata continua dei metalli preziosi.",
+    "meta_description": "ITALTHERM è un’azienda italiana specializzata in sistemi ad alta tecnologia per la fusione, la colata e il trattamento termico dei metalli preziosi. Fondata da un team di ingegneri esperti e tecnici altamente qualificati, forniamo attrezzature affidabili, precise e personalizzabili per raffinerie, produttori di gioielli e produttori di lingotti.",
     "old_path": "/it/chi-siamo/",
     "sections": [
       {
@@ -230,7 +230,7 @@
     "slug": "products",
     "title": "Prodotti",
     "lead": "",
-    "meta_description": "FORNO A NASTRO AD ATMOSFERA CONTROLLATAFORNO DI FUSIONE METALLI A RIBALTAMENTO MANUALEFORNO DI FUSIONE METALLI A RIBALTAMENTO MANUALEFORNO DI FUSIONE METALLI PER COLATA CONTINUAFORNO DI FUSIONE METALLI PER COLATA CONTINUAFORNO DI RICOTTURA FILO IN ATMOSFERA CONTROLLATAFORNO DI RICOTTURA FILO IN ATMOSFERA CONTROLLATA",
+    "meta_description": "Sistemi ad alta tecnologia per la fusione, la colata e il trattamento termico dei metalli preziosi.",
     "old_path": "/it/shop/",
     "sections": []
   },

@@ -284,3 +284,25 @@ a.ci:hover{color:var(--blue)}
  .fd summary{cursor:pointer;margin-bottom:0}.fd[open] summary{margin-bottom:16px}.fd .dn{display:block}.fd[open] .dn{transform:rotate(180deg)}
  .bt{padding-top:16px}.up{display:grid;place-items:center;width:44px;height:44px;border-radius:var(--r);background:var(--blue);color:#fff;margin-left:auto}
 }
+
+/* back-office blocks (custom pages and service pages): image, table, call to action, quote, extra heading levels */
+.prose .blk-h{font-family:var(--head);font-weight:600;line-height:1.3;color:var(--ink);margin:24px 0 8px}
+.prose h2.blk-h{font-size:var(--h2);line-height:1.2;padding-left:14px;border-left:4px solid var(--blue)}
+.prose h4.blk-h{font-size:calc(var(--h3) * .85)}
+.prose h5.blk-h{font-size:calc(var(--h3) * .7)}
+.prose .blk-img{margin:24px 0 0}
+.prose .blk-img img{display:block;width:100%;height:auto;border-radius:var(--r2);border:1px solid var(--line);background:var(--pearl)}
+.prose .blk-img figcaption{margin-top:8px;font-size:14px;line-height:1.5;color:var(--mute)}
+.prose .blk-tbl{margin-top:20px;overflow-x:auto;border:1px solid var(--line);border-radius:var(--r2)}
+.prose .blk-tbl table{width:100%;min-width:420px;border-collapse:collapse;font-size:15px;line-height:1.45}
+.prose .blk-tbl caption{caption-side:top;text-align:left;padding:12px 16px;font-weight:600;color:var(--ink);background:var(--pearl);border-bottom:1px solid var(--line)}
+.prose .blk-tbl th,.prose .blk-tbl td{padding:10px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);color:var(--body)}
+.prose .blk-tbl thead th{background:var(--pearl);color:var(--ink);font-weight:600;border-bottom:1px solid var(--rule)}
+.prose .blk-tbl tbody tr:last-child td{border-bottom:0}
+.prose .blk-cta{margin-top:24px;padding:24px;display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:var(--r2);background:var(--pearl)}
+.prose .blk-cta p{flex:1 1 260px;margin:0;font-size:18px;line-height:1.5;font-weight:600;color:var(--ink)}
+.prose .blk-cta .btn{margin-top:0}
+.prose .blk-q{margin:24px 0 0;padding:4px 0 4px 20px;border-left:4px solid var(--blue)}
+.prose .blk-q p{margin:0;font:italic 500 20px/1.5 var(--head);color:var(--ink)}
+.prose .blk-q footer{margin-top:10px;font-size:14px;color:var(--mute)}
+.prose .blk-q footer::before{content:"— "}
