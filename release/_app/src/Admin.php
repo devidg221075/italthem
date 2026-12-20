@@ -125,10 +125,10 @@ final class Admin
         $cur = preg_replace('/[^a-z-]/', '', (string) ($_GET['r'] ?? 'dash'));
         $menu = [['dash', 'Panoramica', 'dash'], ['products', 'Catalogo prodotti', 'products'], ['pages', 'Pagine', 'pages'], ['services', 'Servizi', 'services'], ['media', 'Foto e documenti', 'media'],
             ['texts', 'Testi del sito', 'texts'], ['translations', 'Traduzioni', 'translations'], ['requests', 'Richieste', 'requests'], ['stats', 'Statistiche', 'stats'],
-            ['history', 'Cronologia', 'history'], ['redirects', 'Redirect', 'redirects']];
+            ['history', 'Changelog', 'history'], ['redirects', 'Redirect', 'redirects']];
         if ($this->user['role'] === 'admin') {
             $menu[] = ['users', 'Utenti', 'users'];
-            $menu[] = ['settings', 'Impostazioni', 'settings'];
+            $menu[] = ['settings', 'Impostazioni', 'tools'];
             $menu[] = ['tools', 'Strumenti', 'tools'];
         }
         $nav = '';
@@ -140,12 +140,17 @@ final class Admin
         $pub = '<form method="post" action="' . self::h($this->url('publish')) . '" class="row" style="margin:0">' . $this->csrf()
             . ($dirty ? '<span class="pill warn">Modifiche non pubblicate</span>' : '<span class="pill ok">Sito aggiornato</span>')
             . '<button class="btn p" data-confirm="Pubblicare ora le modifiche sul sito?">Pubblica sul sito</button></form>';
+        $lastChange = '';
+        $lr = $this->store->revisions(null, null, 1)[0] ?? null;
+        if ($lr) {
+            $lastChange = '<span class="last">Ultima modifica:<br><b style="display:inline;color:#fff">' . self::h($lr['user_name'] ?: '—') . '</b><br>' . self::h(View::dt($lr['created_at'])) . '<br><a href="' . self::h($this->url('history')) . '">Apri il changelog →</a></span>';
+        }
         header('Content-Type: text/html; charset=utf-8');
         echo '<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">'
             . '<title>' . self::h($title) . ' · Back office ItalTherm</title><link rel="stylesheet" href="assets/admin.css"></head><body>'
             . '<aside class="sb"><a class="lg" href="' . self::h($this->url('dash')) . '">ITALTHERM<small>BACK OFFICE</small></a>' . $nav . '<hr>'
             . '<a class="m" href="/it/" target="_blank" rel="noopener">' . View::icon('pages') . 'Vedi il sito ↗</a>'
-            . '<div class="who"><b>' . self::h($this->user['name']) . '</b>' . self::h($this->user['role'] === 'admin' ? 'Amministratore' : 'Redattore') . '<br><a href="' . self::h($this->url('account')) . '" style="color:#8ea0bb">Il mio account</a> · '
+            . '<div class="who"><b>' . self::h($this->user['name']) . '</b>' . self::h($this->user['role'] === 'admin' ? 'Amministratore' : 'Redattore') . $lastChange . '<a href="' . self::h($this->url('account')) . '" style="color:#8ea0bb">Il mio account</a> · '
             . '<a href="' . self::h($this->url('logout')) . '" style="color:#8ea0bb">Esci</a></div></aside>'
             . '<main><div class="top"><div style="flex:1"><h1>' . self::h($title) . '</h1></div>' . $actions . $pub . '</div>' . $flash . $body . '</main>'
             . '<dialog id="picker" data-all="' . View::json((new Media($this->db, $this->siteRoot))->images()) . '"><div class="row sp"><h2 style="margin:0">Scegli una foto</h2><button class="btn s close" type="button">Chiudi</button></div><div class="imgs" style="margin-top:12px"></div></dialog>'
@@ -207,23 +212,111 @@ final class Admin
     // ------------------------------------------------------------------ dashboard
     private function r_dash(): void
     {
-        $prod = $this->store->listProducts();
         $miss = $this->missingTranslations();
         $reqNew = (int) $this->db->val("SELECT COUNT(*) FROM requests WHERE status='new'");
+        $req30 = (int) $this->db->val('SELECT COUNT(*) FROM requests WHERE created_at>=?', [gmdate('Y-m-d H:i:s', time() - 30 * 86400)]);
         $last = $this->store->revisions(null, null, 8);
         $lp = $this->store->setting('last_publish');
-        $h = '<div class="grid g4"><div class="card"><div class="mut sm">Prodotti</div><div class="kpi">' . count($prod) . '</div></div>'
-            . '<div class="card"><div class="mut sm">Traduzioni da completare</div><div class="kpi">' . count($miss) . '</div></div>'
-            . '<div class="card"><div class="mut sm">Richieste nuove</div><div class="kpi">' . $reqNew . '</div></div>'
-            . '<div class="card"><div class="mut sm">Ultima pubblicazione</div><div style="font-weight:700;margin-top:8px">' . self::h(View::dt($lp)) . '</div></div></div>';
-        $h .= '<div class="grid g2"><div class="card"><h2>Da completare</h2>';
-        if (!$miss) {
-            $h .= '<p class="mut">Tutte le traduzioni sono presenti e pronte.</p>';
+        $statsOn = $this->store->setting('stats_enabled', '0') === '1';
+        $day = static fn (int $ago) => gmdate('Y-m-d', time() - $ago * 86400);
+        $sum = fn (string $from, string $to) => (int) $this->db->val('SELECT COALESCE(SUM(hits),0) FROM page_hits WHERE day>=? AND day<=?', [$from, $to]);
+        $v30 = $sum($day(29), $day(0));
+        $vPrev = $sum($day(59), $day(30));
+        $v7 = $sum($day(6), $day(0));
+        $v1 = $sum($day(0), $day(0));
+        $delta = $vPrev > 0 ? (int) round(100 * ($v30 - $vPrev) / $vPrev) : null;
+        $deltaHtml = $delta === null ? '<span class="mut sm">nessun periodo precedente</span>' : '<span class="pill ' . ($delta >= 0 ? 'ok' : 'warn') . '">' . ($delta >= 0 ? '▲ +' : '▼ ') . $delta . '%</span> <span class="mut sm">vs 30 gg prima</span>';
+        $prodRows = $this->db->all('SELECT p.slug, p.code, p.published, (SELECT title FROM product_i18n i WHERE i.slug=p.slug AND i.lang=\'it\') AS t FROM products p ORDER BY p.sort_order, p.code');
+        $pub = count(array_filter($prodRows, static fn ($r) => (int) $r['published'] === 1));
+        $media = (int) $this->db->val('SELECT COUNT(*) FROM media');
+        $card = static fn (string $label, string $value, string $foot = '', string $cls = '') => '<div class="card kc ' . $cls . '"><div class="mut sm">' . $label . '</div><div class="kpi">' . $value . '</div><div class="kf">' . $foot . '</div></div>';
+        $h = '<div class="grid g4">'
+            . $card('Visite · 30 giorni', $statsOn || $v30 ? number_format($v30, 0, ',', '.') : '—', $statsOn ? $deltaHtml : '<a href="' . self::h($this->url('stats')) . '">Attiva il contatore →</a>')
+            . $card('Visite · 7 giorni', $statsOn || $v7 ? number_format($v7, 0, ',', '.') : '—', '<span class="mut sm">oggi: ' . number_format($v1, 0, ',', '.') . '</span>')
+            . $card('Richieste nuove', (string) $reqNew, '<a href="' . self::h($this->url('requests')) . '">' . $req30 . ' negli ultimi 30 giorni →</a>', $reqNew ? 'hot' : '')
+            . $card('Prodotti', (string) count($prodRows), '<span class="mut sm">' . $pub . ' pubblicati · ' . (count($prodRows) - $pub) . ' non pubblicati</span>')
+            . '</div>';
+        $h .= '<div class="grid g4" style="margin-top:18px">'
+            . $card('Traduzioni da completare', (string) count($miss), $miss ? '<a href="' . self::h($this->url('translations')) . '">Vai alle traduzioni →</a>' : '<span class="pill ok">Tutto pronto</span>')
+            . $card('Pagine e servizi', (string) (count($this->store->listPages()) + count($this->store->listServices())), '<a href="' . self::h($this->url('pages')) . '">Gestisci pagine →</a>')
+            . $card('Foto e documenti', (string) $media, '<a href="' . self::h($this->url('media')) . '">Libreria →</a>')
+            . $card('Ultima pubblicazione', '<span style="font-size:18px">' . self::h(View::dt($lp)) . '</span>', $this->store->isDirty() ? '<span class="pill warn">Modifiche non pubblicate</span>' : '<span class="pill ok">Sito aggiornato</span>')
+            . '</div>';
+
+        // visits chart (30 days)
+        $by = array_column($this->db->all('SELECT day, SUM(hits) h FROM page_hits WHERE day>=? GROUP BY day', [$day(29)]), 'h', 'day');
+        $series = [];
+        for ($i = 29; $i >= 0; $i--) {
+            $series[$day($i)] = (int) ($by[$day($i)] ?? 0);
         }
-        foreach (array_slice($miss, 0, 8) as $m) {
-            $h .= '<div class="row sp" style="padding:6px 0;border-bottom:1px solid var(--line)"><a href="' . self::h($m['url']) . '">' . self::h($m['label']) . '</a>' . View::pill($m['status']) . ' <span class="mut sm">' . self::h(strtoupper($m['lang'])) . '</span></div>';
+        $max = max(1, ...array_values($series));
+        $chart = '<div class="bars" style="height:150px">';
+        foreach ($series as $d => $n) {
+            $chart .= '<i title="' . self::h("$d: $n visite") . '" style="height:' . max(2, (int) round(100 * $n / $max)) . '%"></i>';
         }
-        $h .= '</div><div class="card"><h2>Ultime modifiche</h2>' . $this->revTable($last, false) . '<p><a href="' . self::h($this->url('history')) . '">Tutta la cronologia →</a></p></div></div>';
+        $chart .= '</div><div class="row sp mut sm"><span>' . self::h(gmdate('d/m/Y', time() - 29 * 86400)) . '</span><span>oggi</span></div>';
+        $h .= '<div class="grid" style="grid-template-columns:2fr 1fr;margin-top:18px"><div class="card"><div class="row sp"><h2 style="margin:0">Visite degli ultimi 30 giorni</h2><a class="btn s" href="' . self::h($this->url('stats')) . '">Dettagli</a></div>'
+            . ($statsOn || $v30 ? $chart : '<p class="mut">Il contatore di visite è spento. Attivalo da <a href="' . self::h($this->url('stats')) . '">Statistiche</a> (anonimo, senza cookie) e ripubblica il sito: qui vedrai visite, prodotti più visti e lingue.</p>') . '</div>';
+        // language split
+        $en = (int) $this->db->val("SELECT COALESCE(SUM(hits),0) FROM page_hits WHERE day>=? AND path LIKE '/en/%'", [$day(29)]);
+        $it = (int) $this->db->val("SELECT COALESCE(SUM(hits),0) FROM page_hits WHERE day>=? AND path LIKE '/it/%'", [$day(29)]);
+        $tot = max(1, $en + $it);
+        $h .= '<div class="card"><h2>Lingue (30 gg)</h2>'
+            . '<div class="hb"><div class="hl"><span>English</span><b>' . round(100 * $en / $tot) . '%</b></div><div class="ht"><i style="width:' . round(100 * $en / $tot) . '%"></i></div></div>'
+            . '<div class="hb"><div class="hl"><span>Italiano</span><b>' . round(100 * $it / $tot) . '%</b></div><div class="ht"><i class="b2" style="width:' . round(100 * $it / $tot) . '%"></i></div></div>'
+            . '<div class="mut sm" style="margin-top:12px">Pubblicati: ' . $pub . ' prodotti, ' . count($this->store->listServices()) . ' servizi.</div></div></div>';
+
+        // top products and top pages
+        $hits = $this->db->all('SELECT path, SUM(hits) h FROM page_hits WHERE day>=? GROUP BY path', [$day(29)]);
+        $perProd = [];
+        $perPage = [];
+        foreach ($hits as $r) {
+            if (preg_match('#^/(?:en/products|it/prodotti)/([a-z0-9-]+)/$#', $r['path'], $m)) {
+                $perProd[$m[1]] = ($perProd[$m[1]] ?? 0) + (int) $r['h'];
+            } else {
+                $perPage[$r['path']] = (int) $r['h'];
+            }
+        }
+        arsort($perProd);
+        arsort($perPage);
+        $names = [];
+        foreach ($prodRows as $r) {
+            $names[$r['slug']] = trim(($r['code'] ?? '') . ' · ' . ($r['t'] ?? ''), ' ·');
+        }
+        $bar = static function (array $rows, callable $label, string $empty): string {
+            if (!$rows) {
+                return '<p class="mut">' . $empty . '</p>';
+            }
+            $mx = max($rows);
+            $o = '';
+            foreach (array_slice($rows, 0, 8, true) as $k => $n) {
+                $o .= '<div class="hb"><div class="hl"><span>' . $label($k) . '</span><b>' . number_format($n, 0, ',', '.') . '</b></div><div class="ht"><i style="width:' . max(2, (int) round(100 * $n / $mx)) . '%"></i></div></div>';
+            }
+            return $o;
+        };
+        $h .= '<div class="grid g2" style="margin-top:18px"><div class="card"><h2>Prodotti più visitati (30 gg)</h2>'
+            . $bar($perProd, fn ($k) => self::h($names[$k] ?? $k), 'Ancora nessuna visita registrata sulle schede prodotto.') . '</div>'
+            . '<div class="card"><h2>Pagine più visitate (30 gg)</h2>' . $bar($perPage, fn ($k) => self::h($k), 'Ancora nessuna visita registrata.') . '</div></div>';
+
+        // content status + recent requests
+        $h .= '<div class="grid g2" style="margin-top:18px"><div class="card"><h2>Ultime richieste dal sito</h2>';
+        $rq = $this->db->all('SELECT id, created_at, name, company, product, status FROM requests ORDER BY id DESC LIMIT 5');
+        if (!$rq) {
+            $h .= '<p class="mut">Nessuna richiesta ricevuta.</p>';
+        }
+        foreach ($rq as $r) {
+            $h .= '<div class="row sp" style="padding:7px 0;border-bottom:1px solid var(--line)"><div><b>' . self::h($r['name'] ?: '—') . '</b> <span class="mut sm">' . self::h($r['company'] ?? '') . '</span><div class="mut sm">' . self::h(View::dt($r['created_at'])) . ($r['product'] ? ' · ' . self::h($r['product']) : '') . '</div></div>'
+                . ($r['status'] === 'new' ? '<span class="pill warn">Nuova</span>' : '<span class="pill">' . self::h($r['status']) . '</span>') . '</div>';
+        }
+        $h .= '<p><a href="' . self::h($this->url('requests')) . '">Tutte le richieste →</a></p></div>'
+            . '<div class="card"><h2>Changelog · ultime modifiche</h2>' . $this->revTable($last, false) . '<p><a href="' . self::h($this->url('history')) . '">Apri il changelog completo →</a></p></div></div>';
+        if ($miss) {
+            $h .= '<div class="card" style="margin-top:18px"><h2>Da completare</h2>';
+            foreach (array_slice($miss, 0, 8) as $m) {
+                $h .= '<div class="row sp" style="padding:6px 0;border-bottom:1px solid var(--line)"><a href="' . self::h($m['url']) . '">' . self::h($m['label']) . '</a>' . View::pill($m['status']) . ' <span class="mut sm">' . self::h(strtoupper($m['lang'])) . '</span></div>';
+            }
+            $h .= '</div>';
+        }
         $this->page('Buongiorno, ' . explode(' ', $this->user['name'])[0], $h);
     }
 
@@ -782,7 +875,7 @@ final class Admin
         }
         $e = isset($_GET['entity']) ? (string) $_GET['entity'] : null;
         $k = isset($_GET['key']) ? (string) $_GET['key'] : null;
-        $this->page('Cronologia modifiche', '<div class="card">' . $this->revTable($this->store->revisions($e, $k, 300), true) . '</div>');
+        $this->page('Changelog · cronologia delle modifiche', '<div class="card">' . $this->revTable($this->store->revisions($e, $k, 300), true) . '</div>');
     }
 
     // ------------------------------------------------------------------ redirects (custom, applied on publish)

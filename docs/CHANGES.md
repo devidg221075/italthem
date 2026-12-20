@@ -584,3 +584,7 @@ Quattro pacchetti Python (`lxml`, `packaging`, `pikepdf`, `pillow`, ~15 MB) eran
 - Il limite anti-spam del modulo contatti salva i suoi file in `_app/var` (cartella del sito) invece che nella cartella temporanea di sistema.
 - `npm run release` costruisce il pacchetto con `NOINDEX=1` (`NOINDEX=0 npm run release` per il sito pubblico senza back office).
 - Test `.htaccess` e simulatore aggiornati alle nuove regole (185 test ok, golden PHP 0 differenze).
+
+## Panoramica con statistiche, changelog nella barra laterale (20 dicembre)
+- **Panoramica** rifatta con schede: visite 30/7 giorni e oggi (con variazione sul periodo precedente), richieste nuove, prodotti pubblicati, traduzioni da completare, pagine/servizi, foto, ultima pubblicazione; grafico visite 30 giorni, ripartizione EN/IT, **prodotti più visitati**, pagine più visitate, ultime richieste, ultime modifiche. I dati di visita compaiono se il contatore è attivo (Statistiche).
+- **Barra laterale in basso a sinistra**: utente collegato, ruolo, **ultima modifica (chi, quando)** e link al **Changelog** (la voce «Cronologia» del menu si chiama ora «Changelog»; mostra utente, data/ora e permette il ripristino).
