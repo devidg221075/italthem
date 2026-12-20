@@ -26,9 +26,9 @@ final class Views
         'it' => ['h' => 'Pagina non trovata', 'p' => 'La pagina che cerchi non esiste o è stata rimossa.', 'home' => 'Home', 'products' => 'Prodotti', 'contact' => 'Contattaci'],
     ];
 
-    private readonly Images $images;
+    private Images $images;
 
-    public function __construct(private readonly Context $ctx, private readonly Layout $layout)
+    public function __construct(private Context $ctx, private Layout $layout)
     {
         $this->images = $ctx->images;
     }

@@ -10,7 +10,7 @@ final class Assets
     private array $cache = [];
 
     /** `$root` is the folder that contains `assets/`. */
-    public function __construct(private readonly string $root)
+    public function __construct(private string $root)
     {
     }
 

@@ -62,7 +62,7 @@ $hidden = '<input type="hidden" name="_csrf" value="' . $h($csrf) . '">';
 // ---- step 1: requirements
 if ($step === 1) {
     $checks = [
-        ['PHP 8.1 o superiore (attuale: ' . PHP_VERSION . ')', PHP_VERSION_ID >= 80100, true],
+        ['PHP 8.0 o superiore (attuale: ' . PHP_VERSION . ')', PHP_VERSION_ID >= 80000, true],
         ['Estensione PDO MySQL', extension_loaded('pdo_mysql'), true],
         ['Estensione mbstring', extension_loaded('mbstring'), true],
         ['Estensione JSON', extension_loaded('json'), true],

@@ -14,11 +14,11 @@ final class Layout
     private const LOGO_H = 44;
 
     private const UI = [
-        'en' => ['main' => 'Main', 'menu' => 'Open menu', 'close' => 'Close menu', 'contact' => 'Contact', 'privacy' => 'Privacy', 'home' => 'Italtherm home', 'lang' => 'Language', 'notice' => 'Notice', 'noticeText' => 'This site does not use tracking or advertising cookies.', 'noticeLink' => 'Read the privacy notice', 'noticeCookies' => 'cookie policy', 'sub' => 'Open the products menu'],
-        'it' => ['main' => 'Principale', 'menu' => 'Apri menu', 'close' => 'Chiudi menu', 'contact' => 'Contatti', 'privacy' => 'Privacy', 'home' => 'Italtherm home', 'lang' => 'Lingua', 'notice' => 'Avviso', 'noticeText' => 'Questo sito non usa cookie di tracciamento o pubblicitari.', 'noticeLink' => 'Leggi l’informativa sulla privacy', 'noticeCookies' => 'cookie policy', 'sub' => 'Apri il menu prodotti'],
+        'en' => ['notice2' => ['title' => 'Privacy and cookies', 'intro' => 'This site uses a single technical cookie and no analytics, tracking or advertising cookies, so your consent is not required. If you write to us through the form, we use your data only to answer you.', 'sum' => 'How we handle your data', 'items' => [['Cookies', 'only “it_notice”, a first-party technical cookie: it remembers that you closed this notice (180 days). When a page opens we load no third-party scripts, fonts or embedded content.'],['Contact form', 'first name, last name, email, company, phone (optional) and message; for security also your IP address and browser. We use them only to answer your request (Art. 6(1)(b) GDPR); only authorized staff see them, we do not sell them or use them for advertising. Retention and recipients are in the privacy notice.'],['Map', 'the map on the Contact page contacts Google Maps only if you press “Load the map”.'],['Your rights', 'access, rectification, erasure, restriction, portability and objection, by writing to the controller (contact details in the notice); you may lodge a complaint with the Italian data protection authority (garanteprivacy.it).']], 'ok' => 'OK, understood', 'aria' => 'Privacy and cookies'], 'main' => 'Main', 'menu' => 'Open menu', 'close' => 'Close menu', 'contact' => 'Contact', 'privacy' => 'Privacy', 'home' => 'Italtherm home', 'lang' => 'Language', 'notice' => 'Notice', 'noticeText' => 'This site does not use tracking or advertising cookies.', 'noticeLink' => 'Full privacy notice', 'noticeCookies' => 'Cookie policy', 'sub' => 'Open the products menu'],
+        'it' => ['notice2' => ['title' => 'Privacy e cookie', 'intro' => 'Questo sito usa un solo cookie tecnico e nessun cookie di analisi, tracciamento o pubblicitario: per questo non serve il tuo consenso. Se ci scrivi dal modulo, usiamo i tuoi dati solo per risponderti.', 'sum' => 'Come trattiamo i tuoi dati', 'items' => [['Cookie', 'solo «it_notice», tecnico e di prima parte: ricorda che hai chiuso questo avviso (180 giorni). All’apertura della pagina non carichiamo script, font o contenuti di terzi.'],['Modulo di contatto', 'nome, cognome, email, azienda, telefono (facoltativo) e messaggio; per sicurezza anche indirizzo IP e browser. Li usiamo solo per rispondere alla tua richiesta (art. 6.1.b GDPR), li vede solo il personale autorizzato, non li vendiamo e non li usiamo per pubblicità. Conservazione e destinatari sono nell’informativa.'],['Mappa', 'la mappa della pagina Contatti contatta Google Maps solo se premi «Carica la mappa».'],['I tuoi diritti', 'accesso, rettifica, cancellazione, limitazione, portabilità e opposizione, scrivendo al titolare (contatti nell’informativa); puoi presentare reclamo al Garante (garanteprivacy.it).']], 'ok' => 'OK, ho capito', 'aria' => 'Privacy e cookie'], 'main' => 'Principale', 'menu' => 'Apri menu', 'close' => 'Chiudi menu', 'contact' => 'Contatti', 'privacy' => 'Privacy', 'home' => 'Italtherm home', 'lang' => 'Lingua', 'notice' => 'Avviso', 'noticeText' => 'Questo sito non usa cookie di tracciamento o pubblicitari.', 'noticeLink' => 'Informativa privacy completa', 'noticeCookies' => 'Cookie policy', 'sub' => 'Apri il menu prodotti'],
     ];
 
-    public function __construct(private readonly Context $ctx)
+    public function __construct(private Context $ctx)
     {
     }
 
@@ -199,7 +199,12 @@ final class Layout
     private function notice(string $lang): string
     {
         $ui = self::UI[$lang];
-        return '<div class="nb" role="region" aria-label="' . e($ui['notice']) . '" hidden><p>' . e($ui['noticeText']) . ' <a href="' . Routes::pageUrl('privacy', $lang) . '">' . e($ui['noticeLink']) . '</a> · <a href="' . Routes::pageUrl('cookies', $lang) . '">' . e($ui['noticeCookies']) . '</a>.</p><button type="button">OK</button></div>';
+        $n = $ui['notice2'];
+        $items = '';
+        foreach ($n['items'] as [$k, $v]) {
+            $items .= '<li><b>' . e($k) . ':</b> ' . e($v) . '</li>';
+        }
+        return '<div class="nb" role="region" aria-label="' . e($n['aria']) . '" hidden><p><b>' . e($n['title']) . '.</b> ' . e($n['intro']) . '</p><details><summary>' . e($n['sum']) . '</summary><ul>' . $items . '</ul></details><p class="nl"><a href="' . Routes::pageUrl('privacy', $lang) . '">' . e($ui['noticeLink']) . '</a> · <a href="' . Routes::pageUrl('cookies', $lang) . '">' . e($ui['noticeCookies']) . '</a></p><button type="button">' . e($n['ok']) . '</button></div>';
     }
 
     /**

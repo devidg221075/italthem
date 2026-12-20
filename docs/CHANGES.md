@@ -596,3 +596,8 @@ Quattro pacchetti Python (`lxml`, `packaging`, `pikepdf`, `pillow`, ~15 MB) eran
 - Anomalia: informativa e cookie policy dicono «nessuna analisi statistica»; se si attiva il contatore visite vanno aggiornate prima (il contatore non usa cookie e non salva l'IP).
 - Nuovo `docs/STANDARDS.md`: regole comuni (GDPR/Italia, SEO, design, accessibilità, responsabilità) per tutti i siti; richiamato in `CLAUDE.md`.
 
+
+## Banner privacy/cookie a due livelli, compatibilità PHP 8.0 (20 dicembre)
+- **Banner**: ora spiega in primo piano cookie (solo `it_notice`, tecnico, 180 giorni), uso dei dati del modulo di contatto, mappa (solo al clic) e diritti/reclamo al Garante, con tendina «Come trattiamo i tuoi dati» e link a informativa e cookie policy; pulsante «OK, ho capito» / «OK, understood». IT e EN.
+- **Errore trovato (mio)**: l'informativa diceva «il sito non ha un database», ma le richieste sono archiviate anche nel database del back office. Testo «Conservazione» corretto in IT e EN (anche in `content/*/legal.json`); sul sito già installato si aggiorna da solo una volta all'apertura del back office (poi basta Pubblica). Il tempo massimo di conservazione non è fissato: da decidere con il titolare.
+- **Errore «syntax error, unexpected identifier "string"» in pubblicazione**: il generatore usava funzioni di PHP 8.1 (`readonly`, tipo `never`, `array_is_list`) e il server è PHP 8.0. Sostituite; ora serve PHP 8.0 o superiore (wizard e guide aggiornati).

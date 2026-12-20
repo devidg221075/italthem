@@ -14,7 +14,7 @@ COSA FARE (cPanel, Aruba e hosting simili)
    deve trovarsi direttamente in public_html.
    In Gestione file di cPanel: Impostazioni -> spunta "Mostra file nascosti", altrimenti
    .htaccess non si vede e non viene copiato.
-6. Nel pannello imposta PHP 8.1 o superiore per il dominio (cPanel: "Seleziona versione PHP").
+6. Nel pannello imposta PHP 8.0 o superiore per il dominio (cPanel: "Seleziona versione PHP").
 7. Crea la casella info@ital-therm.it se non esiste e attiva SPF e DKIM
    (cPanel: Email -> Deliverability / "Consegna posta").
 

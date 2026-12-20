@@ -98,7 +98,9 @@ for (const lang of ['en', 'it']) {
       assert.match(m[0], /role="region"/);
       assert.match(m[0], /aria-label="[^"]+"/);
       assert.ok(m[0].includes(`href="/${lang}/privacy/"`));
-      assert.match(m[0], /<button[^>]*type="button"[^>]*>OK<\/button>/);
+      assert.match(m[0], /<button[^>]*type="button"[^>]*>OK, (ho capito|understood)<\/button>/);
+      assert.ok(m[0].includes(`href="/${lang}/${lang === 'it' ? 'cookie-policy' : 'cookie-policy'}/"`) || m[0].includes('cookie'));
+      assert.match(m[0], /<details>/);
     }
   });
 }

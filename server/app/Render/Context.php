@@ -7,25 +7,25 @@ namespace Italtherm\Render;
 
 final class Context
 {
-    public readonly Images $images;
-    public readonly Assets $assets;
+    public Images $images;
+    public Assets $assets;
     /** @var array<string,array> interface strings per language (strings.json) */
-    public readonly array $T;
+    public array $T;
     /** @var array<string,array> legal documents per language: [lang => ['privacy' => …, 'cookies' => …]] */
-    public readonly array $legal;
+    public array $legal;
     /** @var array<string,mixed> content/featured.json (HERO_SLIDES, MENU_PRODUCTS, MENU_LIST, SERVICE_PHOTOS, ABOUT_*, CATALOGUE_ORDER, FAMILIES) */
-    public readonly array $featured;
+    public array $featured;
     /** @var array<string,mixed> content/benefits.json */
-    public readonly array $benefits;
+    public array $benefits;
     /** @var array{en:array,it:array} per-language content: site, pages, products, services */
-    public readonly array $contents;
+    public array $contents;
     /** head.html, trimmed (JS `.trim()`) */
-    public readonly string $head;
+    public string $head;
     /** .htaccess template */
-    public readonly string $htaccessTemplate;
-    public readonly \DateTimeImmutable $now;
+    public string $htaccessTemplate;
+    public \DateTimeImmutable $now;
 
-    public function __construct(array $bundle, public readonly string $root, ?\DateTimeInterface $now = null, ?string $templatesDir = null)
+    public function __construct(array $bundle, public string $root, ?\DateTimeInterface $now = null, ?string $templatesDir = null)
     {
         $this->now = $now ? \DateTimeImmutable::createFromInterface($now) : new \DateTimeImmutable('now');
         $this->images = new Images($root);

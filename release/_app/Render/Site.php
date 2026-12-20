@@ -147,7 +147,7 @@ HTML;
             }
             $pagesFile = "$dir/pages.json";
             $pages = self::readJson($pagesFile);
-            if (!is_array($pages) || !array_is_list($pages)) {
+            if (!is_array($pages) || $pages !== array_values($pages)) {
                 throw new \RuntimeException("$pagesFile: expected an array");
             }
             foreach ($pages as $i => $p) {

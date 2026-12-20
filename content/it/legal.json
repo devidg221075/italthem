@@ -34,7 +34,7 @@
       {
         "h": "Conservazione",
         "p": [
-          "Il sito non ha un database: la tua richiesta esiste come email nella nostra casella di posta. La conserviamo per il tempo necessario a risponderti e, successivamente, per il tempo richiesto da obblighi di legge o per la tutela dei nostri diritti. I dati anti-abuso contengono solo un hash con sale dell’indirizzo IP e gli orari, sono usati esclusivamente per limitare l’invio ripetuto di richieste e vengono cancellati automaticamente quando hanno più di un’ora, alla successiva utilizzazione del modulo (normalmente entro poche ore). Il sale casuale usato per l’hash non è un dato personale e viene conservato."
+          "La tua richiesta arriva via email alla nostra casella di posta e viene archiviata anche nell’area riservata di gestione del sito (database sul nostro hosting), accessibile solo al personale autorizzato; nell’archivio l’indirizzo IP è conservato solo come codice irreversibile (hash). La conserviamo per il tempo necessario a risponderti e a gestire l’eventuale rapporto che ne deriva e, successivamente, per il tempo richiesto da obblighi di legge o per la tutela dei nostri diritti; poi viene cancellata o resa anonima. I dati anti-abuso contengono solo un hash con sale dell’indirizzo IP e gli orari, sono usati esclusivamente per limitare l’invio ripetuto di richieste e vengono cancellati automaticamente quando hanno più di un’ora, alla successiva utilizzazione del modulo (normalmente entro poche ore). Il sale casuale usato per l’hash non è un dato personale e viene conservato."
         ]
       },
       {

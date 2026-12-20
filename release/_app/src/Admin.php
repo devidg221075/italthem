@@ -17,6 +17,11 @@ final class Admin
     public function __construct(private Db $db, private array $cfg, private string $siteRoot)
     {
         $this->store = new Store($db);
+        try {
+            $this->store->migrateLegalRetention();
+        } catch (\Throwable) {
+            // non blocca il back office
+        }
         $this->auth = new Auth($db, $cfg['secret']);
         $this->self = strtok($_SERVER['REQUEST_URI'] ?? '/admin/', '?') ?: '/admin/';
     }
@@ -32,7 +37,7 @@ final class Admin
         return $this->self . '?' . http_build_query(['r' => $r] + $q);
     }
 
-    private function go(string $r, array $q = [], ?string $flash = null, string $kind = 'ok'): never
+    private function go(string $r, array $q = [], ?string $flash = null, string $kind = 'ok')
     {
         if ($flash !== null) {
             $_SESSION['flash'] = [$kind, $flash];

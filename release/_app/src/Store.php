@@ -119,6 +119,37 @@ final class Store
         $this->touch();
     }
 
+
+    /** Aggiornamento una tantum del testo «Conservazione» dell'informativa (le richieste ora sono archiviate anche nel database). Idempotente. */
+    public function migrateLegalRetention(): void
+    {
+        $map = [
+            'it' => ['Il sito non ha un database: la tua richiesta esiste come email nella nostra casella di posta. La conserviamo per il tempo necessario a risponderti e, successivamente, per il tempo richiesto da obblighi di legge o per la tutela dei nostri diritti.',
+                'La tua richiesta arriva via email alla nostra casella di posta e viene archiviata anche nell’area riservata di gestione del sito (database sul nostro hosting), accessibile solo al personale autorizzato; nell’archivio l’indirizzo IP è conservato solo come codice irreversibile (hash). La conserviamo per il tempo necessario a risponderti e a gestire l’eventuale rapporto che ne deriva e, successivamente, per il tempo richiesto da obblighi di legge o per la tutela dei nostri diritti; poi viene cancellata o resa anonima.'],
+            'en' => ['The site has no database: your request exists as an email in our mailbox. We keep it for as long as needed to answer you and, afterwards, for as long as required by legal obligations or to defend our rights.',
+                'Your request reaches our mailbox by email and is also stored in the restricted management area of the site (a database on our hosting), accessible only to authorized staff; in the archive the IP address is kept only as an irreversible code (hash). We keep it for as long as needed to answer you and to manage any resulting relationship and, afterwards, for as long as required by legal obligations or to defend our rights; it is then deleted or anonymised.'],
+        ];
+        foreach ($map as $lang => [$old, $new]) {
+            $legal = $this->getDoc('legal', $lang);
+            if (!is_array($legal) || !isset($legal['privacy']['sections']) || !is_array($legal['privacy']['sections'])) {
+                continue;
+            }
+            $changed = false;
+            foreach ($legal['privacy']['sections'] as &$sec) {
+                foreach ($sec['p'] ?? [] as $i => $para) {
+                    if (is_string($para) && str_contains($para, $old)) {
+                        $sec['p'][$i] = str_replace($old, $new, $para);
+                        $changed = true;
+                    }
+                }
+            }
+            unset($sec);
+            if ($changed) {
+                $this->saveDoc('legal', $lang, $legal, ['id' => null, 'name' => 'Aggiornamento automatico'], 'update');
+            }
+        }
+    }
+
     // ------------------------------------------------------------------ products
     /** @return list<array<string,mixed>> light list (no specs) */
     public function listProducts(): array

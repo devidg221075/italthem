@@ -34,7 +34,7 @@
       {
         "h": "Retention",
         "p": [
-          "The site has no database: your request exists as an email in our mailbox. We keep it for as long as needed to answer you and, afterwards, for as long as required by legal obligations or to defend our rights. The anti-abuse records contain only a salted hash of the IP address and timestamps, are used solely to limit repeated submissions, and are deleted automatically once they are older than one hour, the next time the form is used (normally within a few hours). The random salt used for the hash is not personal data and is kept."
+          "Your request reaches our mailbox by email and is also stored in the restricted management area of the site (a database on our hosting), accessible only to authorized staff; in the archive the IP address is kept only as an irreversible code (hash). We keep it for as long as needed to answer you and to manage any resulting relationship and, afterwards, for as long as required by legal obligations or to defend our rights; it is then deleted or anonymised. The anti-abuse records contain only a salted hash of the IP address and timestamps, are used solely to limit repeated submissions, and are deleted automatically once they are older than one hour, the next time the form is used (normally within a few hours). The random salt used for the hash is not personal data and is kept."
         ]
       },
       {

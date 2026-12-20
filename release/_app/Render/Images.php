@@ -27,7 +27,7 @@ final class Images
     /** @var array<string,mixed>|null */
     private ?array $manifest = null;
 
-    public function __construct(private readonly string $root)
+    public function __construct(private string $root)
     {
     }
 

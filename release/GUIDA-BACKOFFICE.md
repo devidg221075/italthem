@@ -7,7 +7,7 @@ Il sito pubblico resta **statico** (veloce): il pulsante **«Pubblica»** rigene
 
 1. **Carica** nella cartella pubblica (`public_html`) tutto il contenuto dello zip, comprese le cartelle `_app` e `admin` e il file nascosto `.htaccess`.
 2. In cPanel → **Database MySQL**: crea un database (es. `utente_italtherm`), crea un utente con password forte e **aggiungi l'utente al database con «Tutti i privilegi»**. Annota nome database, utente, password (cPanel aggiunge il prefisso dell'account ai nomi).
-3. In **Seleziona versione PHP** scegli PHP 8.1 o superiore (8.3/8.4 vanno bene) e verifica che siano attive le estensioni `pdo_mysql`, `gd`, `zip`, `mbstring`.
+3. In **Seleziona versione PHP** scegli PHP 8.0 o superiore (8.1, 8.2, 8.3, 8.4 vanno bene) e verifica che siano attive le estensioni `pdo_mysql`, `gd`, `zip`, `mbstring`.
 4. Apri `https://ital-therm.it/admin/install/`. Il wizard chiede:
    - **codice di installazione**: è scritto nel file `_app/install-code.txt` (cPanel → Gestione file);
    - **credenziali del database** (con prova di connessione);
