@@ -55,6 +55,7 @@ final class Publisher
         $at = gmdate('Y-m-d H:i:s');
         $this->store->setSetting('published_files', json_encode(array_keys($files)));
         $this->store->setSetting('last_publish', $at);
+        $this->store->setSetting('published_origin', (string) \Italtherm\Render\Seo::$siteUrl); // links in the emails of the forms
         $this->store->revision('publish', 'site', '', 'publish', ['files' => $written], $user, "$written file");
         return ['files' => $written, 'removed' => $removed, 'at' => $at];
     }

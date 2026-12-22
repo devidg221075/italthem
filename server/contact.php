@@ -16,7 +16,9 @@ if (is_file(__DIR__ . '/_app/bootstrap.php')) {
                 $ov[substr($k, 5)] = $v;
             }
         }
-        $ov['ack'] = \Italtherm\App\Archive::settings(['mail_ack'])['mail_ack'] ?? '1';
+        $more = \Italtherm\App\Archive::settings(['mail_ack', 'published_origin']);
+        $ov['ack'] = $more['mail_ack'] ?? '1';
+        $ov['origin'] = $more['published_origin'];
         $GLOBALS['contact_overrides'] = $ov;
     } catch (\Throwable) {
         // keep the defaults

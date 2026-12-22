@@ -33,15 +33,18 @@ final class Archive
         return $out;
     }
 
-    /** Products (slug => code) and services (slug => [lang => title]) of the back office, for the contact form. @return array{products:array<string,string>,services:array<string,array<string,string>>} */
+    /** Products (slug => code), their names and services (slug => [lang => title]) of the back office, for the contact form. @return array{products:array<string,string>,names:array<string,array<string,string>>,services:array<string,array<string,string>>} */
     public static function catalogue(): array
     {
-        $out = ['products' => [], 'services' => []];
+        $out = ['products' => [], 'names' => [], 'services' => []];
         $db = self::db();
         if ($db) {
             try {
                 foreach ($db->all('SELECT slug, code FROM products') as $r) {
                     $out['products'][(string) $r['slug']] = self::line($r['code']);
+                }
+                foreach ($db->all('SELECT slug, lang, title, table_title FROM product_i18n') as $r) {
+                    $out['names'][(string) $r['slug']][(string) $r['lang']] = self::line($r['table_title'] ?: $r['title']);
                 }
                 foreach ($db->all('SELECT slug, lang, title FROM service_i18n') as $r) {
                     $out['services'][(string) $r['slug']][(string) $r['lang']] = self::line($r['title']);

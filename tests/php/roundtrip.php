@@ -56,6 +56,10 @@ foreach ($old['it']['products'] as &$p) {
     if ($p['slug'] === 'it-sm') { foreach ($p['specs']['rows'] as &$row) { $row['label'] = strtr($row['label'], $swap); } unset($row); }
 }
 unset($p);
+foreach ($old['en']['products'] as &$p) {
+    if ($p['slug'] === 'it-mt') { $p['table_title'] = 'MANUAL TILT/NG METAL MELT/NG FURNACE'; }
+}
+unset($p);
 $store->importBundle($old, ['id' => null, 'name' => 'test']);
 $rev = static fn () => (int) $db->val('SELECT COUNT(*) FROM revisions');
 $r0 = $rev();
@@ -63,6 +67,6 @@ $store->migrateLegalRetention(); $store->migrateSpecTypos();
 $r1 = $rev();
 $store->migrateLegalRetention(); $store->migrateSpecTypos();
 cmp('migrated', $src, $store->exportBundle());
-if ($r1 !== $r0 + 2 || $rev() !== $r1) { $fail++; echo "migrations: $r0 -> $r1 -> " . $rev() . " revisions (expected +2, then none)\n"; }
+if ($r1 !== $r0 + 3 || $rev() !== $r1) { $fail++; echo "migrations: $r0 -> $r1 -> " . $rev() . " revisions (expected +3, then none)\n"; }
 echo json_encode($n), "\n", $fail ? "FAIL ($fail)\n" : "OK roundtrip identical\n";
 exit($fail ? 1 : 0);

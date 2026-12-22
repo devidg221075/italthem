@@ -613,3 +613,9 @@ Quattro pacchetti Python (`lxml`, `packaging`, `pikepdf`, `pillow`, ~15 MB) eran
 - **Informativa privacy** IT/EN: aggiunti servizio, pagina del modulo ed email di conferma.
 - Sul sito già installato, refusi e informativa si aggiornano da soli all'apertura del back office; poi va premuto **Pubblica**.
 - **Non modificato**: titolo di IT.GT troncato con «…», PDF unico per le due lingue, limite di 3 richieste all'ora per indirizzo IP.
+
+## Email dei moduli con grafica ItalTherm (22 dicembre)
+- **Notifica all'azienda e conferma al cliente (IT/EN)** ora hanno logo, colori del sito e pulsanti (Rispondi, Chiama, Apri nel back office / Chiamaci, WhatsApp). Senza foto del prodotto (deciso). Ogni email contiene anche la versione in solo testo.
+- Il logo viaggia dentro l'email: aprendola non si contatta alcun sito. I testi scritti dal cliente non possono inserire codice.
+- I collegamenti usano l'indirizzo registrato quando si preme **Pubblica**: prima della prima pubblicazione dopo l'aggiornamento non compaiono.
+- **Refuso trovato e corretto**: titolo della tabella inglese di IT.MT «TILT/NG … MELT/NG» → «TILTING … MELTING» (letto solo dagli screen reader). Sul sito già installato si aggiorna all'apertura del back office.

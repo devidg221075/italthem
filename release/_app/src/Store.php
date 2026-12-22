@@ -166,7 +166,7 @@ final class Store
     /** Una tantum: refusi delle tabelle tecniche (verificati sui PDF). Tocca solo le celle ancora identiche al testo sbagliato. */
     public function migrateSpecTypos(): void
     {
-        if ($this->setting('migr_spec_typos') === '1') {
+        if ($this->setting('migr_spec_typos_2') === '1') {
             return;
         }
         $fix = [
@@ -185,6 +185,9 @@ final class Store
             }
             $old = $p['i18n'];
             foreach ($p['i18n'] as &$t) {
+                if (($t['table_title'] ?? '') === 'MANUAL TILT/NG METAL MELT/NG FURNACE') {
+                    $t['table_title'] = 'MANUAL TILTING METAL MELTING FURNACE';
+                }
                 foreach ($t['specs']['rows'] ?? [] as $i => $row) {
                     $t['specs']['rows'][$i]['label'] = $f($row['label'] ?? '');
                     $t['specs']['rows'][$i]['values'] = array_map($f, $row['values'] ?? []);
@@ -195,7 +198,7 @@ final class Store
                 $this->saveProduct($p, ['id' => null, 'name' => 'Aggiornamento automatico']);
             }
         }
-        $this->setSetting('migr_spec_typos', '1');
+        $this->setSetting('migr_spec_typos_2', '1');
     }
 
     // ------------------------------------------------------------------ products

@@ -1312,5 +1312,11 @@
     "field": "specs.rows[6].label",
     "from": "TEMPERATURA MASSIMA/ MAX TEMPERATUR",
     "to": "TEMPERATURA MASSIMA/ MAX TEMPERATURE"
+  },
+  {
+    "file": "content/en/products/it-mt.json",
+    "field": "table_title",
+    "from": "MANUAL TILT/NG METAL MELT/NG FURNACE",
+    "to": "MANUAL TILTING METAL MELTING FURNACE"
   }
 ]
