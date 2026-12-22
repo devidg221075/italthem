@@ -19,6 +19,7 @@ final class Admin
         $this->store = new Store($db);
         try {
             $this->store->migrateLegalRetention();
+            $this->store->migrateSpecTypos();
         } catch (\Throwable) {
             // non blocca il back office
         }
@@ -902,6 +903,7 @@ final class Admin
                 }
                 $this->store->setSetting($k, $v);
             }
+            $this->store->setSetting('mail_ack', !empty($_POST['mail_ack']) ? '1' : '0');
             $this->store->setSetting('site_url', $url);
             $this->store->setSetting('noindex', !empty($_POST['noindex']) ? '1' : '0');
             $this->store->setSetting('dirty', gmdate('Y-m-d H:i:s'));
@@ -916,7 +918,9 @@ final class Admin
             . '<div class="card" style="max-width:720px"><h2>Email del modulo contatti</h2>'
             . '<label class="f">Destinatario delle richieste</label><input type="text" name="mail_to" value="' . self::h($g('mail_to')) . '" placeholder="info@ital-therm.it">'
             . '<label class="f">Mittente</label><input type="text" name="mail_from" value="' . self::h($g('mail_from')) . '" placeholder="info@ital-therm.it">'
-            . '<p class="mut sm">Vuoti = info@ital-therm.it. Durante i test metti il tuo indirizzo come destinatario, così le prove non arrivano al cliente; come mittente conviene un indirizzo del dominio che ospita il sito (es. no-reply@keyidea.it) per evitare lo spam.</p></div>'
+            . '<p class="mut sm">Vuoti = info@ital-therm.it. Durante i test metti il tuo indirizzo come destinatario, così le prove non arrivano al cliente; come mittente conviene un indirizzo del dominio che ospita il sito (es. no-reply@keyidea.it) per evitare lo spam.</p>'
+            . '<label><input type="checkbox" name="mail_ack" value="1"' . ($g('mail_ack', '1') !== '0' ? ' checked' : '') . '> Invia al cliente un’email di conferma nella sua lingua</label>'
+            . '<p class="mut sm">Dice solo che la richiesta è arrivata: non ripete il testo scritto nel modulo. Al massimo una all’ora per indirizzo.</p></div>'
             . '<div class="sticky"><button class="btn p">Salva impostazioni</button></div></form>';
         $this->page('Impostazioni', $h);
     }

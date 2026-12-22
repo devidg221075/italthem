@@ -86,10 +86,10 @@ function header(lang, slug, site, switchUrls, navKey, products, menuPages) {
 <div class="drw" id="drawer"><div class="dp pm"><div class="top"><a class="brand" href="${pageUrl('home', lang)}" aria-label="${esc(ui.home)}">${logo()}</a><button class="x" type="button" aria-label="${esc(ui.close)}">${icon('close')}</button></div>${nav(lang, key, { cls: 'l', drawer: true, menuPages })}<div class="info"><div class="lg">${icon('globe')}${langSwitch(lang, slug, switchUrls)}</div><b>${esc(site.name)}</b><br>${esc(site.address)}<br>${phones}<br><a href="mailto:${esc(site.email)}">${esc(site.email)}</a></div></div><div class="dp ps" aria-hidden="true"><div class="top"><button class="bk" type="button">${icon('back')}<span>${esc(t.productsMenu)}</span></button><button class="x" type="button" aria-label="${esc(ui.close)}">${icon('close')}</button></div>${subList}${prodList ? `<p class="gh">${esc(t.allMachines)}</p>${prodList}` : ''}<a class="l all" href="${pageUrl('products', lang)}"><span>${esc(t.allProductsMenu)}</span>${icon('arrow', 'ic ar')}</a></div></div>`;
 }
 
-/** Call-to-action strip above the footer (approved component "Hai un progetto da realizzare?"). */
-export function ctaStrip(lang) {
+/** Call-to-action strip above the footer (approved component "Hai un progetto da realizzare?"). `url`: the form of the current product or service. */
+export function ctaStrip(lang, url = pageUrl('contact', lang)) {
   const t = T[lang];
-  return `<section class="cta-s"><div class="w"><div class="cs"><h2>${esc(t.ctaTitle)}</h2><p>${esc(t.ctaText)}</p><a class="btn b1" href="${pageUrl('contact', lang)}">${esc(t.ctaButton)}${icon('arrow', 'ic ar')}</a></div></div></section>`;
+  return `<section class="cta-s"><div class="w"><div class="cs"><h2>${esc(t.ctaTitle)}</h2><p>${esc(t.ctaText)}</p><a class="btn b1" href="${esc(url)}">${esc(t.ctaButton)}${icon('arrow', 'ic ar')}</a></div></div></section>`;
 }
 
 function footer(lang, slug, site, products, cta, menuPages) {
@@ -99,7 +99,7 @@ function footer(lang, slug, site, products, cta, menuPages) {
   const pages = navItems(lang, menuPages).map(({ k, label }) => `<a href="${pageUrl(k, lang)}">${icon('chevron', 'ic ch')}${esc(label)}</a>`).join('');
   const prods = (products.length ? CATALOGUE_ORDER.filter((code) => products.some((x) => x.code === code)) : []).map((code) => { const p = byCode(products, code); return `<a href="${productUrl(p, lang)}">${icon('chevron', 'ic ch')}<span><b>${esc(code)}</b> ${esc(shortTitle(p))}</span></a>`; }).join('');
   const phones = site.phones.map((p) => `<a class="ci" href="${tel(p)}">${icon('phone')}<span>${esc(p)}</span></a>`).join('');
-  return `${cta ? ctaStrip(lang) : ''}<footer class="ft"><div class="w"><div class="fc"><div class="fb"><a class="brand" href="${pageUrl('home', lang)}" aria-label="${esc(ui.home)}">${logo('lgo', true)}</a><p>${esc(t.footTagline)}</p><i class="bar" aria-hidden="true"></i></div><details class="fd" open><summary>${esc(t.footNav)}${icon('down', 'ic dn')}</summary><div class="fl">${pages}</div></details><details class="fd" open><summary>${esc(t.footProducts)}${icon('down', 'ic dn')}</summary><div class="fl">${prods}</div></details><details class="fd" open><summary>${esc(t.footContacts)}${icon('down', 'ic dn')}</summary><div class="fl"><b>${esc(site.name)}</b><address class="ci">${icon('pin')}<span>${esc(site.address)}</span></address><a class="ci" href="mailto:${esc(site.email)}">${icon('mail')}<span>${esc(site.email)}</span></a>${phones}</div></details></div><div class="bt"><span>© <span data-year>${year}</span> ${esc(site.name)} · P.IVA ${esc(site.vat)} · REA ${esc(site.rea)}</span><span class="lg"><a href="${pageUrl('privacy', lang)}">${esc(ui.privacy)}</a><a href="${pageUrl('cookies', lang)}">${esc(t.cookies)}</a></span><a class="up" href="#main" aria-label="${esc(t.toTop)}">${icon('up')}</a></div></div></footer>`;
+  return `${cta ? ctaStrip(lang, cta === true ? undefined : cta) : ''}<footer class="ft"><div class="w"><div class="fc"><div class="fb"><a class="brand" href="${pageUrl('home', lang)}" aria-label="${esc(ui.home)}">${logo('lgo', true)}</a><p>${esc(t.footTagline)}</p><i class="bar" aria-hidden="true"></i></div><details class="fd" open><summary>${esc(t.footNav)}${icon('down', 'ic dn')}</summary><div class="fl">${pages}</div></details><details class="fd" open><summary>${esc(t.footProducts)}${icon('down', 'ic dn')}</summary><div class="fl">${prods}</div></details><details class="fd" open><summary>${esc(t.footContacts)}${icon('down', 'ic dn')}</summary><div class="fl"><b>${esc(site.name)}</b><address class="ci">${icon('pin')}<span>${esc(site.address)}</span></address><a class="ci" href="mailto:${esc(site.email)}">${icon('mail')}<span>${esc(site.email)}</span></a>${phones}</div></details></div><div class="bt"><span>© <span data-year>${year}</span> ${esc(site.name)} · P.IVA ${esc(site.vat)} · REA ${esc(site.rea)}</span><span class="lg"><a href="${pageUrl('privacy', lang)}">${esc(ui.privacy)}</a><a href="${pageUrl('cookies', lang)}">${esc(t.cookies)}</a></span><a class="up" href="#main" aria-label="${esc(t.toTop)}">${icon('up')}</a></div></div></footer>`;
 }
 
 /** Cookie notice: markup is `hidden`; site.js reveals it until the visitor presses OK (cookie it_notice). */
@@ -114,7 +114,7 @@ function notice(lang) {
  * Reusable shell. `body` is trusted, pre-rendered HTML (must contain the page's single <h1>).
  * `alternates` ([{lang, url}]) and `seo` ({url, type, image, images, crumbs, product}) feed the SEO head; `head` overrides it entirely.
  * `styles` / `scripts` ([asset paths]) add page-specific CSS and deferred JS (catalogue only);
- * `products` feeds the mega menu and footer; `cta: false` omits the CTA strip above the footer (home and contact have their own).
+ * `products` feeds the mega menu and footer; `cta: false` omits the CTA strip above the footer (home and contact have their own), a string is the target of its button.
  */
 /** `switchUrls` ({en, it}) overrides the language-switch targets and `navKey` the highlighted nav item, for pages whose url is not derived from `slug` (services, products). */
 export function layout({ lang, slug, title, description, body, site, products = [], cta = true, styles = [], scripts = [], alternates = [], head, preload = '', bodyClass = '', switchUrls, navKey, menuPages = [], seo: seoExtra = {} }) {

@@ -317,6 +317,12 @@ final class Views
 
     // ------------------------------------------------------------------------------------------------ service
 
+    /** Contact page with the service already indicated (read by contact.js). */
+    private static function serviceContact(array $service, string $lang): string
+    {
+        return Routes::pageUrl('contact', $lang) . '?service=' . Html::encodeURIComponent(Html::str($service['slug'] ?? null));
+    }
+
     private function serviceBody(array $service, array $content, string $lang): string
     {
         $t = $this->ctx->T[$lang];
@@ -324,7 +330,7 @@ final class Views
         $productsPage = self::findPage($content['pages'], 'products');
         $blocks = implode('', array_map(fn ($b) => $this->layout->renderBlock($b), array_values($service['blocks'] ?? [])));
         return '<section class="pgh"><div class="w">' . $this->crumbs($lang, [['name' => $productsPage['title'] ?? $t['products'] ?? null, 'url' => $productsUrl], ['name' => $service['title'] ?? null]]) . '<p class="kick"><i aria-hidden="true"></i><span>' . e($t['services'] ?? null) . '</span></p><h1>' . e($service['title'] ?? null) . '</h1></div></section>' . "\n"
-            . '<section class="prose"><div class="w">' . $blocks . '<p><a class="btn b1" href="' . Routes::pageUrl('contact', $lang) . '">' . e($t['contactUs'] ?? null) . Icons::icon('arrow', 'ic ar') . '</a></p></div></section>';
+            . '<section class="prose"><div class="w">' . $blocks . '<p><a class="btn b1" href="' . self::serviceContact($service, $lang) . '">' . e($t['contactUs'] ?? null) . Icons::icon('arrow', 'ic ar') . '</a></p></div></section>';
     }
 
     // ------------------------------------------------------------------------------------------------ product
@@ -412,7 +418,6 @@ final class Views
         }
         $gal .= '</div>';
         $slug = Html::str($p['slug'] ?? null);
-        $contact = Routes::pageUrl('contact', $lang) . '?product=' . Html::encodeURIComponent($slug);
         $docUrl = '/assets/docs/' . $slug . '.pdf';
         $hasPdf = ok($p['pdf'] ?? null) && $this->ctx->assets->exists(substr($docUrl, 1));
         $pdfLabel = self::sentence(ok($p['download_label'] ?? null) ? $p['download_label'] : ($pd['docTitle'] ?? null)); // original label, shown in sentence case
@@ -461,8 +466,9 @@ final class Views
         $related = implode('', array_map(fn ($x) => $this->card($x, $lang, Images::SIZES['card']), $this->related($p, $content['products'])));
         $fam = $this->familyOf($p);
         return '<section class="pdh"><div class="w">' . $this->crumbs($lang, [['name' => $productsPage['title'] ?? $t['products'] ?? null, 'url' => Routes::pageUrl('products', $lang)], ['name' => $p['code'] ?? null]]) . '</div></section>' . "\n"
-            . '<section class="pdm"><div class="w pdg">' . $gal . '<div class="pi"><p class="kick"><i aria-hidden="true"></i><span>' . e($t['filters'][$fam] ?? $t['products'] ?? null) . '</span></p><h1><span class="pcode">' . e($p['code'] ?? null) . '</span><span class="ptitle">' . e(Html::displayTitle($p['title'] ?? null)) . '</span></h1><p class="intro">' . e(self::intro($p['short'] ?? null)) . '</p>' . $ben . '<div class="act"><a class="btn b1" href="' . e($contact) . '">' . e($t['quote'] ?? null) . Icons::icon('arrow', 'ic ar') . '</a>' . $pdfBtn . '</div></div></div></section>' . "\n"
+            . '<section class="pdm"><div class="w pdg">' . $gal . '<div class="pi"><p class="kick"><i aria-hidden="true"></i><span>' . e($t['filters'][$fam] ?? $t['products'] ?? null) . '</span></p><h1><span class="pcode">' . e($p['code'] ?? null) . '</span><span class="ptitle">' . e(Html::displayTitle($p['title'] ?? null)) . '</span></h1><p class="intro">' . e(self::intro($p['short'] ?? null)) . '</p>' . $ben . '<div class="act"><a class="btn b1" href="#request">' . e($t['quote'] ?? null) . Icons::icon('arrow', 'ic ar') . '</a>' . $pdfBtn . '</div></div></div></section>' . "\n"
             . '<section class="pdt"><div class="w">' . $tabs . '</div></section>' . "\n"
+            . '<section class="pr-s" id="request"><div class="w prg"><div class="pri"><h2>' . e(Html::replaceFirst(self::PRODUCT_FORM[$lang]['title'], '{code}', Html::str($p['code'] ?? null))) . '</h2><p>' . e(self::PRODUCT_FORM[$lang]['text']) . '</p><div class="row"><a class="btn b2" href="' . Layout::tel(array_values($content['site']['phones'] ?? [])[0] ?? null) . '">' . Icons::icon('phone') . e($t['ct']['call'] ?? null) . '</a><a class="btn b2" href="' . self::waUrl($content['site']) . '" rel="noopener">' . e($t['ct']['whatsapp'] ?? null) . '</a></div></div><div class="fcard">' . $this->requestForm($content, $lang, $p) . '</div></div></section>' . "\n"
             . '<section class="sc"><div class="w"><div class="hd"><h2>' . e($t['otherFurnaces'] ?? null) . '</h2><a class="btn b2" href="' . Routes::pageUrl('products', $lang) . '">' . e($t['allProducts'] ?? null) . '</a></div><div class="gr3">' . $related . '</div></div></section>';
     }
 
@@ -484,13 +490,25 @@ final class Views
         return 'https://www.google.com/maps?q=' . Html::encodeURIComponent(self::mapQuery($site)) . '&hl=' . $lang . '&z=16&output=embed';
     }
 
-    /** Contact page (approved mockup): banner, company card with map link, form card. The form keeps the /contact.php contract. */
-    private function contactBody(array $content, string $lang): string
+    /** Request form inside a product page (same texts as PRODUCT_FORM in src/lib/views.mjs). */
+    private const PRODUCT_FORM = [
+        'en' => ['title' => 'Request information about {code}', 'text' => 'Fill in the form for technical information or a quote: your request will already refer to this product.'],
+        'it' => ['title' => 'Richiedi informazioni su {code}', 'text' => 'Compila il modulo per informazioni tecniche o un preventivo: la richiesta sarà già riferita a questo prodotto.'],
+    ];
+
+    private static function waUrl(array $site): string
+    {
+        return 'https://wa.me/' . preg_replace('/\D/', '', Html::str(array_values($site['phones'] ?? [])[1] ?? null));
+    }
+
+    /**
+     * The request form (posts to /contact.php). Contact page: with the product select, and ?product= / ?service= prefilled by contact.js.
+     * Product page ($product given): no select, the product travels in a hidden field. `page` is the path of the page that holds the form.
+     */
+    private function requestForm(array $content, string $lang, ?array $product = null): string
     {
         $t = $this->ctx->T[$lang];
         $c = $t['ct'] ?? [];
-        $site = $content['site'];
-        $phones = array_values($site['phones'] ?? []);
         $page = self::findPage($content['pages'], 'contact') ?? [];
         $form = array_values($page['form'] ?? []);
         $L = self::FORM_LABELS[$lang];
@@ -520,8 +538,13 @@ final class Views
         foreach ($this->orderedProducts($content['products']) as $p) {
             $options .= '<option value="' . e($p['slug'] ?? null) . '">' . e($p['code'] ?? null) . ' – ' . e(Html::displayTitle($p['title'] ?? null)) . '</option>';
         }
-        $productSel = '<div class="fld"><label for="f-product">' . e($c['product'] ?? null) . '</label><select class="inp" id="f-product" name="product"><option value="">' . e($c['productPh'] ?? null) . '</option>' . $options . '</select></div>';
-        $formHtml = '<form class="fl" action="/contact.php" method="post" data-ok="' . e($t['sentOk'] ?? null) . '" data-err="' . e($t['sentErr'] ?? null) . '" data-sending="' . e($t['sending'] ?? null) . '" data-about="' . e($t['about'] ?? null) . '" data-products=\'' . str_replace('&quot;', '"', e(Html::json($prodMap ?: new \stdClass()))) . '\'>'
+        $services = [];
+        foreach ($content['services'] ?? [] as $s) {
+            $services[Html::str($s['slug'] ?? null)] = $s['title'] ?? null;
+        }
+        $attrJson = static fn (array $v): string => str_replace('&quot;', '"', e(Html::json($v ?: new \stdClass())));
+        $productSel = $product ? '<input type="hidden" name="product" value="' . e($product['slug'] ?? null) . '">' : '<div class="fld"><label for="f-product">' . e($c['product'] ?? null) . '</label><select class="inp" id="f-product" name="product"><option value="">' . e($c['productPh'] ?? null) . '</option>' . $options . '</select></div>';
+        return '<form class="fl" action="/contact.php" method="post" data-ok="' . e($t['sentOk'] ?? null) . '" data-err="' . e($t['sentErr'] ?? null) . '" data-sending="' . e($t['sending'] ?? null) . '" data-about="' . e($t['about'] ?? null) . '"' . ($product ? '' : ' data-products=\'' . $attrJson($prodMap) . '\' data-services=\'' . $attrJson($services) . '\'') . '>'
             . '<fieldset class="nm"><legend>' . e($form[$at($L['group'])] ?? null) . $req . '</legend><div class="row2">' . $fld('f-first', 'first_name', $form[$at($L['first'])] ?? null, 'text', 'given-name', true, null, 80) . $fld('f-last', 'last_name', $form[$at($L['last'])] ?? null, 'text', 'family-name', true, null, 80) . '</div></fieldset>'
             . '<div class="row2">' . $fld('f-email', 'email', $form[$at($L['email'])] ?? null, 'email', 'email', true, $form[$at($L['enter'])] ?? null, 254) . $fld('f-confirm', 'email_confirm', $form[$at($L['confirm'])] ?? null, 'email', 'email', true, $form[$at($L['confirm'])] ?? null, 254) . '</div>'
             . '<div class="row2">' . $company . $fld('f-phone', 'phone', $c['phone'] ?? null, 'tel', 'tel', false, null, 30) . '</div>'
@@ -529,11 +552,23 @@ final class Views
             . '<div class="fld"><label for="f-msg">' . e($form[$at($L['req'])] ?? null) . $req . '</label><textarea class="inp" id="f-msg" name="message" rows="6" minlength="10" maxlength="5000" required></textarea></div>'
             . '<div class="hp" aria-hidden="true"><label for="f-web">Website</label><input id="f-web" type="text" name="website" tabindex="-1" autocomplete="off" value=""></div>'
             . '<input type="hidden" name="lang" value="' . e($lang) . '">'
-            . '<p class="about" hidden></p>'
+            . '<input type="hidden" name="page" value="' . e($product ? Routes::productUrl($product, $lang) : Routes::pageUrl('contact', $lang)) . '">'
+            . ($product ? '<p class="about">' . e($t['about'] ?? null) . ' ' . e($product['code'] ?? null) . '</p>' : '<input type="hidden" name="service" value=""><p class="about" hidden></p>')
             . '<label class="ck gdpr"><input type="checkbox" name="consent" value="1" required><i aria-hidden="true"></i><span><b>' . e($form[$gi] ?? null) . '</b> ' . e($form[$gi + 1] ?? null) . ' · ' . e(preg_replace('/\.?\z/', '.', Html::str($sentence), 1)) . ' ' . e($lead) . ' <a href="' . Routes::pageUrl('privacy', $lang) . '">' . e($form[$at($L['link'])] ?? null) . '</a>.</span></label>'
             . '<button class="btn b1" type="submit">' . e($t['send'] ?? null) . Icons::icon('arrow', 'ic ar') . '</button>'
             . '<div class="fmsg" role="status" aria-live="polite" aria-label="' . e($t['status'] ?? null) . '"></div>'
             . '<p class="st ok" id="st-ok">' . e($t['sentOk'] ?? null) . '</p><p class="st bad" id="st-err">' . e($t['sentErr'] ?? null) . '</p></form>';
+    }
+
+    /** Contact page (approved mockup): banner, company card with map link, form card. The form keeps the /contact.php contract. */
+    private function contactBody(array $content, string $lang): string
+    {
+        $t = $this->ctx->T[$lang];
+        $c = $t['ct'] ?? [];
+        $site = $content['site'];
+        $phones = array_values($site['phones'] ?? []);
+        $page = self::findPage($content['pages'], 'contact') ?? [];
+        $formHtml = $this->requestForm($content, $lang);
         // Left column: the original blocks, verbatim; each heading starts a card. Phone and email become links; the second phone is added.
         $cards = [];
         foreach ($page['sections'] ?? [] as $s) {
@@ -558,7 +593,7 @@ final class Views
         foreach ($cards as $i => $cd) {
             $extra = '';
             if ($i === 0) {
-                $wa = 'https://wa.me/' . preg_replace('/\D/', '', Html::str($phones[1] ?? null));
+                $wa = self::waUrl($site);
                 $extra = '<p><a href="' . Layout::tel($phones[1] ?? null) . '">' . e($phones[1] ?? null) . '</a></p><div class="row"><a class="btn b1" href="' . Layout::tel($phones[0] ?? null) . '">' . Icons::icon('phone') . e($c['call'] ?? null) . '</a><a class="btn b2" href="' . $wa . '" rel="noopener">' . e($c['whatsapp'] ?? null) . '</a></div>';
             }
             $side .= '<div class="card"><div class="cl">' . Icons::icon($icons[$i % 3]) . '<h2>' . e($cd['h']) . '</h2></div>' . implode('', array_map(static fn ($x) => '<p>' . $linkify($x) . '</p>', $cd['ps'])) . $extra . '</div>';
@@ -767,7 +802,7 @@ final class Views
             case 'products':
                 return $this->layout->layout(['slug' => 'products', 'styles' => ['/assets/css/catalogue.css'], 'scripts' => ['/assets/js/catalogue.js'], 'body' => $this->catalogueBody($content, $lang)] + $withSeo);
             case 'contact':
-                return $this->layout->layout(['slug' => 'contact', 'cta' => false, 'styles' => ['/assets/css/contact.css'], 'scripts' => ['/assets/js/contact.js'], 'body' => $this->contactBody($content, $lang)] + $withSeo);
+                return $this->layout->layout(['slug' => 'contact', 'cta' => false, 'styles' => ['/assets/css/form.css', '/assets/css/contact.css'], 'scripts' => ['/assets/js/contact.js'], 'body' => $this->contactBody($content, $lang)] + $withSeo);
             case 'privacy':
                 return $this->layout->layout(['slug' => 'privacy', 'head' => null, 'body' => $this->privacyBody($lang, $content['site'], 'privacy')] + $withSeo);
             case 'cookies':
@@ -777,14 +812,14 @@ final class Views
             case 'service':
                 foreach ($content['services'] as $x) {
                     if (($x['slug'] ?? null) === $page['key']) {
-                        return $this->layout->layout(['slug' => 'services/' . $x['slug'], 'navKey' => 'products', 'head' => null, 'body' => $this->serviceBody($x, $content, $lang)] + $withSeo);
+                        return $this->layout->layout(['slug' => 'services/' . $x['slug'], 'navKey' => 'products', 'cta' => self::serviceContact($x, $lang), 'head' => null, 'body' => $this->serviceBody($x, $content, $lang)] + $withSeo);
                     }
                 }
                 throw new \RuntimeException("service \"{$page['key']}\" not found");
             case 'product':
                 foreach ($content['products'] as $x) {
                     if (($x['slug'] ?? null) === $page['key']) {
-                        return $this->layout->layout(['slug' => 'products/' . $x['slug'], 'navKey' => 'products', 'head' => null, 'styles' => ['/assets/css/product.css'], 'scripts' => ['/assets/js/product.js'], 'body' => $this->productBody($x, $content, $lang)] + $withSeo);
+                        return $this->layout->layout(['slug' => 'products/' . $x['slug'], 'navKey' => 'products', 'cta' => '#request', 'head' => null, 'styles' => ['/assets/css/form.css', '/assets/css/product.css'], 'scripts' => ['/assets/js/product.js', '/assets/js/contact.js'], 'body' => $this->productBody($x, $content, $lang)] + $withSeo);
                     }
                 }
                 throw new \RuntimeException("product \"{$page['key']}\" not found");

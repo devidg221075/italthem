@@ -1,10 +1,10 @@
-/* ITALTHERM contact page: form submission by fetch, ?product prefill, ?sent / ?error messages. Loaded by the contact page only (deferred).
-   Without JS the form posts to /contact.php and comes back with ?sent=1 or ?error=1. Plain JS, no globals. */
+/* ITALTHERM request form: submission by fetch, ?product / ?service prefill, ?sent / ?error messages. Loaded by the contact page and by the product pages (deferred).
+   Without JS the form posts to /contact.php and comes back with ?sent=1 or ?error=1 (same page). Plain JS, no globals. */
 (function () {
   'use strict';
   var $ = function (s, c) { return (c || document).querySelector(s); };
   function init() {
-    /* contact form: fetch enhancement, ?product prefill, ?sent / ?error messages */
+    /* contact form: fetch enhancement, ?product / ?service prefill, ?sent / ?error messages */
     var form = $('form.fl[action="/contact.php"]');
     if (form) {
       var box = $('.fmsg', form), btn = $('button[type=submit]', form), q = new URLSearchParams(location.search);
@@ -12,13 +12,24 @@
         box.className = 'fmsg ' + (ok ? 'ok' : 'bad');
         box.textContent = text;
       };
-      var codes = {};
-      try { codes = JSON.parse(form.getAttribute('data-products') || '{}'); } catch (e) { codes = {}; }
-      var pr = q.get('product');
-      if (pr && Object.prototype.hasOwnProperty.call(codes, pr)) {
-        form.elements.product.value = pr;
-        var ab = $('.about', form);
-        if (ab) { ab.textContent = form.getAttribute('data-about') + ' ' + codes[pr]; ab.hidden = false; }
+      /* contact page only: the product (select) and the service (hidden field) the visitor comes from; the line "Request about" follows them */
+      var prod = form.elements.product, serv = form.elements.service, ab = $('.about', form);
+      var readMap = function (name) { try { return JSON.parse(form.getAttribute(name) || '{}'); } catch (e) { return {}; } };
+      var has = function (o, k) { return !!k && Object.prototype.hasOwnProperty.call(o, k); };
+      var about = function () {};
+      if (serv && prod && ab) {
+        var codes = readMap('data-products'), names = readMap('data-services');
+        about = function () {
+          var x = [];
+          if (has(names, serv.value)) x.push(names[serv.value]);
+          if (has(codes, prod.value)) x.push(codes[prod.value]);
+          ab.textContent = x.length ? form.getAttribute('data-about') + ' ' + x.join(' · ') : '';
+          ab.hidden = !x.length;
+        };
+        if (has(codes, q.get('product'))) prod.value = q.get('product');
+        if (has(names, q.get('service'))) serv.value = q.get('service');
+        prod.addEventListener('change', about);
+        about();
       }
       if (q.get('sent') === '1') say(true, form.getAttribute('data-ok'));
       else if (q.get('error') === '1') say(false, form.getAttribute('data-err'));
@@ -26,12 +37,12 @@
         form.addEventListener('submit', function (e) {
           if (!form.checkValidity()) return;
           e.preventDefault();
-          var label = btn.textContent;
-          btn.disabled = true; btn.textContent = form.getAttribute('data-sending');
+          var txt = btn.firstChild, label = txt.nodeValue; /* text node: the arrow icon stays */
+          btn.disabled = true; txt.nodeValue = form.getAttribute('data-sending');
           var done = function (ok, text, field) {
-            btn.disabled = false; btn.textContent = label;
+            btn.disabled = false; txt.nodeValue = label;
             say(ok, text);
-            if (ok) { form.reset(); }
+            if (ok) { form.reset(); if (serv) serv.value = ''; about(); }
             else if (field && form.elements[field] && form.elements[field].focus) form.elements[field].focus();
           };
           fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json', 'X-Requested-With': 'fetch' }, credentials: 'same-origin' })

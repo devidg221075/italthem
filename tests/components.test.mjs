@@ -41,7 +41,7 @@ test('buttons: primary, secondary, outline and ghost, each with hover and a doub
 
 test('the product datasheet button is the neutral outline variant with the download icon; the quote CTA is primary', () => {
   const html = read('it/prodotti/it-cc/index.html');
-  assert.match(html, /<a class="btn b1" href="\/it\/contatti\/\?product=it-cc">Richiedi un preventivo<svg/);
+  assert.match(html, /<a class="btn b1" href="#request">Richiedi un preventivo<svg/);
   assert.match(html, /<a class="btn b3" href="\/assets\/docs\/it-cc\.pdf"[^>]*><svg[^>]*><use href="\/assets\/img\/icons\.svg#download"\/><\/svg>Scarica specifiche tecniche<\/a>/);
 });
 

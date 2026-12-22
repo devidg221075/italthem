@@ -21,7 +21,7 @@ Dopo l'installazione il wizard si blocca da solo e il file con il codice viene c
 
 Tutto vive nella cartella del sito (sito pubblico + `_app` + `admin`): per spostarlo basta caricare lo zip nella cartella del dominio o sottodominio che vuoi, aprire `/admin/install/` e inserire nome database, utente e password. Nessun dominio è scritto nei file: l'indirizzo viene rilevato dal wizard, che alla fine **pubblica da solo** il sito con l'indirizzo giusto. Per spostare il sito su un altro dominio/sottodominio: copia la cartella (e il database, o rifai il wizard con un database vuoto) e premi **Pubblica**.
 
-In **Impostazioni** (solo amministratori): indirizzo pubblico (vuoto = automatico), «sito di prova» (nascosto ai motori di ricerca, **attivo di default**: da togliere quando il sito va online), destinatario e mittente del modulo contatti. Durante i test metti **il tuo** indirizzo come destinatario, così le prove non arrivano al cliente.
+In **Impostazioni** (solo amministratori): indirizzo pubblico (vuoto = automatico), «sito di prova» (nascosto ai motori di ricerca, **attivo di default**: da togliere quando il sito va online), destinatario e mittente del modulo contatti. Durante i test metti **il tuo** indirizzo come destinatario, così le prove non arrivano al cliente. La casella «Invia al cliente un’email di conferma» attiva o disattiva la risposta automatica a chi compila un modulo.
 
 ## Cosa si può modificare
 

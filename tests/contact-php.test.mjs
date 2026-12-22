@@ -33,7 +33,7 @@ test('valid input: mailer called once, fixed recipient, Reply-To visitor', () =>
   assert.match(h, /^From: .*info@ital-therm\.it/m);
   assert.match(h, /^Reply-To: mario@example\.com$/m);
   assert.match(h, /charset=UTF-8/i);
-  assert.equal(mails[0].subject, '[ital-therm.it] Request from Mario Rossi');
+  assert.equal(mails[0].subject, '[ItalTherm] Richiesta da Mario Rossi');
   assert.match(mails[0].body, /Vorrei un preventivo/);
   assert.match(mails[0].body, /203\.0\.113\.7/);
   assert.match(mails[0].body, /TestAgent\/1\.0/);
@@ -114,7 +114,7 @@ test('rejected submissions do not consume the rate limit', () => {
 
 test('unknown product is ignored, known product appears in the subject', () => {
   let { mails } = one({ ...valid(), product: 'it-evil\r\nBcc: x@y.z' });
-  assert.equal(mails[0].subject, '[ital-therm.it] Request from Mario Rossi');
+  assert.equal(mails[0].subject, '[ItalTherm] Richiesta da Mario Rossi');
   assert.ok(!mails[0].body.includes('evil'));
   ({ mails } = one({ ...valid(), product: 'it-cc' }));
   assert.match(mails[0].subject, /=\?UTF-8\?B\?/); // non-ASCII dash is MIME-encoded
@@ -153,16 +153,16 @@ test('control characters are stripped from the message body', () => {
 test('company: optional on both forms (one line, at most 120 characters when given), appears in the body', () => {
   let { r, mails } = one({ ...valid(), lang: 'it', company: '  ' });
   assert.deepEqual([r.status, r.ok, mails.length], [200, true, 1]);
-  assert.match(mails[0].body, /Company: -/);
+  assert.match(mails[0].body, /Azienda: -/);
   ({ r, mails } = one({ ...valid(), lang: 'it', company: 'x'.repeat(121) }));
   assert.deepEqual([r.ok, r.field, mails.length], [false, 'company', 0]);
   assert.match(r.error, /azienda/i);
   ({ r, mails } = one({ ...valid(), company: '' }));
   assert.equal(r.ok, true);
-  assert.match(mails[0].body, /Company: -/);
+  assert.match(mails[0].body, /Azienda: -/);
   ({ r, mails } = one({ ...valid(), lang: 'it' }));
   assert.equal(r.ok, true);
-  assert.match(mails[0].body, /Company: ACME S\.r\.l\./);
+  assert.match(mails[0].body, /Azienda: ACME S\.r\.l\./);
   ({ r } = one({ ...valid(), company: 'Evil\r\nBcc: x@y.z' }));
   assert.equal(r.field, 'company');
 });
@@ -219,4 +219,46 @@ test('contact_send_mail() really calls PHP mail(): headers reach sendmail intact
   assert.match(eml, /^To: info@ital-therm\.it/m);
   assert.match(eml, /^Reply-To: visitor@example\.com/m);
   assert.match(eml, /^Subject: Subject test/m);
+});
+
+test('notification is in Italian and carries service, page of the form and visitor language; unknown values are dropped', () => {
+  let { mails } = one({ ...valid(), product: 'it-cc', service: 'italtherm-annealing-furnaces', page: '/en/products/it-cc/' });
+  assert.match(mails[0].body, /Prodotto: IT\.CC\r?\n/);
+  assert.match(mails[0].body, /Servizio: Forni di ricottura ItalTherm\r?\n/);
+  assert.match(mails[0].body, /Pagina del modulo: \/en\/products\/it-cc\/\r?\n/);
+  assert.match(mails[0].body, /Lingua del cliente: inglese/);
+  assert.match(mails[0].body, /Data: 15\/01\/2027 09:00 \(ora italiana\)/);
+  for (const page of ['//evil.test/', '/it/../admin/', 'https://evil.test/', '/it/x/\r\nBcc: x@y.z', ['/it/contatti/']]) {
+    ({ mails } = one({ ...valid(), service: 'evil', page }));
+    assert.match(mails[0].body, /Pagina del modulo: -\r?\n/);
+    assert.match(mails[0].body, /Servizio: -\r?\n/);
+    assert.ok(!mails[0].body.includes('evil'));
+  }
+});
+
+const php = (code) => {
+  const r = spawnSync('php', ['-r', `require 'server/contact-lib.php'; ${code}`], { cwd: ROOT, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr || r.stdout);
+  return JSON.parse(r.stdout);
+};
+
+test('without JavaScript the visitor returns to the page of the form, never to another site', () => {
+  assert.deepEqual(php(`echo json_encode([contact_redirect_url('it', true), contact_redirect_url('it', true, contact_page(['page' => '/it/prodotti/it-cc/'])), contact_redirect_url('en', false, contact_page(['page' => '//evil.test/']))]);`),
+    ['/it/contatti/?sent=1#st-ok', '/it/prodotti/it-cc/?sent=1#st-ok', '/en/contact/?error=1#st-err']);
+});
+
+test('confirmation to the visitor: own language, no typed text, one per address per hour', () => {
+  const o = php(`$d = sys_get_temp_dir() . '/itc-ack-' . bin2hex(random_bytes(5)); mkdir($d); file_put_contents("$d/.salt", 'x'); $m = [];
+    $mail = function ($to, $s, $b, $h) use (&$m) { $m[] = [$to, mb_decode_mimeheader($s), quoted_printable_decode($b), implode("\n", $h)]; return true; };
+    $p = ['email' => 'mario@example.com', 'first_name' => 'SPAMNAME', 'message' => 'SPAMTEXT', 'lang' => 'it', 'product' => 'it-cc'];
+    $r = [contact_ack($p, $mail, $d, 1800000000), contact_ack(['email' => 'MARIO@example.com'] + $p, $mail, $d, 1800000100), contact_ack($p, $mail, $d, 1800003700), contact_ack(['lang' => 'en', 'email' => 'x@example.com', 'service' => 'italtherm-annealing-furnaces'], $mail, $d, 1800000000), contact_ack(['email' => "a@b.it\r\nBcc: x@y.z"], $mail, $d, 1800000000)];
+    array_map('unlink', glob("$d/{*,.salt}", GLOB_BRACE)); rmdir($d); echo json_encode([$r, $m]);`);
+  assert.deepEqual(o[0], [true, false, true, true, false]);
+  const [to, subject, body, headers] = o[1][0];
+  assert.equal(to, 'mario@example.com');
+  assert.match(subject, /Abbiamo ricevuto la tua richiesta/);
+  assert.match(body, /dal nostro sito per: IT\.CC\./);
+  assert.ok(!/SPAM/.test(body + subject + headers));
+  assert.match(headers, /Auto-Submitted: auto-replied/);
+  assert.match(o[1][2][2], /from our website about: ItalTherm Annealing Furnaces\./);
 });

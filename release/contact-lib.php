@@ -26,6 +26,29 @@ const CONTACT_PRODUCTS = [
     'it-kb' => 'IT.KB', 'it-cc' => 'IT.CC', 'it-af' => 'IT.AF', 'it-bf' => 'IT.BF', 'it-cwa' => 'IT.CWA', 'it-gt' => 'IT.GT',
     'it-gms' => 'IT.GMS', 'it-gmb' => 'IT.GMB', 'it-mt' => 'IT.MT', 'it-sm' => 'IT.SM', 'it-fm' => 'IT.FM',
 ];
+const CONTACT_SERVICES = [
+    'gear-driven-tilting-metal-melting-furnace' => ['it' => 'Forno ribaltabile per fusione metalli a ingranaggi', 'en' => 'Gear-Driven Tilting Metal Melting Furnace'],
+    'italtherm-annealing-furnaces' => ['it' => 'Forni di ricottura ItalTherm', 'en' => 'ItalTherm Annealing Furnaces'],
+    'italtherm-continuous-wire-annealing-furnace' => ['it' => 'Forno continuo di ricottura filo ItalTherm', 'en' => 'ItalTherm Continuous Wire Annealing Furnace'],
+    'italtherm-mesh-belt-heat-treatment-furnace' => ['it' => 'Forno per trattamento termico a nastro a rete ItalTherm', 'en' => 'ItalTherm Mesh Belt Heat Treatment Furnace'],
+];
+// Confirmation sent to the visitor. It never repeats what was typed in the form: the address is not verified, so the form must not be usable to send text to third parties.
+const CONTACT_ACK = [
+    'en' => [
+        'subject' => 'We have received your request – ItalTherm',
+        'body' => "Hello,\n\nwe have received the request you sent from our website%s. We will answer as soon as possible.\n\n"
+            . "If you did not send this request, you can ignore this message.\n\n"
+            . "ITALTHERM S.r.l.\nViale S. Maria delle Vertighe, 50/B, 52048 Monte San Savino (AR) Italy\n+39 0575 802485\ninfo@ital-therm.it\n",
+        'about' => ' about: ',
+    ],
+    'it' => [
+        'subject' => 'Abbiamo ricevuto la tua richiesta – ItalTherm',
+        'body' => "Buongiorno,\n\nabbiamo ricevuto la richiesta che hai inviato dal nostro sito%s. Ti risponderemo il prima possibile.\n\n"
+            . "Se non hai inviato tu questa richiesta, puoi ignorare questo messaggio.\n\n"
+            . "ITALTHERM S.r.l.\nViale S. Maria delle Vertighe, 50/B, 52048 Monte San Savino (AR)\n+39 0575 802485\ninfo@ital-therm.it\n",
+        'about' => ' per: ',
+    ],
+];
 const CONTACT_MESSAGES = [
     'en' => [
         'method' => 'This form can only be submitted with POST.',
@@ -78,6 +101,28 @@ function contact_str(array $post, string $key): ?string
 {
     $v = $post[$key] ?? null;
     return is_string($v) ? $v : null;
+}
+
+/**
+ * What the request is about: product code and service title, only when the slug is known (never the raw input).
+ * The back office can add its own products / services through contact_overrides.
+ * @return array{product:?string,service:?string}
+ */
+function contact_about(array $post, string $lang = 'it'): array
+{
+    $products = ($GLOBALS['contact_overrides']['products'] ?? []) + CONTACT_PRODUCTS;
+    $services = ($GLOBALS['contact_overrides']['services'] ?? []) + CONTACT_SERVICES;
+    $p = contact_str($post, 'product');
+    $s = contact_str($post, 'service');
+    $title = ($s !== null && isset($services[$s])) ? ($services[$s][$lang] ?? $services[$s]['it'] ?? null) : null;
+    return ['product' => ($p !== null && isset($products[$p])) ? $products[$p] : null, 'service' => $title];
+}
+
+/** Path of the page that holds the form ("/it/prodotti/it-cc/"), or null: only plain paths of this site are accepted. */
+function contact_page(array $post): ?string
+{
+    $v = contact_str($post, 'page');
+    return $v !== null && strlen($v) <= 160 && preg_match('{\A/(?:it|en)/(?:[a-z0-9-]+/){1,4}\z}', $v) ? $v : null;
 }
 
 function contact_strip_controls(string $s, bool $keepNewlines): string
@@ -191,24 +236,28 @@ function handle_contact(array $post, array $server, callable $mailer, string $ra
         return contact_result(422, $lang, 'consent', 'consent');
     }
 
-    $slug = contact_str($post, 'product');
-    $product = ($slug !== null && isset(CONTACT_PRODUCTS[$slug])) ? CONTACT_PRODUCTS[$slug] : null;
+    ['product' => $product, 'service' => $service] = contact_about($post);
+    $about = $product ?? $service;
 
-    $subject = '[ital-therm.it] Request from ' . $first . ' ' . $last . ($product !== null ? ' – ' . $product : '');
+    // The notification is for the company: always in Italian, whatever the language of the visitor.
+    $subject = '[ItalTherm] Richiesta da ' . $first . ' ' . $last . ($about !== null ? ' – ' . $about : '');
     $subject = mb_encode_mimeheader($subject, 'UTF-8', 'B', "\r\n");
     $ua = mb_substr(contact_strip_controls((string) ($server['HTTP_USER_AGENT'] ?? ''), false), 0, 255);
     $ip = contact_ip($server);
-    $body = "New request from the ital-therm.it contact form\n\n"
-        . "Name: $first $last\n"
-        . 'Company: ' . ($company ?? '-') . "\n"
+    $date = (new DateTimeImmutable('@' . $now))->setTimezone(new DateTimeZone('Europe/Rome'))->format('d/m/Y H:i');
+    $body = "Nuova richiesta dal modulo del sito\n\n"
+        . "Nome: $first $last\n"
+        . 'Azienda: ' . ($company ?? '-') . "\n"
         . "Email: $email\n"
-        . 'Phone: ' . ($phone ?? '-') . "\n"
-        . 'Product: ' . ($product ?? '-') . "\n"
-        . "Language: $lang\n"
-        . 'Date: ' . gmdate('Y-m-d H:i:s', $now) . " UTC\n"
+        . 'Telefono: ' . ($phone ?? '-') . "\n"
+        . 'Prodotto: ' . ($product ?? '-') . "\n"
+        . 'Servizio: ' . ($service ?? '-') . "\n"
+        . 'Pagina del modulo: ' . (contact_page($post) ?? '-') . "\n"
+        . 'Lingua del cliente: ' . ($lang === 'it' ? 'italiano' : 'inglese') . "\n"
+        . "Data: $date (ora italiana)\n"
         . "IP: $ip\n"
-        . 'User agent: ' . ($ua === '' ? '-' : $ua) . "\n\n"
-        . "Message:\n$message\n";
+        . 'Browser: ' . ($ua === '' ? '-' : $ua) . "\n\n"
+        . "Messaggio:\n$message\n";
     $body = quoted_printable_encode(str_replace("\n", "\r\n", $body));
     $headers = [
         'From: ' . contact_from(),
@@ -216,7 +265,7 @@ function handle_contact(array $post, array $server, callable $mailer, string $ra
         'MIME-Version: 1.0',
         'Content-Type: text/plain; charset=UTF-8',
         'Content-Transfer-Encoding: quoted-printable',
-        'X-Mailer: ital-therm.it contact form',
+        'X-Mailer: ItalTherm contact form',
     ];
 
     // Rate limit: one small file per hashed IP, holding the timestamps of accepted submissions.
@@ -262,6 +311,47 @@ function handle_contact(array $post, array $server, callable $mailer, string $ra
     return $sent ? contact_result(200, $lang) : contact_result(500, $lang, 'server');
 }
 
+/**
+ * Confirmation to the visitor, in their language. Call it only after handle_contact() accepted the request. Best effort: the result never
+ * changes the answer given to the visitor. At most one per address per hour, so the form cannot be used to flood somebody else's mailbox.
+ */
+function contact_ack(array $post, callable $mailer, string $rateDir, int $now): bool
+{
+    $email = trim((string) contact_str($post, 'email'));
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || preg_match('/[\s<>",;:\\\\]/', $email)) {
+        return false;
+    }
+    $salt = (string) @file_get_contents($rateDir . '/.salt');
+    if ($salt === '') {
+        return false;
+    }
+    $mark = $rateDir . '/' . hash_hmac('sha256', 'ack:' . mb_strtolower($email), $salt) . '.rl';
+    if (is_file($mark) && filemtime($mark) > $now - CONTACT_RATE_WINDOW) {
+        return false;
+    }
+    if (@file_put_contents($mark, '[]') === false) {
+        return false; // without the record the hourly limit cannot be guaranteed
+    }
+    touch($mark, $now);
+    $lang = contact_lang($post);
+    $about = implode(' · ', array_filter(contact_about($post, $lang)));
+    $m = CONTACT_ACK[$lang];
+    $body = sprintf($m['body'], $about === '' ? '' : $m['about'] . $about);
+    try {
+        return (bool) $mailer($email, mb_encode_mimeheader($m['subject'], 'UTF-8', 'B', "\r\n"), quoted_printable_encode(str_replace("\n", "\r\n", $body)), [
+            'From: ' . contact_from(),
+            'Reply-To: ' . CONTACT_TO,
+            'MIME-Version: 1.0',
+            'Content-Type: text/plain; charset=UTF-8',
+            'Content-Transfer-Encoding: quoted-printable',
+            'Auto-Submitted: auto-replied',
+            'X-Auto-Response-Suppress: All',
+        ]);
+    } catch (Throwable $e) {
+        return false;
+    }
+}
+
 /** Deletes rate-limit records whose last accepted submission is older than the window (they hold only expired timestamps). */
 function contact_prune(string $rateDir, int $now): void
 {
@@ -279,9 +369,9 @@ function contact_wants_json(array $server): bool
 }
 
 /** Page the no-JS flow returns to. The fragment lets CSS (:target) show the message without JavaScript. */
-function contact_redirect_url(string $lang, bool $ok): string
+function contact_redirect_url(string $lang, bool $ok, ?string $page = null): string
 {
-    $base = $lang === 'it' ? '/it/contatti/' : '/en/contact/';
+    $base = $page ?? ($lang === 'it' ? '/it/contatti/' : '/en/contact/');
     return $base . ($ok ? '?sent=1#st-ok' : '?error=1#st-err');
 }
 

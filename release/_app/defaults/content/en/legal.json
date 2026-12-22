@@ -18,11 +18,11 @@
         "ul": [
           "first name, last name, email address, company name where the form asks for it, and your phone number if you choose to enter it;",
           "the text of your message;",
-          "the product you were looking at, if you reached the form from a product page;",
+          "the product or service your request refers to and the page you send the form from;",
           "your IP address, browser identifier (user agent) and the date and time of the request, which are added to the notification email we receive."
         ],
         "after": [
-          "Name, email address and message are needed to reply: without them we cannot handle your request. The IP address is also stored in a salted, hashed form together with timestamps, only to limit repeated submissions (anti-abuse)."
+          "Name, email address and message are needed to reply: without them we cannot handle your request. The IP address is also stored in a salted, hashed form together with timestamps, only to limit repeated submissions (anti-abuse measure). After sending the form you may receive an automatic confirmation email at the address you gave; to send no more than one per hour we temporarily keep a code (salted hash) of that address."
         ]
       },
       {

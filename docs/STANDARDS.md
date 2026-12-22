@@ -34,4 +34,5 @@ Non sono consulenza legale: le informative vanno validate dal titolare / da un c
 ## 5. Responsabilità e consegna
 - Nessun numero o affermazione inventati; le affermazioni di legge/brevetti/certificazioni vanno confermate dal titolare.
 - Errori e anomalie trovati: corretti, comunicati con elenco e registrati in `docs/CHANGES.md`.
+- Moduli: ogni modulo o pulsante di richiesta in una pagina prodotto o servizio deve riportare quel prodotto o servizio, anche nell'email; la conferma automatica non ripete il testo inserito.
 - Prima della consegna: test automatici, controllo link, controllo cookie/richieste esterne all'apertura pagina, verifica mobile, pacchetto zip provato da installazione pulita.

@@ -120,7 +120,7 @@ final class Store
     }
 
 
-    /** Aggiornamento una tantum del testo «Conservazione» dell'informativa (le richieste ora sono archiviate anche nel database). Idempotente. */
+    /** Aggiornamenti dell'informativa privacy già installata (archivio nel database; servizio, pagina ed email di conferma). Sostituisce solo i testi ancora originali. Idempotente. */
     public function migrateLegalRetention(): void
     {
         $map = [
@@ -129,25 +129,73 @@ final class Store
             'en' => ['The site has no database: your request exists as an email in our mailbox. We keep it for as long as needed to answer you and, afterwards, for as long as required by legal obligations or to defend our rights.',
                 'Your request reaches our mailbox by email and is also stored in the restricted management area of the site (a database on our hosting), accessible only to authorized staff; in the archive the IP address is kept only as an irreversible code (hash). We keep it for as long as needed to answer you and to manage any resulting relationship and, afterwards, for as long as required by legal obligations or to defend our rights; it is then deleted or anonymised.'],
         ];
+        // modulo nelle schede prodotto, servizio di provenienza, email di conferma al cliente
+        $more = [
+            'it' => [
+                'il prodotto che stavi consultando, se sei arrivato al modulo da una pagina prodotto;'
+                    => 'il prodotto o il servizio a cui si riferisce la richiesta e la pagina da cui invii il modulo;',
+                'al solo scopo di limitare l’invio ripetuto di richieste (misura anti-abuso).'
+                    => 'al solo scopo di limitare l’invio ripetuto di richieste (misura anti-abuso). Dopo l’invio puoi ricevere un’email automatica di conferma all’indirizzo indicato; per non inviarne più di una all’ora conserviamo temporaneamente un codice (hash con sale) di quell’indirizzo.',
+            ],
+            'en' => [
+                'the product you were looking at, if you reached the form from a product page;'
+                    => 'the product or service your request refers to and the page you send the form from;',
+                'only to limit repeated submissions (anti-abuse).'
+                    => 'only to limit repeated submissions (anti-abuse measure). After sending the form you may receive an automatic confirmation email at the address you gave; to send no more than one per hour we temporarily keep a code (salted hash) of that address.',
+            ],
+        ];
         foreach ($map as $lang => [$old, $new]) {
             $legal = $this->getDoc('legal', $lang);
             if (!is_array($legal) || !isset($legal['privacy']['sections']) || !is_array($legal['privacy']['sections'])) {
                 continue;
             }
-            $changed = false;
-            foreach ($legal['privacy']['sections'] as &$sec) {
-                foreach ($sec['p'] ?? [] as $i => $para) {
-                    if (is_string($para) && str_contains($para, $old)) {
-                        $sec['p'][$i] = str_replace($old, $new, $para);
-                        $changed = true;
+            $before = $legal['privacy']['sections'];
+            array_walk_recursive($legal['privacy']['sections'], static function (&$v) use ($old, $new, $more, $lang): void {
+                foreach (is_string($v) ? [$old => $new] + $more[$lang] : [] as $from => $to) {
+                    if (!str_contains($v, $to)) { // il testo nuovo può contenere quello vecchio
+                        $v = str_replace($from, $to, $v);
                     }
                 }
-            }
-            unset($sec);
-            if ($changed) {
+            });
+            if ($legal['privacy']['sections'] !== $before) {
                 $this->saveDoc('legal', $lang, $legal, ['id' => null, 'name' => 'Aggiornamento automatico'], 'update');
             }
         }
+    }
+
+    /** Una tantum: refusi delle tabelle tecniche (verificati sui PDF). Tocca solo le celle ancora identiche al testo sbagliato. */
+    public function migrateSpecTypos(): void
+    {
+        if ($this->setting('migr_spec_typos') === '1') {
+            return;
+        }
+        $fix = [
+            "30KW\n(VARIABILE /ADJUSTABLE" => "30KW\n(VARIABILE /ADJUSTABLE)",
+            "45KW\n(VARIABILE /ADJUSTABLE" => "45KW\n(VARIABILE /ADJUSTABLE)",
+            "75KW\n(VARIABILE /ADJUSTABLE" => "75KW\n(VARIABILE /ADJUSTABLE)",
+            'ORO / GOLD : 30 KG / ARGENTO/ SILVER:15 K' => 'ORO / GOLD : 30 KG / ARGENTO/ SILVER:15 KG',
+            'TEMPERATURA MASSIMA/ MAX TEMPERATUR' => 'TEMPERATURA MASSIMA/ MAX TEMPERATURE',
+            'FORNITO/ EQUIPPE' => 'FORNITO/ EQUIPPED',
+        ];
+        $f = static fn ($v) => is_string($v) ? ($fix[str_replace("\r\n", "\n", $v)] ?? $v) : $v;
+        foreach (['it-gmb', 'it-fm', 'it-mt', 'it-sm'] as $slug) {
+            $p = $this->getProduct($slug);
+            if (!$p) {
+                continue;
+            }
+            $old = $p['i18n'];
+            foreach ($p['i18n'] as &$t) {
+                foreach ($t['specs']['rows'] ?? [] as $i => $row) {
+                    $t['specs']['rows'][$i]['label'] = $f($row['label'] ?? '');
+                    $t['specs']['rows'][$i]['values'] = array_map($f, $row['values'] ?? []);
+                }
+            }
+            unset($t);
+            if ($p['i18n'] !== $old) {
+                $this->saveProduct($p, ['id' => null, 'name' => 'Aggiornamento automatico']);
+            }
+        }
+        $this->setSetting('migr_spec_typos', '1');
     }
 
     // ------------------------------------------------------------------ products

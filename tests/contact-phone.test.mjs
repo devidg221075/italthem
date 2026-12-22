@@ -27,7 +27,7 @@ test('phone is optional: absent or empty is accepted and shown as "-" in the ema
     if (phone !== undefined) post.phone = phone;
     const { r, mails } = one(post);
     assert.deepEqual([r.status, r.ok, mails.length], [200, true, 1], JSON.stringify(phone));
-    assert.match(mails[0].body, /^Phone: -$/m);
+    assert.match(mails[0].body, /^Telefono: -$/m);
   }
 });
 
@@ -35,7 +35,7 @@ test('valid phone numbers are accepted and written to the email body', () => {
   for (const phone of ['+39 0575 802485', '0575802485', '+39 366 871 9427', '(0575) 802-485', '+1.555.123.4567', '0039/0575/802485']) {
     const { r, mails } = one({ ...valid(), phone });
     assert.deepEqual([r.status, r.ok], [200, true], phone);
-    assert.match(mails[0].body, new RegExp(`^Phone: ${phone.replace(/[+().\\/]/g, '\\$&')}$`, 'm'), phone);
+    assert.match(mails[0].body, new RegExp(`^Telefono: ${phone.replace(/[+().\\/]/g, '\\$&')}$`, 'm'), phone);
   }
 });
 

@@ -46,5 +46,23 @@ function cmp(string $path, mixed $a, mixed $b): void {
     }
 }
 cmp('bundle', $src, $out);
+
+// Automatic updates of an installed database: old texts become the current ones, once (every admin page runs them).
+$old = $src;
+$swap = ['MAX TEMPERATURE' => 'MAX TEMPERATUR', 'il prodotto o il servizio a cui si riferisce la richiesta e la pagina da cui invii il modulo;' => 'il prodotto che stavi consultando, se sei arrivato al modulo da una pagina prodotto;'];
+$ack = [' Dopo l’invio puoi ricevere', ' After sending the form you may receive'];
+array_walk_recursive($old['it']['legal'], static function (&$v) use ($swap, $ack): void { if (is_string($v)) { $v = explode($ack[0], strtr($v, $swap))[0]; } });
+foreach ($old['it']['products'] as &$p) {
+    if ($p['slug'] === 'it-sm') { foreach ($p['specs']['rows'] as &$row) { $row['label'] = strtr($row['label'], $swap); } unset($row); }
+}
+unset($p);
+$store->importBundle($old, ['id' => null, 'name' => 'test']);
+$rev = static fn () => (int) $db->val('SELECT COUNT(*) FROM revisions');
+$r0 = $rev();
+$store->migrateLegalRetention(); $store->migrateSpecTypos();
+$r1 = $rev();
+$store->migrateLegalRetention(); $store->migrateSpecTypos();
+cmp('migrated', $src, $store->exportBundle());
+if ($r1 !== $r0 + 2 || $rev() !== $r1) { $fail++; echo "migrations: $r0 -> $r1 -> " . $rev() . " revisions (expected +2, then none)\n"; }
 echo json_encode($n), "\n", $fail ? "FAIL ($fail)\n" : "OK roundtrip identical\n";
 exit($fail ? 1 : 0);

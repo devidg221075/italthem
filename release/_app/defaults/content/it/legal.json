@@ -18,11 +18,11 @@
         "ul": [
           "nome, cognome, indirizzo email, nome dell’azienda dove il modulo lo richiede e il tuo numero di telefono se scegli di inserirlo;",
           "il testo del messaggio;",
-          "il prodotto che stavi consultando, se sei arrivato al modulo da una pagina prodotto;",
+          "il prodotto o il servizio a cui si riferisce la richiesta e la pagina da cui invii il modulo;",
           "il tuo indirizzo IP, l’identificativo del browser (user agent) e la data e l’ora della richiesta, che vengono aggiunti all’email di notifica che riceviamo."
         ],
         "after": [
-          "Nome, email e messaggio sono necessari per risponderti: senza di essi non possiamo gestire la richiesta. L’indirizzo IP viene inoltre memorizzato, in forma di hash con sale, insieme agli orari, al solo scopo di limitare l’invio ripetuto di richieste (misura anti-abuso)."
+          "Nome, email e messaggio sono necessari per risponderti: senza di essi non possiamo gestire la richiesta. L’indirizzo IP viene inoltre memorizzato, in forma di hash con sale, insieme agli orari, al solo scopo di limitare l’invio ripetuto di richieste (misura anti-abuso). Dopo l’invio puoi ricevere un’email automatica di conferma all’indirizzo indicato; per non inviarne più di una all’ora conserviamo temporaneamente un codice (hash con sale) di quell’indirizzo."
         ]
       },
       {

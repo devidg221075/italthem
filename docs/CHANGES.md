@@ -601,3 +601,15 @@ Quattro pacchetti Python (`lxml`, `packaging`, `pikepdf`, `pillow`, ~15 MB) eran
 - **Banner**: ora spiega in primo piano cookie (solo `it_notice`, tecnico, 180 giorni), uso dei dati del modulo di contatto, mappa (solo al clic) e diritti/reclamo al Garante, con tendina «Come trattiamo i tuoi dati» e link a informativa e cookie policy; pulsante «OK, ho capito» / «OK, understood». IT e EN.
 - **Errore trovato (mio)**: l'informativa diceva «il sito non ha un database», ma le richieste sono archiviate anche nel database del back office. Testo «Conservazione» corretto in IT e EN (anche in `content/*/legal.json`); sul sito già installato si aggiorna da solo una volta all'apertura del back office (poi basta Pubblica). Il tempo massimo di conservazione non è fissato: da decidere con il titolare.
 - **Errore «syntax error, unexpected identifier "string"» in pubblicazione**: il generatore usava funzioni di PHP 8.1 (`readonly`, tipo `never`, `array_is_list`) e il server è PHP 8.0. Sostituite; ora serve PHP 8.0 o superiore (wizard e guide aggiornati).
+
+## Controllo completo del sito e moduli collegati alla pagina (22 dicembre)
+- **Controllo IT/EN**: 42 pagine online tutte raggiungibili, nessun collegamento rotto, nessuna immagine mancante, nessun errore nella console.
+- **Modulo in ogni scheda prodotto** (11 prodotti, IT e EN): già riferito al prodotto. «Richiedi un preventivo» e «Richiedi informazioni» portano lì. **Errore trovato**: prima «Richiedi informazioni» apriva il modulo generico perdendo il prodotto.
+- **Servizi**: i pulsanti delle 4 pagine aprono il modulo contatti indicando il servizio (`?service=`). Prima non veniva indicato.
+- **Email a ItalTherm in italiano**, con prodotto, servizio, pagina del modulo e lingua del cliente (prima era in inglese). Oggetto: `[ItalTherm] Richiesta da …`.
+- **Email di conferma al cliente** nella sua lingua: non ripete il testo del modulo (altrimenti il modulo potrebbe essere usato per spedire messaggi a terzi), massimo una all'ora per indirizzo; si disattiva in Impostazioni.
+- **Errori trovati e corretti**: un prodotto o servizio aggiunto dal back office non compariva nell'email; dopo l'invio restava scritto «Richiesta per: …» anche con il modulo svuotato e il pulsante perdeva la freccia; cambiando prodotto nel menu la riga non si aggiornava; senza JavaScript si torna ora alla pagina di partenza.
+- **Refusi nelle tabelle** (IT e EN, verificati sui PDF): IT.GMB parentesi non chiuse in «Potenza» e «15 K» → «15 KG»; IT.FM «EQUIPPE» → «EQUIPPED»; IT.FM, IT.MT, IT.SM «MAX TEMPERATUR» → «MAX TEMPERATURE». Etichette bilingui e valori lasciati come sono (deciso).
+- **Informativa privacy** IT/EN: aggiunti servizio, pagina del modulo ed email di conferma.
+- Sul sito già installato, refusi e informativa si aggiornano da soli all'apertura del back office; poi va premuto **Pubblica**.
+- **Non modificato**: titolo di IT.GT troncato con «…», PDF unico per le due lingue, limite di 3 richieste all'ora per indirizzo IP.
