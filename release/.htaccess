@@ -14,6 +14,11 @@ ErrorDocument 410 /404.html
   Require all denied
 </FilesMatch>
 
+# Uploaded packages, guides and backups are for the site manager only.
+<FilesMatch "(?i)(\.(zip|md|bak|sql|gz)|^LEGGIMI.*)$">
+  Require all denied
+</FilesMatch>
+
 # PHP: never print errors to visitors (only active under mod_php; with PHP-FPM set display_errors in the pool/php.ini).
 <IfModule mod_php.c>
   php_flag display_errors off

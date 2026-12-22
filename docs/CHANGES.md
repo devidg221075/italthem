@@ -632,3 +632,7 @@ Quattro pacchetti Python (`lxml`, `packaging`, `pikepdf`, `pillow`, ~15 MB) eran
 - **Conferme al cliente**: una per richiesta, massimo tre all'ora per indirizzo (prima una).
 - **Errori trovati e corretti**: il contatore era acceso sul sito di prova mentre l'informativa diceva «nessuna analisi statistica»; in Panoramica «Visite» contava le pagine viste (ora «Pagine viste»); l'archivio Richieste indicava sempre info@ital-therm.it anche con un altro destinatario.
 - **Da validare** con il titolare o un consulente: testi privacy, tempi di conservazione, nomina a responsabile del trattamento di chi riceve la copia.
+
+## Correzioni dopo la messa online (22 dicembre)
+- **Errore corretto**: `/admin/` e `/admin/install/` rispondevano 403 e si aprivano solo scrivendo `index.php`. La regola generale `DirectoryIndex index.html` valeva anche lì; ora `admin/.htaccess` indica `index.php`.
+- **Errore corretto**: zip caricati nella cartella, `LEGGIMI-CARICAMENTO.txt` e `GUIDA-BACKOFFICE.md` erano scaricabili da chiunque; ora sono bloccati (dopo «Pubblica»).

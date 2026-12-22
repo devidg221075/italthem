@@ -31,7 +31,7 @@ Oggi su ital-therm.it c'è il vecchio sito WordPress: verrà sostituito.
    - Email che riceve le richieste: quella del cliente. Copia nascosta: la tua.
    - Statistiche di visita: già attive, con avviso Accetta / Rifiuta e informativa aggiornata.
    Alla fine il sito viene pubblicato da solo.
-6. Cancella la cartella admin/install.
+6. Cancella la cartella admin/install e lo zip che hai caricato.
 
 EMAIL DEI MODULI
 - Il mittente deve essere una casella esistente del dominio, con SPF e DKIM attivi
