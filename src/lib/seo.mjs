@@ -2,7 +2,10 @@
 import { esc } from './html.mjs';
 
 /** The one place that knows the production origin. */
-export const SITE_URL = 'https://ital-therm.it';
+// Public origin of the site. Production default; override with SITE_URL=https://test.example.org (staging) at build time.
+export const SITE_URL = (process.env.SITE_URL || 'https://ital-therm.it').replace(/\/+$/, '');
+// NOINDEX=1: test site, asks search engines to stay away (robots.txt + X-Robots-Tag header).
+export const NOINDEX = process.env.NOINDEX === '1';
 export const BRAND = 'ITALTHERM';
 export const THEME_COLOR = '#112337';
 const LOCALES = { en: 'en_US', it: 'it_IT' };
@@ -139,6 +142,7 @@ export function seoHead(page, lang, ctx = {}) {
     out.push(meta('robots', 'index,follow'));
   }
   out.push(meta('theme-color', THEME_COLOR));
+  out.push('<link rel="icon" href="/favicon.ico" sizes="any">');
   out.push('<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">');
   out.push('<link rel="icon" href="/assets/img/icon-192.png" type="image/png" sizes="192x192">');
   out.push('<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">');
@@ -198,6 +202,7 @@ export function buildSitemaps(pages, now = new Date()) {
 }
 
 export function robotsTxt() {
+  if (NOINDEX) return `# Test site: not for search engines.\nUser-agent: *\nDisallow: /\n`;
   return `# The old WordPress rules (Disallow: /wp-admin/ and friends) are gone on purpose: this static site has no admin area,
 # and CSS/JS must stay crawlable so search engines can render the pages.
 User-agent: *

@@ -1,5 +1,6 @@
 // Page bodies for home, about, catalogue and service pages. Text comes from content/<lang>; only chrome strings are in strings.mjs.
-import { esc, displayTitle, layout, renderBlock } from './render.mjs';
+import { esc, displayTitle, layout, renderBlock, pageBody } from './render.mjs';
+import { menuPages } from './site-pages.mjs';
 import { icon } from './icons.mjs';
 import { pageUrl, productUrl, serviceUrl, NAV_LABELS } from './routes.mjs';
 import { imageUrl, imgTag, hasImage, preloadLink, SIZES } from './images.mjs';
@@ -64,7 +65,7 @@ function homeBody(content, lang) {
   const cats = MENU_PRODUCTS.map((code) => slides.find((s) => s.p.code === code)).map((s) => `<li><a href="${productUrl(s.p, lang)}">${catIcon(s.cat)}<span>${esc(t.cats[s.cat])}</span><b>${esc(s.p.code)}</b></a></li>`).join('');
   const hero = `<section class="hero${PH ? ' bleed' : ''}" aria-roledescription="carousel" aria-label="${esc(t.machines)}"><div class="hbg" aria-hidden="true">${PH ? phBleed('Foto hero a tutto schermo in arrivo') : ''}</div><div class="w hbody"><div class="htx"><p class="kick"><i aria-hidden="true"></i><span lang="${t.heroKickerLang}">${esc(t.heroKicker)}</span></p><h1>${esc(t.heroTitle)}</h1><p class="sub">${esc(t.heroSub)}</p><div class="hb"><a class="btn b1" href="${pageUrl('products', lang)}">${esc(t.discoverProducts)}${icon('arrow', 'ic ar')}</a></div></div>`
     + `<div class="stage">${slides.map((s, i) => `<div class="m${i ? '' : ' on'}"${i ? ' aria-hidden="true"' : ''}>${PH ? phBlock(`Foto in arrivo · ${s.p.code}`, 600, 500) : img(s.src, altOf(s.p), { sizes: SIZES.hero, priority: i === 0 })}</div>`).join('')}</div></div>`
-    + `<ul class="w cats">${cats}</ul><div class="dots" role="group" aria-label="${esc(t.dots)}">${slides.map((s, i) => `<button type="button"${i ? '' : ' class="on" aria-current="true"'} aria-label="${esc(`${t.cats[s.cat]} ${s.p.code}`)}"></button>`).join('')}</div></section>`;
+    + `<ul class="w cats">${cats}</ul><div class="dots" role="group" aria-label="${esc(t.dots)}">${slides.map((s, i) => `<button type="button"${i ? '' : ' class="on" aria-current="true"'} aria-label="${esc(`${t.cats[s.cat] ?? t.filters[s.cat]} ${s.p.code}`)}"></button>`).join('')}</div></section>`;
 
   const tg = `<section class="tg"><div class="w" style="--n:${taglines.length}">${taglines.map((x) => `<div>${esc(x)}</div>`).join('')}</div></section>`;
 
@@ -127,11 +128,14 @@ function aboutBody(content, lang) {
   return `${hero}\n${strip}\n${who}\n${sols}`;
 }
 
+/** Contact page with the service already indicated (read by contact.js). */
+const serviceContact = (service, lang) => `${pageUrl('contact', lang)}?service=${encodeURIComponent(service.slug)}`;
+
 function serviceBody(service, content, lang) {
   const t = T[lang];
   const products = pageUrl('products', lang);
   return `<section class="pgh"><div class="w">${crumbs(lang, [{ name: content.pages.find((p) => p.slug === 'products').title, url: products }, { name: service.title }])}<p class="kick"><i aria-hidden="true"></i><span>${esc(t.services)}</span></p><h1>${esc(service.title)}</h1></div></section>
-<section class="prose"><div class="w">${service.blocks.map(renderBlock).join('')}<p><a class="btn b1" href="${pageUrl('contact', lang)}">${esc(t.contactUs)}${icon('arrow', 'ic ar')}</a></p></div></section>`;
+<section class="prose"><div class="w">${service.blocks.map(renderBlock).join('')}<p><a class="btn b1" href="${serviceContact(service, lang)}">${esc(t.contactUs)}${icon('arrow', 'ic ar')}</a></p></div></section>`;
 }
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -182,7 +186,6 @@ export function productBody(p, content, lang) {
   const productsPage = content.pages.find((x) => x.slug === 'products');
   const g = gallery(p);
   const gal = `<div class="gal">${g.imgs.length ? `<div class="big">${g.big}</div>` : ''}${g.imgs.length > 1 ? `<div class="th" aria-label="${esc(t.gallery)}">${g.imgs.map((u, i) => `<button type="button"${i ? '' : ' class="on" aria-current="true"'} aria-label="${esc(t.imageN(i + 1))}">${img(u, '', { sizes: SIZES.thumb })}</button>`).join('')}</div>` : ''}</div>`;
-  const contact = `${pageUrl('contact', lang)}?product=${encodeURIComponent(p.slug)}`;
   const hasPdf = Boolean(p.pdf && hasFile(docUrl(p.slug).slice(1)));
   const pdfLabel = sentence(p.download_label || pd.docTitle); // original label ("SCARICA SPECIFICHE TECNICHE"), shown in sentence case
   const pdfBtn = hasPdf ? `<a class="btn b3" href="${docUrl(p.slug)}" target="_blank" rel="noopener">${icon('download')}${esc(pdfLabel)}</a>` : '';
@@ -199,8 +202,9 @@ export function productBody(p, content, lang) {
   const first = panels.find((x) => x.id === 'spec') ?? panels[0];
   const tabs = `<div class="ptab" data-first="${first.id}"><div class="tl" role="tablist" aria-label="${esc(pd.tabList)}">${panels.map((x) => `<button type="button" role="tab" id="t-${x.id}" aria-controls="p-${x.id}" aria-selected="${x === first}" tabindex="${x === first ? 0 : -1}">${esc(x.label)}</button>`).join('')}</div>${panels.map((x) => `<div class="tp" role="tabpanel" id="p-${x.id}" aria-labelledby="t-${x.id}"${x === first ? '' : ' data-off'}><h2 class="tph">${esc(x.label)}</h2>${x.html}</div>`).join('')}</div>`;
   return `<section class="pdh"><div class="w">${crumbs(lang, [{ name: productsPage?.title ?? t.products, url: pageUrl('products', lang) }, { name: p.code }])}</div></section>
-<section class="pdm"><div class="w pdg">${gal}<div class="pi"><p class="kick"><i aria-hidden="true"></i><span>${esc(t.filters[familyOf(p)] ?? t.products)}</span></p><h1><span class="pcode">${esc(p.code)}</span><span class="ptitle">${esc(displayTitle(p.title))}</span></h1><p class="intro">${esc(intro(p.short))}</p>${ben}<div class="act"><a class="btn b1" href="${esc(contact)}">${esc(t.quote)}${icon('arrow', 'ic ar')}</a>${pdfBtn}</div></div></div></section>
+<section class="pdm"><div class="w pdg">${gal}<div class="pi"><p class="kick"><i aria-hidden="true"></i><span>${esc(t.filters[familyOf(p)] ?? t.products)}</span></p><h1><span class="pcode">${esc(p.code)}</span><span class="ptitle">${esc(displayTitle(p.title))}</span></h1><p class="intro">${esc(intro(p.short))}</p>${ben}<div class="act"><a class="btn b1" href="#request">${esc(t.quote)}${icon('arrow', 'ic ar')}</a>${pdfBtn}</div></div></div></section>
 <section class="pdt"><div class="w">${tabs}</div></section>
+<section class="pr-s" id="request"><div class="w prg"><div class="pri"><h2>${esc(PRODUCT_FORM[lang].title.replace('{code}', () => p.code))}</h2><p>${esc(PRODUCT_FORM[lang].text)}</p><div class="row"><a class="btn b2" href="${tel(content.site.phones[0])}">${icon('phone')}${esc(t.ct.call)}</a><a class="btn b2" href="${waUrl(content.site)}" rel="noopener">${esc(t.ct.whatsapp)}</a></div></div><div class="fcard">${requestForm(content, lang, p)}</div></div></section>
 <section class="sc"><div class="w"><div class="hd"><h2>${esc(t.otherFurnaces)}</h2><a class="btn b2" href="${pageUrl('products', lang)}">${esc(t.allProducts)}</a></div><div class="gr3">${related(p, content.products).map((x) => card(x, lang)).join('')}</div></div></section>`;
 }
 
@@ -210,17 +214,25 @@ const FORM_LABELS = {
   it: { company: 'Azienda', group: 'Nome e cognome del contatto', first: 'Nome', last: 'Cognome', email: 'La tua Email', confirm: 'Conferma email', req: 'Descrivi la tua richiesta', gdpr: 'PRIVACY (GDPR)', link: 'privacy', enter: 'Inserisci email' },
 };
 
+/** Request form inside a product page. `{code}` is the product code. Kept in code (not in strings.json): the live database must not need a migration. */
+const PRODUCT_FORM = {
+  en: { title: 'Request information about {code}', text: 'Fill in the form for technical information or a quote: your request will already refer to this product.' },
+  it: { title: 'Richiedi informazioni su {code}', text: 'Compila il modulo per informazioni tecniche o un preventivo: la richiesta sarà già riferita a questo prodotto.' },
+};
+
 // Map link: a plain OpenStreetMap search (no embed, nothing is loaded from a third party until the visitor follows it).
 const mapQuery = (site) => site.address.replace(/\s*Italy$/i, '');
 const mapLink = (site) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery(site))}`;
 const mapEmbed = (site, lang) => `https://www.google.com/maps?q=${encodeURIComponent(mapQuery(site))}&hl=${lang}&z=16&output=embed`;
 const waUrl = (site) => `https://wa.me/${site.phones[1].replace(/\D/g, '')}`;
 
-/** Contact page (approved mockup): banner, company card with map link, form card. The form keeps the /contact.php contract. */
-function contactBody(content, lang) {
+/**
+ * The request form (posts to /contact.php). Contact page: with the product select, and `?product=` / `?service=` prefilled by contact.js.
+ * Product page (`product` given): no select, the product travels in a hidden field. `page` is the path of the page that holds the form.
+ */
+function requestForm(content, lang, product = null) {
   const t = T[lang];
   const c = t.ct;
-  const { site } = content;
   const page = content.pages.find((p) => p.slug === 'contact');
   const form = page.form ?? [];
   const L = FORM_LABELS[lang];
@@ -238,8 +250,10 @@ function contactBody(content, lang) {
   const fld = (id, name, label, { type = 'text', ac, mark = true, ph, max } = {}) => `<div class="fld"><label for="${id}">${esc(label)}${mark ? req : ''}</label><input class="inp" id="${id}" name="${name}" type="${type}"${ac ? ` autocomplete="${ac}"` : ''}${ph ? ` placeholder="${esc(ph)}"` : ''}${mark ? ' required' : ''}${max ? ` maxlength="${max}"` : ''}></div>`;
   // Company: optional on both forms (the approved mockup has no required marker; the handler accepts it on both).
   const company = fld('f-company', 'company', L.company && form.includes(L.company) ? L.company : c.company, { ac: 'organization', mark: false, max: 120 });
-  const productSel = `<div class="fld"><label for="f-product">${esc(c.product)}</label><select class="inp" id="f-product" name="product"><option value="">${esc(c.productPh)}</option>${orderedProducts(content.products).map((p) => `<option value="${esc(p.slug)}">${esc(p.code)} – ${esc(displayTitle(p.title))}</option>`).join('')}</select></div>`;
-  const formHtml = `<form class="fl" action="/contact.php" method="post" data-ok="${esc(t.sentOk)}" data-err="${esc(t.sentErr)}" data-sending="${esc(t.sending)}" data-about="${esc(t.about)}" data-products='${esc(JSON.stringify(products)).replace(/&quot;/g, '"')}'>`
+  const services = Object.fromEntries(content.services.map((s) => [s.slug, s.title]));
+  const attrJson = (v) => esc(JSON.stringify(v)).replace(/&quot;/g, '"');
+  const productSel = product ? `<input type="hidden" name="product" value="${esc(product.slug)}">` : `<div class="fld"><label for="f-product">${esc(c.product)}</label><select class="inp" id="f-product" name="product"><option value="">${esc(c.productPh)}</option>${orderedProducts(content.products).map((p) => `<option value="${esc(p.slug)}">${esc(p.code)} – ${esc(displayTitle(p.title))}</option>`).join('')}</select></div>`;
+  return `<form class="fl" action="/contact.php" method="post" data-ok="${esc(t.sentOk)}" data-err="${esc(t.sentErr)}" data-sending="${esc(t.sending)}" data-about="${esc(t.about)}"${product ? '' : ` data-products='${attrJson(products)}' data-services='${attrJson(services)}'`}>`
     + `<fieldset class="nm"><legend>${esc(form[at(L.group)])}${req}</legend><div class="row2">${fld('f-first', 'first_name', form[at(L.first)], { ac: 'given-name', max: 80 })}${fld('f-last', 'last_name', form[at(L.last)], { ac: 'family-name', max: 80 })}</div></fieldset>`
     + `<div class="row2">${fld('f-email', 'email', form[at(L.email)], { type: 'email', ac: 'email', ph: form[at(L.enter)], max: 254 })}${fld('f-confirm', 'email_confirm', form[at(L.confirm)], { type: 'email', ac: 'email', ph: form[at(L.confirm)], max: 254 })}</div>`
     + `<div class="row2">${company}${fld('f-phone', 'phone', c.phone, { type: 'tel', ac: 'tel', mark: false, max: 30 })}</div>`
@@ -247,11 +261,27 @@ function contactBody(content, lang) {
     + `<div class="fld"><label for="f-msg">${esc(form[at(L.req)])}${req}</label><textarea class="inp" id="f-msg" name="message" rows="6" minlength="10" maxlength="5000" required></textarea></div>`
     + `<div class="hp" aria-hidden="true"><label for="f-web">Website</label><input id="f-web" type="text" name="website" tabindex="-1" autocomplete="off" value=""></div>`
     + `<input type="hidden" name="lang" value="${esc(lang)}">`
-    + `<p class="about" hidden></p>`
-    + `<label class="ck gdpr"><input type="checkbox" name="consent" value="1" required><i aria-hidden="true"></i><span><b>${esc(form[gi])}</b> ${esc(form[gi + 1])} · ${esc(sentence.replace(/\.?$/, '.'))} ${esc(lead)} <a href="${pageUrl('privacy', lang)}">${esc(form[at(L.link)])}</a>.</span></label>`
+    + `<input type="hidden" name="page" value="${esc(product ? productUrl(product, lang) : pageUrl('contact', lang))}">`
+    + (product ? `<p class="about">${esc(t.about)} ${esc(product.code)}</p>` : `<input type="hidden" name="service" value=""><p class="about" hidden></p>`)
+    + `<label class="ck gdpr"><input type="checkbox" name="consent" value="1" required><i aria-hidden="true"></i><span><b>${esc(form[gi])}</b> ${esc(form[gi + 1])} · <strong>${esc(CONSENT_ASK[lang])}</strong> ${esc(sentence.replace(/\.?$/, '.'))} ${esc(lead)} <a href="${pageUrl('privacy', lang)}">${esc(form[at(L.link)])}</a>.</span></label>`
     + `<button class="btn b1" type="submit">${esc(t.send)}${icon('arrow', 'ic ar')}</button>`
     + `<div class="fmsg" role="status" aria-live="polite" aria-label="${esc(t.status)}"></div>`
     + `<p class="st ok" id="st-ok">${esc(t.sentOk)}</p><p class="st bad" id="st-err">${esc(t.sentErr)}</p></form>`;
+}
+
+/** Express acceptance next to the mandatory checkbox (same text in server/app/Render/Views.php). */
+const CONSENT_ASK = {
+  it: 'Ho letto e accetto l’informativa privacy e autorizzo il trattamento dei miei dati per rispondere alla richiesta.',
+  en: 'I have read and accept the privacy notice and authorise the processing of my data to answer my request.',
+};
+
+/** Contact page (approved mockup): banner, company card with map link, form card. The form keeps the /contact.php contract. */
+function contactBody(content, lang) {
+  const t = T[lang];
+  const c = t.ct;
+  const { site } = content;
+  const page = content.pages.find((p) => p.slug === 'contact');
+  const formHtml = requestForm(content, lang);
   // Left column: the original blocks, verbatim; each heading starts a card. Phone and email become links; the second phone is added.
   const cards = [];
   for (const b of page.sections.flatMap((s) => s.blocks ?? [])) {
@@ -328,6 +358,13 @@ function seoFor(page, content) {
       return { title: page.title, description: makeDescription([COOKIES[lang].lead, COOKIES[lang].sections[1].p[0]]), seo: { ...base, crumbs: [home, { name: page.title, url: page.url }] } };
     case 'privacy':
       return { title: page.title, description: makeDescription([PRIVACY[lang].lead, PRIVACY[lang].sections[0].p[0].replace(/\[\[\w+\]\]/g, '')]), seo: { ...base, crumbs: [home, { name: page.title, url: page.url }] } };
+    case 'page': {
+      // Custom page: seo.description if the editor wrote one, otherwise the meta description, the lead and the first paragraphs.
+      const seoDesc = String(src?.seo?.description ?? '').trim();
+      const texts = (src?.sections ?? []).flatMap((s) => (s.blocks ?? []).filter((b) => b.type === 'p').map((b) => b.text));
+      const description = seoDesc ? makeDescription([seoDesc]) : makeDescription([src?.meta_description, src?.lead, ...texts]);
+      return { title: page.title, description, seo: { ...base, crumbs: [home, { name: page.title, url: page.url }] } };
+    }
     case 'service': {
       const s = content.services.find((x) => x.slug === page.key);
       const ph = SERVICE_PHOTOS[s.slug];
@@ -353,7 +390,8 @@ export function renderSitePage(page, contents) {
   const content = contents[page.lang];
   const { lang } = page;
   const switchUrls = Object.fromEntries(page.alternates.map((a) => [a.lang, a.url]));
-  const common = { lang, site: content.site, products: content.products, switchUrls, alternates: page.alternates };
+  for (const l of ['en', 'it']) switchUrls[l] ??= pageUrl('home', l); // a custom page that exists in one language only: the switch goes to the other home
+  const common = { lang, site: content.site, products: content.products, switchUrls, alternates: page.alternates, menuPages: menuPages(content) };
   const src = content.pages.find((p) => p.slug === page.key);
   const { title, description, seo } = seoFor(page, content);
   // The LCP image (first hero slide / first gallery image) is preloaded with the same srcset/sizes as its <img>.
@@ -372,18 +410,20 @@ export function renderSitePage(page, contents) {
     case 'products':
       return layout({ ...withSeo, slug: 'products', styles: ['/assets/css/catalogue.css'], scripts: ['/assets/js/catalogue.js'], body: catalogueBody(content, lang) });
     case 'contact':
-      return layout({ ...withSeo, slug: 'contact', cta: false, styles: ['/assets/css/contact.css'], scripts: ['/assets/js/contact.js'], body: contactBody(content, lang) });
+      return layout({ ...withSeo, slug: 'contact', cta: false, styles: ['/assets/css/form.css', '/assets/css/contact.css'], scripts: ['/assets/js/contact.js'], body: contactBody(content, lang) });
     case 'privacy':
       return layout({ ...withSeo, slug: 'privacy', head: undefined, body: privacyBody(lang, content.site) });
     case 'cookies':
       return layout({ ...withSeo, slug: 'cookies', head: undefined, body: privacyBody(lang, content.site, COOKIES) });
+    case 'page':
+      return layout({ ...withSeo, slug: page.key, body: pageBody(src, { levels: true }) });
     case 'service': {
       const s = content.services.find((x) => x.slug === page.key);
-      return layout({ ...withSeo, slug: `services/${s.slug}`, navKey: 'products', head: undefined, body: serviceBody(s, content, lang) });
+      return layout({ ...withSeo, slug: `services/${s.slug}`, navKey: 'products', cta: serviceContact(s, lang), head: undefined, body: serviceBody(s, content, lang) });
     }
     case 'product': {
       const p = content.products.find((x) => x.slug === page.key);
-      return layout({ ...withSeo, slug: `products/${p.slug}`, navKey: 'products', head: undefined, styles: ['/assets/css/product.css'], scripts: ['/assets/js/product.js'], body: productBody(p, content, lang) });
+      return layout({ ...withSeo, slug: `products/${p.slug}`, navKey: 'products', cta: '#request', head: undefined, styles: ['/assets/css/form.css', '/assets/css/product.css'], scripts: ['/assets/js/product.js', '/assets/js/contact.js'], body: productBody(p, content, lang) });
     }
     default:
       throw new Error(`no renderer for page type "${page.type}"`);

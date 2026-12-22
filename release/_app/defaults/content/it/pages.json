@@ -1,0 +1,301 @@
+[
+  {
+    "slug": "home",
+    "title": "Home Italtherm",
+    "lead": "Italtherm: forni industriali per la fusione, colata e trattamento termico di metalli preziosi. Tecnologia italiana per oreficeria e industria.",
+    "meta_description": "ITALTHERM è un’azienda italiana specializzata in sistemi ad alta tecnologia per la fusione, la colata e il trattamento termico dei metalli preziosi.",
+    "old_path": "/it/",
+    "sections": [
+      {
+        "heading": "ITALTHERM",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Sistemi ad alta tecnologia"
+          },
+          {
+            "type": "h",
+            "level": 4,
+            "text": "Chi siamo"
+          },
+          {
+            "type": "p",
+            "text": "Valore eccezionale"
+          },
+          {
+            "type": "h",
+            "level": 4,
+            "text": "Prodotti"
+          }
+        ]
+      },
+      {
+        "heading": "Prodotti in evidenza",
+        "blocks": [
+          {
+            "type": "h",
+            "level": 5,
+            "text": "FORNO DI RICOTTURA FILO IN ATMOSFERA CONTROLLATA"
+          },
+          {
+            "type": "h",
+            "level": 5,
+            "text": "FORNO DI FUSIONE METALLI A RIBALTAMENTO MANUALE"
+          },
+          {
+            "type": "h",
+            "level": 5,
+            "text": "FORNO DI RICOTTURA IN ATMOSFERA CONTROLLATA"
+          },
+          {
+            "type": "h",
+            "level": 5,
+            "text": "FORNO DI FUSIONE METALLI PER COLATA CONTINUA"
+          }
+        ]
+      },
+      {
+        "heading": "Servizi",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Precisione e convenienza: forno di fusione metalli ribaltabile a ingranaggi da 10-50 kg."
+          },
+          {
+            "type": "p",
+            "text": "Un valore eccezionale senza compromessi sulle prestazioni: il nostro forno di fusione metalli ribaltabile a ingranaggi da 10-50 kg. Pensato per investitori attenti e operatori pratici, offre solide capacità di fusione grazie a un sistema di trasmissione con riduttore a ingranaggi conveniente. Ideale per attività di piccola e media scala che lavorano oro, argento, rame e altri metalli non ferrosi, unisce efficienza, durata e convenienza in un'unica soluzione."
+          },
+          {
+            "type": "h",
+            "level": 5,
+            "text": "Forno per trattamento termico a nastro a rete ItalTherm"
+          },
+          {
+            "type": "p",
+            "text": "Il forno per trattamento termico a nastro a rete ItalTherm è progettato per la saldatura, la brasatura, la sinterizzazione e la ricottura in continuo di componenti metallici, compresi gioielli e parti di precisione. Il sistema di trasporto a nastro a rete consente una lavorazione ininterrotta, mentre l'intero ciclo si svolge sotto protezione di gas inerte per prevenire l'ossidazione."
+          },
+          {
+            "type": "h",
+            "level": 5,
+            "text": "Forno continuo di ricottura filo ItalTherm"
+          },
+          {
+            "type": "p",
+            "text": "Un sistema ad alta precisione progettato per la ricottura continua di fili di metalli preziosi, con eccezionale stabilità della temperatura, costanza metallurgica e superfici brillanti."
+          },
+          {
+            "type": "h",
+            "level": 5,
+            "text": "Forni di ricottura ItalTherm"
+          },
+          {
+            "type": "p",
+            "text": "Progettati per la ricottura di precisione di oro, argento, platino e altre leghe di metalli preziosi, i forni ItalTherm offrono la combinazione ideale di precisione della temperatura, purezza dell'atmosfera ed efficienza produttiva."
+          },
+          {
+            "type": "h",
+            "level": 5,
+            "text": "Forno ribaltabile per fusione metalli a ingranaggi"
+          },
+          {
+            "type": "p",
+            "text": "Precisione e convenienza: forno di fusione metalli ribaltabile a ingranaggi da 10-50 kg."
+          }
+        ]
+      },
+      {
+        "kicker": "Italtherm",
+        "heading": "Richiedici un contatto",
+        "blocks": []
+      }
+    ],
+    "form": [
+      "URL",
+      "Azienda",
+      "(Obbligatorio)",
+      "Nome e cognome del contatto",
+      "(Obbligatorio)",
+      "Nome",
+      "Cognome",
+      "La tua Email",
+      "(Obbligatorio)",
+      "Inserisci email",
+      "Conferma email",
+      "Descrivi la tua richiesta",
+      "(Obbligatorio)",
+      "PRIVACY (GDPR)",
+      "(Obbligatorio)",
+      "Informativa ai sensi dell’Art. 13 del regolamento generale sulla protezione dei dati - GDPR Regolamento CE, Parlamento Europeo 27/04/2016 n° 679, G.U",
+      "Vai al link per visualizzare la nostra policy sulla",
+      "privacy",
+      "27/04/2016 n° 679, G.U.",
+      "CAPTCHA"
+    ]
+  },
+  {
+    "slug": "about",
+    "title": "Chi siamo",
+    "lead": "ITALTHERM è un’azienda italiana specializzata nella progettazione e fornitura di macchinari ad alta tecnologia per la fusione, il trattamento termico e la colata continua dei metalli preziosi.",
+    "meta_description": "ITALTHERM è un’azienda italiana specializzata in sistemi ad alta tecnologia per la fusione, la colata e il trattamento termico dei metalli preziosi. Fondata da un team di ingegneri esperti e tecnici altamente qualificati, forniamo attrezzature affidabili, precise e personalizzabili per raffinerie, produttori di gioielli e produttori di lingotti.",
+    "old_path": "/it/chi-siamo/",
+    "sections": [
+      {
+        "kicker": "ITALTHERM",
+        "heading": "Tecnologie Avanzate per la Fusione e la Lavorazione dei Metalli Preziosi",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Fondata da una squadra di ingegneri e tecnici con lunga esperienza nel settore orafo, l’azienda combina competenza industriale e innovazione per offrire soluzioni affidabili, precise e progettate su misura per raffinerie, produttori di gioielleria e industrie di metalli preziosi."
+          }
+        ]
+      },
+      {
+        "kicker": "Le Nostre Soluzioni",
+        "heading": "Forni di Fusione a Induzione in Media Frequenza",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Sviluppati specificamente per oro, argento, platino e palladio, i forni ITALTHERM garantiscono:"
+          },
+          {
+            "type": "list",
+            "items": [
+              "Fusione senza contatto: tecnologia a induzione che elimina contaminazioni e preserva la purezza del metallo.",
+              "Controllo termico ultra-preciso (±1°C) per leghe ad alto valore.",
+              "Frequenza adattiva per ottimizzare la fusione di metalli con punti di fusione differenti.",
+              "Opzioni tilt-pour e vuoto per colate prive di ossidazione, ideali per leghe da gioielleria e lingotti da investimento.",
+              "Efficienza superiore (+30% di velocità) e funzionamento continuo grazie all’isolamento multistrato brevettato della bobina."
+            ]
+          }
+        ]
+      },
+      {
+        "kicker": "Le Nostre Soluzioni",
+        "heading": "Macchine di Colata Continua",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Progettate per produrre fili, tubi e lastre in metalli preziosi senza ossidazione, le nostre macchine offrono:"
+          },
+          {
+            "type": "list",
+            "items": [
+              "Cambio rapido della sezione di colata (<10 minuti) da strip a tubo o filo.",
+              "Atmosfera controllata con gas protettivo per prevenire ossidazioni e preservare la qualità del metallo.",
+              "Protezione dei crogioli e degli stampi in grafite, garantendo una completa scarica del metallo fuso e una maggiore durata dei componenti."
+            ]
+          }
+        ]
+      },
+      {
+        "kicker": "Le Nostre Soluzioni",
+        "heading": "Forni di Trattamento Termico ad Alta Temperatura",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "ITALTHERM completa la propria gamma con:"
+          },
+          {
+            "type": "list",
+            "items": [
+              "Forni per ricottura e desossidazione dei metalli",
+              "Forni a nastro per saldatura di catene",
+              "Sistemi termici ad atmosfera controllata per processi delicati e ad alta precisione"
+            ]
+          }
+        ]
+      },
+      {
+        "kicker": "ITALTHERM",
+        "heading": "Perché Scegliere ITALTHERM",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Queste tecnologie assicurano uniformità termica, ripetibilità e risultati costanti nei processi di lavorazione."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Competenza tecnica maturata direttamente nel settore dei metalli preziosi",
+              "Soluzioni progettate per massimizzare purezza, efficienza e continuità produttiva",
+              "Macchinari modulari, personalizzabili e progettati per funzionamento 24/7",
+              "Supporto tecnico specializzato e orientato alle esigenze del cliente"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "products",
+    "title": "Prodotti",
+    "lead": "",
+    "meta_description": "Sistemi ad alta tecnologia per la fusione, la colata e il trattamento termico dei metalli preziosi.",
+    "old_path": "/it/shop/",
+    "sections": []
+  },
+  {
+    "slug": "contact",
+    "title": "Contatti",
+    "intro": "Si prega di compilare il modulo (obbligatorio) qui sotto per contattarci. Grazie.",
+    "lead": "Compila questo modulo per richiedere informazioni o preventivi. Sarai ricontattato prima possibile.\nTi preghiamo di compilare tutti i campi obbligatori.",
+    "meta_description": "Contattaci. Si prega di compilare il modulo (obbligatorio) qui sotto per contattarci. Grazie.",
+    "old_path": "/it/contattaci/",
+    "sections": [
+      {
+        "kicker": "Contattaci",
+        "heading": "Contattaci",
+        "blocks": [
+          {
+            "type": "h",
+            "level": 4,
+            "text": "Chiamaci per assistenza"
+          },
+          {
+            "type": "p",
+            "text": "Telefono: +39 0575 802485"
+          },
+          {
+            "type": "h",
+            "level": 4,
+            "text": "Dettagli"
+          },
+          {
+            "type": "p",
+            "text": "ITALTHERM S.r.l.\nP.IVA 02487940518\nViale S. Maria delle Vertighe, 50/B\nMonte San Savino 52048\n(AR) ITALY"
+          },
+          {
+            "type": "h",
+            "level": 4,
+            "text": "Indirizzo email"
+          },
+          {
+            "type": "p",
+            "text": "info@ital-therm.it"
+          }
+        ]
+      }
+    ],
+    "form": [
+      "Azienda",
+      "(Obbligatorio)",
+      "Nome e cognome del contatto",
+      "(Obbligatorio)",
+      "Nome",
+      "Cognome",
+      "La tua Email",
+      "(Obbligatorio)",
+      "Inserisci email",
+      "Conferma email",
+      "Descrivi la tua richiesta",
+      "(Obbligatorio)",
+      "PRIVACY (GDPR)",
+      "(Obbligatorio)",
+      "Informativa ai sensi dell’Art. 13 del regolamento generale sulla protezione dei dati - GDPR Regolamento CE, Parlamento Europeo 27/04/2016 n° 679, G.U",
+      "Vai al link per visualizzare la nostra policy sulla",
+      "privacy",
+      "27/04/2016 n° 679, G.U.",
+      "CAPTCHA"
+    ]
+  }
+]

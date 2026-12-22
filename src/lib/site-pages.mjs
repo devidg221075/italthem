@@ -1,6 +1,6 @@
 import { displayTitle } from './html.mjs';
 import { PRIVACY, COOKIES } from './privacy.mjs';
-import { LANGS, pageUrl, serviceUrl, productUrl } from './routes.mjs';
+import { LANGS, pageUrl, serviceUrl, productUrl, isCustomSlug, validateCustomSlug } from './routes.mjs';
 
 const fileFor = (url) => `${url.replace(/^\//, '')}index.html`;
 
@@ -11,8 +11,9 @@ const fileFor = (url) => `${url.replace(/^\//, '')}index.html`;
 export function buildPages(contents) {
   const pages = [];
   const add = (type, key, entries, extra = {}) => {
-    const alternates = LANGS.map((l) => ({ lang: l, url: entries[l].url }));
-    for (const l of LANGS) {
+    const langs = LANGS.filter((l) => entries[l]); // a custom page may exist in one language only
+    const alternates = langs.map((l) => ({ lang: l, url: entries[l].url }));
+    for (const l of langs) {
       const { url, title } = entries[l];
       pages.push({ lang: l, slug: key, key, url, type, title, file: fileFor(url), alternates, ...extra });
     }
@@ -42,5 +43,24 @@ export function buildPages(contents) {
     }
     add('product', p.slug, e, { group: p.group, code: p.code });
   }
+  // Custom pages (created in the back office): every slug of pages.json that is not a fixed page, one 'page' per slug, only in the languages that have it.
+  const custom = [];
+  for (const l of LANGS) for (const p of contents[l].pages) if (isCustomSlug(p.slug) && !custom.includes(p.slug)) custom.push(p.slug);
+  for (const slug of custom) {
+    validateCustomSlug(slug);
+    const e = {};
+    for (const l of LANGS) {
+      const p = find(l, slug);
+      if (p) e[l] = { url: pageUrl(slug, l), title: p.seo?.title ?? p.title };
+    }
+    add('page', slug, e);
+  }
   return pages;
+}
+
+/** Custom pages that ask for a menu entry (`menu_label`): [{slug, label}] in pages.json order, shown between Products and Contact. */
+export function menuPages(content) {
+  return (content.pages ?? [])
+    .filter((p) => isCustomSlug(p.slug) && typeof p.menu_label === 'string' && p.menu_label.trim())
+    .map((p) => ({ slug: validateCustomSlug(p.slug), label: p.menu_label.trim() }));
 }

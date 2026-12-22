@@ -2,7 +2,10 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SITE_URL } from './seo.mjs';
+import { NOINDEX } from './seo.mjs';
+
+// Redirect targets are built from the requested host, so no domain is ever written into .htaccess.
+const HOST_URL = 'https://%{ENV:ITHOST}';
 import { pageUrl, productUrl, serviceUrl } from './routes.mjs';
 
 const TPL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../server/.htaccess.tpl');
@@ -71,7 +74,7 @@ function rule(r) {
   const body = escRe(r.from.replace(/^\/+/, '').replace(/\/+$/, '')).replace(/ /g, '.');
   const re = pdf ? `^${body}$` : `^${body}/?$`;
   // Absolute https targets: any scheme or host reaches the final canonical URL in one hop, and a TLS-terminating proxy cannot downgrade it.
-  return r.status === 410 ? `RewriteRule ${re} - [G,L]` : `RewriteRule ${re} ${SITE_URL}${r.to}? [R=301,L]`;
+  return r.status === 410 ? `RewriteRule ${re} - [G,L]` : `RewriteRule ${re} ${HOST_URL}${r.to}? [R=301,L]`;
 }
 
 /** buildHtaccess(map) -> the server/.htaccess.tpl template with the redirect section filled in. */
@@ -85,5 +88,8 @@ export function buildHtaccess(map) {
     '# --- 410 Gone: demo pages of the old theme, never real content ---',
     ...gone,
   ].join('\n');
-  return readFileSync(TPL, 'utf8').replace('# {{REDIRECTS}}', () => section);
+  return readFileSync(TPL, 'utf8')
+    .replace('# {{REDIRECTS}}', () => section)
+    .replaceAll('{{SITE_URL}}', HOST_URL)
+    .replace('# {{NOINDEX}}', () => (NOINDEX ? 'Header always set X-Robots-Tag "noindex, nofollow"' : '# (production: indexing allowed)'));
 }

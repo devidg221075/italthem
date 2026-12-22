@@ -50,7 +50,7 @@ for (const lang of ['en', 'it']) {
       const html = read(productUrl(prod, lang));
       assert.equal(count(html, /<h1[ >]/g), 1, prod.slug);
       for (const m of html.matchAll(/<img\b[^>]*>/g)) assert.match(m[0], /\balt="/, `${prod.slug} ${m[0]}`);
-      const cta = lang === 'en' ? `/en/contact/?product=${prod.slug}` : `/it/contatti/?product=${prod.slug}`;
+      const cta = '#request';
       assert.ok(html.includes(`href="${cta}"`), `${prod.slug} CTA`);
       assert.ok(html.includes(lang === 'en' ? 'Request a quote' : 'Richiedi un preventivo'));
       assert.ok(html.includes(`<span class="pcode">${prod.code}</span>`), 'code is part of the h1');

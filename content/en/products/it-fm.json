@@ -59,7 +59,7 @@
         ]
       },
       {
-        "label": "TEMPERATURA MASSIMA/ MAX TEMPERATUR",
+        "label": "TEMPERATURA MASSIMA/ MAX TEMPERATURE",
         "values": [
           "1500°C",
           "1500°C",
@@ -69,9 +69,9 @@
       {
         "label": "CONTROLLO TEMPERATURA TIPO K / TEMPERATURE CONTROL K-TYPE",
         "values": [
-          "FORNITO/ EQUIPPE",
-          "FORNITO/ EQUIPPE",
-          "FORNITO/ EQUIPPE"
+          "FORNITO/ EQUIPPED",
+          "FORNITO/ EQUIPPED",
+          "FORNITO/ EQUIPPED"
         ]
       }
     ]

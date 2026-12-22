@@ -63,3 +63,11 @@
  .spec th,.spec td{padding:14px 16px}
  .gal .th button{width:84px}
 }
+/* request form of the product */
+.pr-s{background:linear-gradient(160deg,var(--pearl),#eaeff6);border-block:1px solid var(--line);padding-block:clamp(40px,5vw,72px);scroll-margin-top:var(--hh)}
+.prg{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(24px,4vw,56px);align-items:start}
+.pri h2{font-size:var(--h2);line-height:1.2;text-wrap:balance}
+.pri p{margin-top:16px;font-size:17px;line-height:1.6;color:var(--body);max-width:32em}
+.pri .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+@media (max-width:1000px){.prg{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.pri .btn{width:100%}}

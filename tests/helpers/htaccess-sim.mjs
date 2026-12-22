@@ -25,7 +25,11 @@ const evalCond = (c, req, m0) => {
   const neg = c.pattern.startsWith('!');
   const pat = neg ? c.pattern.slice(1) : c.pattern;
   let ok;
-  if (c.test === '%{HTTP_HOST}') ok = new RegExp(pat, c.flags.includes('NC') ? 'i' : '').test(req.host);
+  if (c.test === '%{HTTP_HOST}') {
+    const mm = req.host.match(new RegExp(pat, c.flags.includes('NC') ? 'i' : ''));
+    ok = !!mm;
+    if (mm && !neg) req.backref = mm; // %1 in the target
+  }
   else if (c.test === '%{HTTPS}') ok = (req.scheme === 'https' ? 'on' : 'off') === pat;
   else if (c.test === '%{HTTP:X-Forwarded-Proto}') ok = new RegExp(pat).test(req.xfp ?? '');
   else if (c.test === '%{DOCUMENT_ROOT}/$0/index.html' && pat === '-f') ok = existsSync(path.join(DIST, m0, 'index.html'));
@@ -41,11 +45,18 @@ export function simulate(rules, urlPath, req = {}) {
     const m = p.match(r.re);
     if (!m) continue;
     if (!r.conds.every((c) => evalCond(c, r0, m[0]))) continue;
+    const env = r.flags.find((f) => f.startsWith('E='));
+    if (env && r.target === '-') { // [E=ITHOST:%1]: remember the host without www (all later targets use it)
+      r0.ithost = (r0.backref?.[1] ?? r0.host);
+      continue;
+    }
     if (r.flags.includes('G')) return { status: 410 };
     const redir = r.flags.find((f) => /^R(=\d+)?$/.test(f));
     if (redir) {
-      const url = r.target.replace(/\?$/, '').replace('%{REQUEST_URI}', `/${p}`).replace('$0', m[0]);
-      const to = url.startsWith('https://ital-therm.it/') ? url.slice('https://ital-therm.it'.length) : url;
+      const url = r.target.replace(/\?$/, '').replace('%{REQUEST_URI}', `/${p}`).replace('$0', m[0])
+        .replaceAll('%{ENV:ITHOST}', r0.ithost ?? r0.host);
+      const origin = `https://${r0.ithost ?? r0.host}`;
+      const to = url.startsWith(origin + '/') ? url.slice(origin.length) : url;
       return { status: Number(redir.split('=')[1] ?? 302), to, url };
     }
     if (r.flags.includes('L')) return { status: 200 };

@@ -304,9 +304,10 @@ test('new URLs: https apex is 200 with no hop; http/www and missing trailing sla
 });
 
 test('no emitted redirect target is relative; the redirect block precedes the host rules', () => {
-  for (const m of htaccess.matchAll(/^RewriteRule \S+ (\S+) \[[^\]]*R=30[12][^\]]*\]/gm)) assert.match(m[1], /^https:\/\/ital-therm\.it[/%]/, m[0]);
-  assert.ok(htaccess.indexOf('RewriteRule ^shop/?$') < htaccess.indexOf('RewriteCond %{HTTP_HOST}'));
-  assert.ok(htaccess.indexOf('index.html -f') < htaccess.indexOf('RewriteCond %{HTTP_HOST}'));
+  for (const m of htaccess.matchAll(/^RewriteRule \S+ (\S+) \[[^\]]*R=30[12][^\]]*\]/gm)) assert.match(m[1], /^https:\/\/%\{ENV:ITHOST\}[/%]/, m[0]);
+  const www = htaccess.indexOf('RewriteCond %{HTTP_HOST} ^www');
+  assert.ok(htaccess.indexOf('RewriteRule ^shop/?$') < www);
+  assert.ok(htaccess.indexOf('index.html -f') < www);
 });
 
 test('contact-lib.php is denied (403) while normal pages stay reachable', () => {
@@ -327,7 +328,7 @@ test('specific mappings: long About slug, shop, home, product category', () => {
   assert.equal(simulate(rules, '/product-category/ital-therm/').to, '/en/products/');
   assert.deepEqual(simulate(rules, '/it/chi-siamo/'), { status: 200 });
   assert.deepEqual(simulate(rules, '/it/'), { status: 200 });
-  assert.match(htaccess, /RewriteRule \^shop\/\?\$ https:\/\/ital-therm\.it\/en\/products\/\? \[R=301,L\]/);
+  assert.match(htaccess, /RewriteRule \^shop\/\?\$ https:\/\/%\{ENV:ITHOST\}\/en\/products\/\? \[R=301,L\]/);
 });
 
 test('410 Gone for every demo page of docs/CHANGES.md, with and without trailing slash, EN and IT paths', () => {
@@ -362,7 +363,7 @@ test('redirect map: no loops, no duplicates, only 301 with a target or 410', () 
     assert.notEqual(r.from, r.to);
   }
   for (const t of tos) assert.ok(!froms.has(t.replace(/\/$/, '')), `target ${t} is itself redirected`);
-  assert.equal(buildHtaccess([{ from: '/a/', to: '/b/', status: 301 }, { from: '/c', status: 410 }]).match(/RewriteRule \^[ac]\/\?\$ .*/g).join('|'), 'RewriteRule ^a/?$ https://ital-therm.it/b/? [R=301,L]|RewriteRule ^c/?$ - [G,L]');
+  assert.equal(buildHtaccess([{ from: '/a/', to: '/b/', status: 301 }, { from: '/c', status: 410 }]).match(/RewriteRule \^[ac]\/\?\$ .*/g).join('|'), 'RewriteRule ^a/?$ https://%{ENV:ITHOST}/b/? [R=301,L]|RewriteRule ^c/?$ - [G,L]');
 });
 
 test('.htaccess hardening: contact-lib denied, canonical host, headers, caching, errors', () => {
@@ -370,7 +371,7 @@ test('.htaccess hardening: contact-lib denied, canonical host, headers, caching,
   assert.match(htaccess, /Options -Indexes -MultiViews/);
   assert.match(htaccess, /RewriteCond %\{HTTPS\} off/);
   assert.match(htaccess, /RewriteCond %\{HTTP_HOST\} \^www\\\. \[NC\]/);
-  assert.match(htaccess, /RewriteRule \^ https:\/\/ital-therm\.it%\{REQUEST_URI\} \[R=301,L\]/);
+  assert.match(htaccess, /RewriteRule \^ https:\/\/%\{ENV:ITHOST\}%\{REQUEST_URI\} \[R=301,L\]/);
   for (const h of ['X-Content-Type-Options "nosniff"', 'Referrer-Policy "strict-origin-when-cross-origin"', 'X-Frame-Options "SAMEORIGIN"', 'Permissions-Policy "camera=(), microphone=(), geolocation=()"']) assert.ok(htaccess.includes(h), h);
   const blocks = [...htaccess.matchAll(/<FilesMatch "([^"]+)">\s*Header set Cache-Control "([^"]+)"/g)].map((m) => ({ re: new RegExp(m[1]), value: m[2] }));
   const cache = (file) => blocks.findLast((x) => x.re.test(file))?.value; // Apache: the last matching FilesMatch wins
@@ -447,4 +448,10 @@ test('live-site URLs found in the current sitemap (renamed CWA slug, product tag
     assert.equal(r.hops, 1, from);
     assert.equal(r.final.path, to, from);
   }
+});
+
+test('.htaccess: /admin/ opens index.php; packages and guides are not public', () => {
+  assert.match(readFileSync(new URL('../server/admin/.htaccess', import.meta.url), 'utf8'), /^DirectoryIndex index\.php$/m);
+  assert.match(readFileSync(new URL('../server/.htaccess.tpl', import.meta.url), 'utf8'), /\(zip\|md\|bak\|sql\|gz\)\|\^LEGGIMI/);
+  assert.match(readFileSync(new URL('../server/.htaccess.tpl', import.meta.url), 'utf8'), /^RewriteRule \^admin\(\/install\)\?\$ \{\{SITE_URL\}\}\/\$0\/ \[R=302,L\]$/m);
 });

@@ -21,15 +21,15 @@
       {
         "label": "POTENZA / POWER",
         "values": [
-          "30KW\n(VARIABILE /ADJUSTABLE",
-          "45KW\n(VARIABILE /ADJUSTABLE",
-          "75KW\n(VARIABILE /ADJUSTABLE"
+          "30KW\n(VARIABILE /ADJUSTABLE)",
+          "45KW\n(VARIABILE /ADJUSTABLE)",
+          "75KW\n(VARIABILE /ADJUSTABLE)"
         ]
       },
       {
         "label": "CAPACITÀ MASSIMA/ MAX CAPACITY",
         "values": [
-          "ORO / GOLD : 30 KG / ARGENTO/ SILVER:15 K",
+          "ORO / GOLD : 30 KG / ARGENTO/ SILVER:15 KG",
           "ORO / GOLD: 50 KG / ARGENTO/ SILVER: 25 KG",
           "ORO/ GOLD: 100 KG/ ARGENTO/ SILVER: 50 KG"
         ]

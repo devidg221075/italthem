@@ -15,7 +15,9 @@ const valid = () => ({
   message: 'Vorrei un preventivo per un forno.', consent: '1', website: '', lang: 'en', product: '',
 });
 const qp = (b) => Buffer.from(b.replace(/=\r?\n/g, '').replace(/=([0-9A-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16))), 'latin1').toString('utf8');
-const one = (post, server) => { const o = run([{ post, server }]); return { r: o.results[0], mails: o.mails.map((m) => ({ ...m, raw: m.body, body: qp(m.body) })) }; };
+// The emails are multipart: `body` is the text version, `html` the HTML one.
+const part = (raw, type) => { const m = raw.match(new RegExp(`Content-Type: ${type}; charset=UTF-8\\r\\nContent-Transfer-Encoding: quoted-printable\\r\\n\\r\\n([\\s\\S]*?)\\r\\n--=_`)); assert.ok(m, type); return qp(m[1]); };
+const one = (post, server, extra) => { const o = run([{ post, server }], extra); return { r: o.results[0], mails: o.mails.map((m) => ({ ...m, raw: m.body, body: part(m.body, 'text/plain'), html: part(m.body, 'text/html') })) }; };
 
 test('php -l on both PHP files', () => {
   for (const f of ['server/contact-lib.php', 'server/contact.php']) {
@@ -32,8 +34,8 @@ test('valid input: mailer called once, fixed recipient, Reply-To visitor', () =>
   const h = mails[0].headers.join('\n');
   assert.match(h, /^From: .*info@ital-therm\.it/m);
   assert.match(h, /^Reply-To: mario@example\.com$/m);
-  assert.match(h, /charset=UTF-8/i);
-  assert.equal(mails[0].subject, '[ital-therm.it] Request from Mario Rossi');
+  assert.match(h, /^Content-Type: multipart\/alternative; boundary="=_alt_[0-9a-f]+"$/m);
+  assert.equal(mails[0].subject, '[ItalTherm] Richiesta da Mario Rossi');
   assert.match(mails[0].body, /Vorrei un preventivo/);
   assert.match(mails[0].body, /203\.0\.113\.7/);
   assert.match(mails[0].body, /TestAgent\/1\.0/);
@@ -114,7 +116,7 @@ test('rejected submissions do not consume the rate limit', () => {
 
 test('unknown product is ignored, known product appears in the subject', () => {
   let { mails } = one({ ...valid(), product: 'it-evil\r\nBcc: x@y.z' });
-  assert.equal(mails[0].subject, '[ital-therm.it] Request from Mario Rossi');
+  assert.equal(mails[0].subject, '[ItalTherm] Richiesta da Mario Rossi');
   assert.ok(!mails[0].body.includes('evil'));
   ({ mails } = one({ ...valid(), product: 'it-cc' }));
   assert.match(mails[0].subject, /=\?UTF-8\?B\?/); // non-ASCII dash is MIME-encoded
@@ -153,23 +155,22 @@ test('control characters are stripped from the message body', () => {
 test('company: optional on both forms (one line, at most 120 characters when given), appears in the body', () => {
   let { r, mails } = one({ ...valid(), lang: 'it', company: '  ' });
   assert.deepEqual([r.status, r.ok, mails.length], [200, true, 1]);
-  assert.match(mails[0].body, /Company: -/);
+  assert.match(mails[0].body, /Azienda: -/);
   ({ r, mails } = one({ ...valid(), lang: 'it', company: 'x'.repeat(121) }));
   assert.deepEqual([r.ok, r.field, mails.length], [false, 'company', 0]);
   assert.match(r.error, /azienda/i);
   ({ r, mails } = one({ ...valid(), company: '' }));
   assert.equal(r.ok, true);
-  assert.match(mails[0].body, /Company: -/);
+  assert.match(mails[0].body, /Azienda: -/);
   ({ r, mails } = one({ ...valid(), lang: 'it' }));
   assert.equal(r.ok, true);
-  assert.match(mails[0].body, /Company: ACME S\.r\.l\./);
+  assert.match(mails[0].body, /Azienda: ACME S\.r\.l\./);
   ({ r } = one({ ...valid(), company: 'Evil\r\nBcc: x@y.z' }));
   assert.equal(r.field, 'company');
 });
 
 test('body is quoted-printable: a 3000-char single line stays under 998 octets per line', () => {
   const { mails } = one({ ...valid(), message: 'a'.repeat(3000) + ' è' });
-  assert.match(mails[0].headers.join('\n'), /Content-Transfer-Encoding: quoted-printable/);
   for (const line of mails[0].raw.split(/\r?\n/)) assert.ok(line.length <= 998, `line of ${line.length}`);
   assert.ok(mails[0].raw.includes('=C3=A8'));
   assert.ok(mails[0].body.endsWith('aaa è\n'.replace('\n', '\r\n')));
@@ -219,4 +220,93 @@ test('contact_send_mail() really calls PHP mail(): headers reach sendmail intact
   assert.match(eml, /^To: info@ital-therm\.it/m);
   assert.match(eml, /^Reply-To: visitor@example\.com/m);
   assert.match(eml, /^Subject: Subject test/m);
+});
+
+test('notification is in Italian and carries service, page of the form and visitor language; unknown values are dropped', () => {
+  let { mails } = one({ ...valid(), product: 'it-cc', service: 'italtherm-annealing-furnaces', page: '/en/products/it-cc/' });
+  assert.match(mails[0].body, /Prodotto: IT\.CC\r?\n/);
+  assert.match(mails[0].body, /Servizio: Forni di ricottura ItalTherm\r?\n/);
+  assert.match(mails[0].body, /Pagina del modulo: \/en\/products\/it-cc\/\r?\n/);
+  assert.match(mails[0].body, /Lingua del cliente: inglese/);
+  assert.match(mails[0].body, /Data: 15\/01\/2027 09:00 \(ora italiana\)/);
+  for (const page of ['//evil.test/', '/it/../admin/', 'https://evil.test/', '/it/x/\r\nBcc: x@y.z', ['/it/contatti/']]) {
+    ({ mails } = one({ ...valid(), service: 'evil', page }));
+    assert.match(mails[0].body, /Pagina del modulo: -\r?\n/);
+    assert.match(mails[0].body, /Servizio: -\r?\n/);
+    assert.ok(!mails[0].body.includes('evil'));
+  }
+});
+
+const php = (code) => {
+  const r = spawnSync('php', ['-r', `require 'server/contact-lib.php'; ${code}`], { cwd: ROOT, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr || r.stdout);
+  return JSON.parse(r.stdout);
+};
+
+test('without JavaScript the visitor returns to the page of the form, never to another site', () => {
+  assert.deepEqual(php(`echo json_encode([contact_redirect_url('it', true), contact_redirect_url('it', true, contact_page(['page' => '/it/prodotti/it-cc/'])), contact_redirect_url('en', false, contact_page(['page' => '//evil.test/']))]);`),
+    ['/it/contatti/?sent=1#st-ok', '/it/prodotti/it-cc/?sent=1#st-ok', '/en/contact/?error=1#st-err']);
+});
+
+test('confirmation to the visitor: own language, no typed text, at most three per address per hour', () => {
+  const o = php(`$d = sys_get_temp_dir() . '/itc-ack-' . bin2hex(random_bytes(5)); mkdir($d); file_put_contents("$d/.salt", 'x'); $m = [];
+    $mail = function ($to, $s, $b, $h) use (&$m) { $m[] = [$to, mb_decode_mimeheader($s), quoted_printable_decode(preg_replace('/=\r\n/', '', $b)), implode("\n", $h)]; return true; };
+    $p = ['email' => 'mario@example.com', 'first_name' => 'SPAMNAME', 'message' => 'SPAMTEXT', 'lang' => 'it', 'product' => 'it-cc'];
+    $r = [contact_ack($p, $mail, $d, 1800000000), contact_ack(['email' => 'MARIO@example.com'] + $p, $mail, $d, 1800000100), contact_ack($p, $mail, $d, 1800000200), contact_ack($p, $mail, $d, 1800000300), contact_ack($p, $mail, $d, 1800003700), contact_ack(['lang' => 'en', 'email' => 'x@example.com', 'service' => 'italtherm-annealing-furnaces'], $mail, $d, 1800000000), contact_ack(['email' => "a@b.it\r\nBcc: x@y.z"], $mail, $d, 1800000000)];
+    array_map('unlink', glob("$d/{*,.salt}", GLOB_BRACE)); rmdir($d); echo json_encode([$r, $m]);`);
+  assert.deepEqual(o[0], [true, true, true, false, true, true, false]);
+  const [to, subject, body, headers] = o[1][0];
+  assert.equal(to, 'mario@example.com');
+  assert.match(subject, /Abbiamo ricevuto la tua richiesta/);
+  assert.match(body, /dal nostro sito per: IT\.CC\./);
+  assert.ok(!/SPAM/.test(body + subject + headers));
+  assert.match(headers, /Auto-Submitted: auto-replied/);
+  assert.match(o[1][4][2], /from our website about: ItalTherm Annealing Furnaces\./);
+});
+
+test('hidden copy: a separate message, never named in the first one; privacy acceptance written in both emails', () => {
+  const run = (bcc, fail) => php(`$GLOBALS['contact_overrides'] = ['to' => 'info@ital-therm.it', 'bcc' => '${bcc}']; $d = sys_get_temp_dir() . '/itc-bcc-' . bin2hex(random_bytes(5)); $m = [];
+    $mail = function ($to, $s, $b, $h) use (&$m) { $m[] = [$to, quoted_printable_decode($b), implode("\n", $h)]; return $to !== '${fail}'; };
+    $p = ['first_name' => 'Mario', 'last_name' => 'Rossi', 'email' => 'm@example.com', 'email_confirm' => 'm@example.com', 'message' => 'Buongiorno, una richiesta.', 'consent' => '1', 'lang' => 'it'];
+    $r = handle_contact($p, ['REQUEST_METHOD' => 'POST', 'REMOTE_ADDR' => '203.0.113.9'], $mail, $d, 1800000000); contact_ack($p, $mail, $d, 1800000000);
+    array_map('unlink', glob("$d/{*,.salt}", GLOB_BRACE)); rmdir($d); echo json_encode([$r['ok'], $m]);`);
+  let [ok, m] = run('copia@example.net', '');
+  assert.ok(ok);
+  assert.deepEqual(m.map((x) => x[0]), ['info@ital-therm.it', 'copia@example.net', 'm@example.com']);
+  assert.ok(!m[0].join().includes('copia@example.net') && !m[2].join().includes('copia@example.net'));
+  assert.match(m[0][1], /Privacy: informativa accettata dal cliente il 15\/01\/2027 09:00/);
+  assert.match(m[2][1], /hai accettato la nostra informativa privacy/);
+  [ok] = run('copia@example.net', 'info@ital-therm.it');
+  assert.ok(ok, 'the copy alone is enough');
+  [ok, m] = run('INFO@ital-therm.it', '');
+  assert.equal(m.length, 2, 'same address: no duplicate');
+});
+
+test('HTML version: typed text is escaped, logo inside the message, nothing loaded from the web', () => {
+  const { mails } = one({ ...valid(), first_name: '<img src=x onerror=alert(1)>', company: 'A & B "S.r.l."', phone: '+39 0575 12.34.56', message: 'Riga uno <script>x</script>\nRiga due', product: 'it-cc' });
+  const { html, raw } = mails[0];
+  assert.ok(!/<script|<img src=x/.test(html));
+  assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt; Rossi chiede informazioni su IT\.CC/);
+  assert.match(html, /A &amp; B &quot;S\.r\.l\.&quot;/);
+  assert.match(html, /&lt;script&gt;x&lt;\/script&gt;<br>\s+Riga due/);
+  assert.match(html, /href="tel:\+390575123456"/);
+  assert.match(html, /href="mailto:mario@example\.com\?subject=Your%20request/);
+  assert.deepEqual([...html.matchAll(/\ssrc="([^"]+)"/g)].map((m) => m[1]), ['cid:logo@italtherm']);
+  assert.ok(!/url\(|@import|<link/.test(html));
+  assert.match(raw, /Content-ID: <logo@italtherm>/);
+  const png = Buffer.from(raw.match(/filename="italtherm\.png"\r\n\r\n([\s\S]+?)--=_/)[1], 'base64');
+  assert.equal(png.subarray(1, 4).toString(), 'PNG');
+  assert.ok(png.length < 12000);
+});
+
+test('HTML links to the site use the published address only, never the Host header, and only pages that exist', () => {
+  const o = php(`$_SERVER['HTTP_HOST'] = 'evil.test'; $r = sys_get_temp_dir() . '/itc-root-' . bin2hex(random_bytes(5)); mkdir("$r/it/prodotti/it-cc", 0777, true); touch("$r/it/prodotti/it-cc/index.html");
+    $p = ['lang' => 'it', 'product' => 'it-cc', 'first_name' => 'SPAMNAME', 'message' => 'SPAMTEXT', 'company' => 'SPAMCO']; $h = [contact_ack_html($p, 'it')];
+    $GLOBALS['contact_overrides'] = ['origin' => 'https://sito.example', 'root' => $r, 'names' => ['it-cc' => ['it' => 'FORNO È DI PROVA']]]; $h[] = contact_ack_html($p, 'it');
+    $GLOBALS['contact_overrides']['origin'] = 'javascript:alert(1)'; $h[] = contact_ack_html($p, 'it');
+    unlink("$r/it/prodotti/it-cc/index.html"); rmdir("$r/it/prodotti/it-cc"); rmdir("$r/it/prodotti"); rmdir("$r/it"); rmdir($r); echo json_encode($h);`);
+  const web = (h) => [...h.matchAll(/href="(?!tel:|mailto:|https:\/\/wa\.me)([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(o.map(web), [[], ['https://sito.example/it/prodotti/it-cc/'], []]);
+  assert.match(o[1], /Forno è di prova/);
+  assert.ok(!/SPAM|evil/.test(o.join('')));
 });

@@ -1,7 +1,7 @@
 // Site search index (one JSON per language, written to dist/assets/search-<lang>.json and fetched on the first click on the search button).
 // Only content that already exists on the site: products (code, title, text), services and the main pages. No external service.
 import { displayTitle } from './html.mjs';
-import { pageUrl, productUrl, serviceUrl, MENU_LABELS } from './routes.mjs';
+import { pageUrl, productUrl, serviceUrl, MENU_LABELS, isCustomSlug } from './routes.mjs';
 import { PRIVACY, COOKIES } from './privacy.mjs';
 import { T } from './strings.mjs';
 
@@ -19,5 +19,10 @@ export function buildSearchIndex(content, lang) {
   }
   const pageTitle = { about: MENU_LABELS[lang].about, products: T[lang].products, contact: MENU_LABELS[lang].contact, privacy: PRIVACY[lang].title, cookies: COOKIES[lang].title };
   for (const k of ['about', 'products', 'contact', 'privacy', 'cookies']) items.push({ t: 'g', n: pageTitle[k], u: pageUrl(k, lang), x: pageTitle[k] });
+  for (const p of content.pages ?? []) {
+    if (!isCustomSlug(p.slug)) continue;
+    const texts = (p.sections ?? []).flatMap((s) => (s.blocks ?? []).filter((b) => b.type === 'p').map((b) => b.text));
+    items.push({ t: 'g', n: p.title, u: pageUrl(p.slug, lang), x: flat([p.title, p.lead, ...texts].filter(Boolean).join(' ')).slice(0, 600) });
+  }
   return { items };
 }

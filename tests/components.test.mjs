@@ -41,7 +41,7 @@ test('buttons: primary, secondary, outline and ghost, each with hover and a doub
 
 test('the product datasheet button is the neutral outline variant with the download icon; the quote CTA is primary', () => {
   const html = read('it/prodotti/it-cc/index.html');
-  assert.match(html, /<a class="btn b1" href="\/it\/contatti\/\?product=it-cc">Richiedi un preventivo<svg/);
+  assert.match(html, /<a class="btn b1" href="#request">Richiedi un preventivo<svg/);
   assert.match(html, /<a class="btn b3" href="\/assets\/docs\/it-cc\.pdf"[^>]*><svg[^>]*><use href="\/assets\/img\/icons\.svg#download"\/><\/svg>Scarica specifiche tecniche<\/a>/);
 });
 
@@ -51,6 +51,7 @@ test('form fields: red asterisk for required (original wording kept for screen r
   for (const [file, word] of [['it/contatti/index.html', '(Obbligatorio)'], ['en/contact/index.html', '(Required)']]) {
     const html = read(file);
     assert.match(html, new RegExp(`<span class="rq" aria-hidden="true">\\*</span><span class="vh"> ${word.replace(/[()]/g, '\\$&')}</span>`));
+    assert.match(html, /Ho letto e accetto l’informativa privacy|I have read and accept the privacy notice/);
     assert.match(html, /<label class="ck gdpr"><input type="checkbox" name="consent" value="1" required><i aria-hidden="true"><\/i>/);
     assert.ok(!html.includes(`<i>${word}</i>`), 'no grey parenthesised marker any more');
   }

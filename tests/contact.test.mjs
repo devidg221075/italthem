@@ -1,7 +1,7 @@
 import test, { before } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -98,7 +98,9 @@ for (const lang of ['en', 'it']) {
       assert.match(m[0], /role="region"/);
       assert.match(m[0], /aria-label="[^"]+"/);
       assert.ok(m[0].includes(`href="/${lang}/privacy/"`));
-      assert.match(m[0], /<button[^>]*type="button"[^>]*>OK<\/button>/);
+      assert.match(m[0], /<button[^>]*type="button"[^>]*>OK, (ho capito|understood)<\/button>/);
+      assert.ok(m[0].includes(`href="/${lang}/${lang === 'it' ? 'cookie-policy' : 'cookie-policy'}/"`) || m[0].includes('cookie'));
+      assert.match(m[0], /<details>/);
     }
   });
 }
@@ -108,7 +110,7 @@ test('contact.php and its lib are copied to dist', () => {
   assert.ok(existsSync(path.join(DIST, 'contact-lib.php')));
 });
 
-test('site.js sets the it_notice cookie; contact.js (contact page only) wires the form and the product prefill', () => {
+test('site.js sets the it_notice cookie; contact.js (contact and product pages) wires the form and the product prefill', () => {
   const js = readFileSync(path.join(ROOT, 'assets/js/site.js'), 'utf8');
   assert.match(js, /it_notice=1/);
   assert.match(js, /Max-Age=15552000/);
@@ -116,7 +118,7 @@ test('site.js sets the it_notice cookie; contact.js (contact page only) wires th
   assert.ok(!/localStorage|sessionStorage/.test(js));
   const form = readFileSync(path.join(ROOT, 'assets/js/contact.js'), 'utf8');
   assert.match(form, /contact\.php/);
-  assert.match(form, /form\.elements\.product\.value = pr/);
+  assert.match(form, /prod\.value = q\.get\('product'\)/);
   assert.ok(!/localStorage|sessionStorage|innerHTML/.test(form));
   for (const f of ['en/contact/index.html', 'it/contatti/index.html']) {
     const html = readFileSync(path.join(DIST, f), 'utf8');
@@ -124,4 +126,29 @@ test('site.js sets the it_notice cookie; contact.js (contact page only) wires th
     assert.match(html, /<link rel="stylesheet" href="\/assets\/css\/contact\.css\?v=[0-9a-f]{8}">/);
   }
   assert.ok(!readFileSync(path.join(DIST, 'en/index.html'), 'utf8').includes('contact.js'), 'other pages do not load it');
+});
+
+test('product pages hold a request form tied to that product; service pages open the contact form with the service', () => {
+  const D = { en: ['en/products', 'en/services', '/en/contact/'], it: ['it/prodotti', 'it/servizi', '/it/contatti/'] };
+  for (const lang of ['en', 'it']) {
+    const [prods, servs, contact] = D[lang];
+    const list = (l, k) => readdirSync(path.join(ROOT, 'content', l, k)).filter((f) => f.endsWith('.json')).map((f) => f.replace('.json', ''));
+    for (const slug of list(lang, 'products')) {
+      const html = read(`${prods}/${slug}/index.html`);
+      const code = JSON.parse(readFileSync(path.join(ROOT, 'content', lang, 'products', `${slug}.json`), 'utf8')).code;
+      const form = html.match(/<section class="pr-s" id="request">[\s\S]*?<\/section>/)?.[0];
+      assert.ok(form, slug);
+      assert.ok(form.includes(`<input type="hidden" name="product" value="${slug}">`));
+      assert.ok(form.includes(`<input type="hidden" name="page" value="/${prods}/${slug}/">`));
+      assert.ok(form.includes(code));
+      assert.ok(!/<select/.test(form));
+      assert.equal(count(html, /href="#request"/g), 2, 'quote button and CTA strip');
+      const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+      assert.equal(new Set(ids).size, ids.length, `${slug}: duplicate ids`);
+    }
+    for (const slug of list(lang, 'services')) {
+      assert.equal(count(read(`${servs}/${slug}/index.html`), new RegExp(`href="${contact}\\?service=${slug}"`, 'g')), 2, slug);
+      assert.ok(read(`${contact.slice(1)}index.html`).includes(`"${slug}":`));
+    }
+  }
 });

@@ -59,7 +59,7 @@
         ]
       },
       {
-        "label": "TEMPERATURA MASSIMA/ MAX TEMPERATUR",
+        "label": "TEMPERATURA MASSIMA/ MAX TEMPERATURE",
         "values": [
           "1600 ° C",
           "1600 ° C",
@@ -76,7 +76,7 @@
       }
     ]
   },
-  "table_title": "MANUAL TILT/NG METAL MELT/NG FURNACE",
+  "table_title": "MANUAL TILTING METAL MELTING FURNACE",
   "images": [
     "https://ital-therm.it/wp-content/uploads/2026/04/TILTING-IT-MT-6-copia-1.jpg",
     "https://ital-therm.it/wp-content/uploads/2026/04/TILTING-IT-MT-6-copia-4.jpg",

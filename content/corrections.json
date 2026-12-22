@@ -1192,5 +1192,131 @@
     "field": "sections[0].blocks[1].text",
     "from": "Telefono : +39 0575 802485",
     "to": "Telefono: +39 0575 802485"
+  },
+  {
+    "file": "content/en/products/it-gmb.json",
+    "field": "specs.rows[1].values[0]",
+    "from": "30KW\n(VARIABILE /ADJUSTABLE",
+    "to": "30KW\n(VARIABILE /ADJUSTABLE)"
+  },
+  {
+    "file": "content/en/products/it-gmb.json",
+    "field": "specs.rows[1].values[1]",
+    "from": "45KW\n(VARIABILE /ADJUSTABLE",
+    "to": "45KW\n(VARIABILE /ADJUSTABLE)"
+  },
+  {
+    "file": "content/en/products/it-gmb.json",
+    "field": "specs.rows[1].values[2]",
+    "from": "75KW\n(VARIABILE /ADJUSTABLE",
+    "to": "75KW\n(VARIABILE /ADJUSTABLE)"
+  },
+  {
+    "file": "content/en/products/it-gmb.json",
+    "field": "specs.rows[2].values[0]",
+    "from": "ORO / GOLD : 30 KG / ARGENTO/ SILVER:15 K",
+    "to": "ORO / GOLD : 30 KG / ARGENTO/ SILVER:15 KG"
+  },
+  {
+    "file": "content/en/products/it-fm.json",
+    "field": "specs.rows[6].label",
+    "from": "TEMPERATURA MASSIMA/ MAX TEMPERATUR",
+    "to": "TEMPERATURA MASSIMA/ MAX TEMPERATURE"
+  },
+  {
+    "file": "content/en/products/it-fm.json",
+    "field": "specs.rows[7].values[0]",
+    "from": "FORNITO/ EQUIPPE",
+    "to": "FORNITO/ EQUIPPED"
+  },
+  {
+    "file": "content/en/products/it-fm.json",
+    "field": "specs.rows[7].values[1]",
+    "from": "FORNITO/ EQUIPPE",
+    "to": "FORNITO/ EQUIPPED"
+  },
+  {
+    "file": "content/en/products/it-fm.json",
+    "field": "specs.rows[7].values[2]",
+    "from": "FORNITO/ EQUIPPE",
+    "to": "FORNITO/ EQUIPPED"
+  },
+  {
+    "file": "content/en/products/it-mt.json",
+    "field": "specs.rows[6].label",
+    "from": "TEMPERATURA MASSIMA/ MAX TEMPERATUR",
+    "to": "TEMPERATURA MASSIMA/ MAX TEMPERATURE"
+  },
+  {
+    "file": "content/en/products/it-sm.json",
+    "field": "specs.rows[6].label",
+    "from": "TEMPERATURA MASSIMA/ MAX TEMPERATUR",
+    "to": "TEMPERATURA MASSIMA/ MAX TEMPERATURE"
+  },
+  {
+    "file": "content/it/products/it-gmb.json",
+    "field": "specs.rows[1].values[0]",
+    "from": "30KW\n(VARIABILE /ADJUSTABLE",
+    "to": "30KW\n(VARIABILE /ADJUSTABLE)"
+  },
+  {
+    "file": "content/it/products/it-gmb.json",
+    "field": "specs.rows[1].values[1]",
+    "from": "45KW\n(VARIABILE /ADJUSTABLE",
+    "to": "45KW\n(VARIABILE /ADJUSTABLE)"
+  },
+  {
+    "file": "content/it/products/it-gmb.json",
+    "field": "specs.rows[1].values[2]",
+    "from": "75KW\n(VARIABILE /ADJUSTABLE",
+    "to": "75KW\n(VARIABILE /ADJUSTABLE)"
+  },
+  {
+    "file": "content/it/products/it-gmb.json",
+    "field": "specs.rows[2].values[0]",
+    "from": "ORO / GOLD : 30 KG / ARGENTO/ SILVER:15 K",
+    "to": "ORO / GOLD : 30 KG / ARGENTO/ SILVER:15 KG"
+  },
+  {
+    "file": "content/it/products/it-fm.json",
+    "field": "specs.rows[6].label",
+    "from": "TEMPERATURA MASSIMA/ MAX TEMPERATUR",
+    "to": "TEMPERATURA MASSIMA/ MAX TEMPERATURE"
+  },
+  {
+    "file": "content/it/products/it-fm.json",
+    "field": "specs.rows[7].values[0]",
+    "from": "FORNITO/ EQUIPPE",
+    "to": "FORNITO/ EQUIPPED"
+  },
+  {
+    "file": "content/it/products/it-fm.json",
+    "field": "specs.rows[7].values[1]",
+    "from": "FORNITO/ EQUIPPE",
+    "to": "FORNITO/ EQUIPPED"
+  },
+  {
+    "file": "content/it/products/it-fm.json",
+    "field": "specs.rows[7].values[2]",
+    "from": "FORNITO/ EQUIPPE",
+    "to": "FORNITO/ EQUIPPED"
+  },
+  {
+    "file": "content/it/products/it-mt.json",
+    "field": "specs.rows[6].label",
+    "from": "TEMPERATURA MASSIMA/ MAX TEMPERATUR",
+    "to": "TEMPERATURA MASSIMA/ MAX TEMPERATURE"
+  },
+  {
+    "file": "content/it/products/it-sm.json",
+    "field": "specs.rows[6].label",
+    "from": "TEMPERATURA MASSIMA/ MAX TEMPERATUR",
+    "to": "TEMPERATURA MASSIMA/ MAX TEMPERATURE"
+  },
+  {
+    "file": "content/en/products/it-mt.json",
+    "field": "table_title",
+    "from": "MANUAL TILT/NG METAL MELT/NG FURNACE",
+    "to": "MANUAL TILTING METAL MELTING FURNACE"
   }
 ]

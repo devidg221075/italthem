@@ -1,0 +1,7 @@
+# Back office: never indexed, no directory listing, no caching of pages.
+Options -Indexes
+# The site-wide rule only opens index.html: without this line /admin/ and /admin/install/ answer 403.
+DirectoryIndex index.php
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow"
+</IfModule>

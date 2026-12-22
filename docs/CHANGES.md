@@ -544,3 +544,96 @@ Nuovo documento `docs/CONFRONTO_SITO_ONLINE.md` (71 pagine online confrontate co
 
 ## Rimossi 4 file .whl finiti nel repository per errore (19 dicembre)
 Quattro pacchetti Python (`lxml`, `packaging`, `pikepdf`, `pillow`, ~15 MB) erano finiti nella radice del repository per un `pip download` di prova. Rimossi e aggiunto `*.whl` a `.gitignore`. Nessun effetto sul sito.
+
+## Renderer PHP per hosting senza Node + correzione etichetta pallini hero (20 dicembre)
+- **Nuovo `server/app/Render/*.php`** (namespace `Italtherm\Render`, PHP >= 8.1, senza Composer): port 1:1 del renderer Node. `Site::build($bundle, $root, $now)` restituisce `percorso => contenuto` di tutto ciò che `build.mjs` scrive in `dist/` tranne `assets/` e `contact*.php`. `Site::bundleFromFiles('content')` costruisce il bundle dai JSON. Template copiati in `server/app/templates/` (`head.html`, `htaccess.tpl`): vanno tenuti allineati a `templates/head.html` e `server/.htaccess.tpl` (lo verifica `tests/php-render.test.mjs`).
+- **Test**: `php tests/php/golden.php dist` confronta byte per byte l'output PHP con quello Node (51 file, 0 differenze); `tests/php-render.test.mjs` lo esegue in `npm test` (saltato se manca `php`). `build(outDir)` accetta ora una cartella di destinazione (default `dist/`).
+- **Errore corretto (Node)**: nella home i pallini del carosello hero avevano `aria-label="undefined IT.KB"` perché la prima slide ha `cat: "prod"`, che non esiste in `strings.cats`. Ora usa `t.cats[cat] ?? t.filters[cat]` ("Production systems IT.KB" / "Sistemi di produzione IT.KB"); `src/lib/views.mjs` e port PHP.
+
+## Traduzioni e correzioni in vista del back office (20 dicembre)
+- **Home italiana, sezione «Servizi»**: i 10 blocchi di testo erano rimasti in inglese (non visibili sul sito, ma comparivano nel back office). Sostituiti con i testi italiani già presenti nelle pagine servizio. Nessun testo nuovo inventato.
+- **Meta description italiane (Home, Azienda, Prodotti)**: contenevano testo "incollato" dal vecchio sito (`ITALTHERMTecnologie Avanzate…`, elenchi di titoli senza spazi). Sostituite con la traduzione italiana delle descrizioni inglesi, già corrette. Il sito pubblico già scartava quei testi; ora il campo è pulito nel pannello.
+- **Verifica traduzioni (script IT↔EN)**: restano uguali nelle due lingue solo dati tecnici bilingue per origine («TEMPO DI FUSIONE/ MELTING TIME»), indirizzi di foto/PDF, indirizzo aziendale e slug: non sono mancanze. Struttura diversa tra IT ed EN nei moduli (16/19/20 etichette) e un blocco in più nella pagina Contatti: derivano dal sito originale, da non toccare senza il titolare.
+
+## Pagine personalizzate e nuovi blocchi (20 dicembre)
+- Ogni slug di `pages.json` diverso da home/about/products/contact/privacy/cookies diventa una pagina generica `/<lang>/<slug>/` (solo nelle lingue in cui esiste); campo opzionale `menu_label` = voce di menu tra Prodotti e Contatti (header, drawer, footer).
+- Nuovi blocchi `image`, `table`, `cta`, `quote` (stile `blk-*` in coda a `site.css`); i blocchi sconosciuti o incompleti non producono più errore ma nessun output. Livelli `h` 2-5 rispettati solo nelle pagine personalizzate.
+- Port PHP allineato; fixture `tests/php/fixtures/custom-pages.json` per il golden con pagine personalizzate.
+
+## Back office: errori trovati e corretti durante i test (20 dicembre)
+- **Redirect nel pannello**: l'espressione regolare che controlla l'indirizzo di destinazione conteneva il carattere `#` usato anche come delimitatore, quindi **ogni** redirect veniva rifiutato ("Indirizzi non validi"). Corretto (`server/app/src/Admin.php`).
+- **Editor ad albero (sezioni/blocchi)**: su una pagina senza sezioni il pulsante «+ Aggiungi» inseriva una semplice stringa invece di una sezione (la pagina risultava corrotta). Ora l'editor conosce la radice (`data-root`) e usa il modello giusto; cambiando il tipo di blocco si carica il modello dei campi (immagine, tabella, pulsante, citazione…).
+- **Elimina pagina**: il pulsante usava un gestore `onclick` bloccato dalla Content-Security-Policy; ora usa `data-confirm`.
+- **Stato predefinito delle pagine nuove**: «Pronta» (prima «Bozza» → non venivano pubblicate senza che l'utente capisse perché).
+- **Archivio richieste**: `contact.php` ora salva ogni richiesta valida nel database (non quelle del campo trappola anti-spam), solo se il pannello è installato; l'email resta il canale principale.
+- **Contatore visite**: disattivato di default; si attiva da Statistiche (aggiunge `assets/js/hit.js` alle pagine alla pubblicazione). **Da fare prima di attivarlo**: l'informativa privacy/cookie dichiara «nessuna analisi statistica» e va aggiornata dal titolare/consulente.
+- `package.json`: lo script `release` ora assembla anche `_app/`, `admin/`, `hit.php`, i contenuti di partenza e il codice di installazione (`scripts/assemble-release.mjs`).
+
+## Back office: correzioni dalla revisione di sicurezza (20 dicembre)
+- **Redirect/.htaccess**: il «vecchio indirizzo» dei prodotti, servizi e pagine ora accetta solo percorsi semplici (prima un a-capo poteva inserire direttive Apache); `Redirects::rule()` elimina i caratteri di controllo; l'unione del blocco PHP di cPanel in `.htaccess` conserva solo le righe dei gestori PHP.
+- **Redirect nel pannello**: riservati agli amministratori, destinazione solo interna al sito (niente più reindirizzamenti verso siti esterni), vietato `/admin` e `/_app` come origine.
+- **Contatore visite**: conta solo se attivato e solo per pagine realmente pubblicate (niente righe a caso nel database).
+- **Esportazione CSV richieste**: neutralizzate le celle che iniziano con `= + - @` (formule in Excel).
+- **assets/.htaccess** (nuovo, nel pacchetto): nessun file `.php` eseguibile dentro `assets/`. Lo script di assemblaggio esclude `config.php`, `.bak`, `.sqlite` dal pacchetto.
+- `Store::savePage` valida lo slug anche per l'importazione zip.
+
+## Sito indipendente dal dominio, tutto in un'unica cartella (20 dicembre)
+- Nessun dominio scritto nel `.htaccess`: i reindirizzamenti usano l'host richiesto (`RewriteRule ^ - [E=ITHOST:%1]`, host senza `www`, un solo salto). Verificato su Apache 2.4 reale con host diversi, www, http/https dietro proxy.
+- Indirizzo del sito nelle pagine (canonical, sitemap, dati strutturati): impostazione «Indirizzo pubblico», **vuoto = automatico** (indirizzo da cui si preme Pubblica). Il wizard di installazione pubblica il sito da solo a fine procedura.
+- Sito di prova nascosto ai motori di ricerca di default (spunta in wizard/Impostazioni); destinatario e mittente del modulo contatti configurabili (default `info@ital-therm.it`).
+- Il limite anti-spam del modulo contatti salva i suoi file in `_app/var` (cartella del sito) invece che nella cartella temporanea di sistema.
+- `npm run release` costruisce il pacchetto con `NOINDEX=1` (`NOINDEX=0 npm run release` per il sito pubblico senza back office).
+- Test `.htaccess` e simulatore aggiornati alle nuove regole (185 test ok, golden PHP 0 differenze).
+
+## Panoramica con statistiche, changelog nella barra laterale (20 dicembre)
+- **Panoramica** rifatta con schede: visite 30/7 giorni e oggi (con variazione sul periodo precedente), richieste nuove, prodotti pubblicati, traduzioni da completare, pagine/servizi, foto, ultima pubblicazione; grafico visite 30 giorni, ripartizione EN/IT, **prodotti più visitati**, pagine più visitate, ultime richieste, ultime modifiche. I dati di visita compaiono se il contatore è attivo (Statistiche).
+- **Barra laterale in basso a sinistra**: utente collegato, ruolo, **ultima modifica (chi, quando)** e link al **Changelog** (la voce «Cronologia» del menu si chiama ora «Changelog»; mostra utente, data/ora e permette il ripristino).
+
+## Favicon, titoli schede, revisione cookie/GDPR (20 dicembre)
+- **Favicon ItalTherm** nel back office (login, tutte le pagine, wizard) e nel sito: aggiunto `/favicon.ico` (16/32/48 px) nella radice, oltre a `favicon.svg` e `apple-touch-icon`; prima il back office non aveva nessuna icona e i browser cercavano un `/favicon.ico` inesistente (errore 404).
+- **Titolo della scheda nel back office**: «Back office · <pagina> · ItalTherm» (login e wizard compresi).
+- **Avviso cookie**: aggiunto il link alla *cookie policy* accanto a quello dell'informativa privacy (il testo è corretto: solo un cookie tecnico `it_notice`, mappa caricata al clic, nessun consenso richiesto). Esito della revisione: nessun banner con accetta/rifiuta necessario finché non si attivano strumenti non tecnici.
+- Anomalia: informativa e cookie policy dicono «nessuna analisi statistica»; se si attiva il contatore visite vanno aggiornate prima (il contatore non usa cookie e non salva l'IP).
+- Nuovo `docs/STANDARDS.md`: regole comuni (GDPR/Italia, SEO, design, accessibilità, responsabilità) per tutti i siti; richiamato in `CLAUDE.md`.
+
+
+## Banner privacy/cookie a due livelli, compatibilità PHP 8.0 (20 dicembre)
+- **Banner**: ora spiega in primo piano cookie (solo `it_notice`, tecnico, 180 giorni), uso dei dati del modulo di contatto, mappa (solo al clic) e diritti/reclamo al Garante, con tendina «Come trattiamo i tuoi dati» e link a informativa e cookie policy; pulsante «OK, ho capito» / «OK, understood». IT e EN.
+- **Errore trovato (mio)**: l'informativa diceva «il sito non ha un database», ma le richieste sono archiviate anche nel database del back office. Testo «Conservazione» corretto in IT e EN (anche in `content/*/legal.json`); sul sito già installato si aggiorna da solo una volta all'apertura del back office (poi basta Pubblica). Il tempo massimo di conservazione non è fissato: da decidere con il titolare.
+- **Errore «syntax error, unexpected identifier "string"» in pubblicazione**: il generatore usava funzioni di PHP 8.1 (`readonly`, tipo `never`, `array_is_list`) e il server è PHP 8.0. Sostituite; ora serve PHP 8.0 o superiore (wizard e guide aggiornati).
+
+## Controllo completo del sito e moduli collegati alla pagina (22 dicembre)
+- **Controllo IT/EN**: 42 pagine online tutte raggiungibili, nessun collegamento rotto, nessuna immagine mancante, nessun errore nella console.
+- **Modulo in ogni scheda prodotto** (11 prodotti, IT e EN): già riferito al prodotto. «Richiedi un preventivo» e «Richiedi informazioni» portano lì. **Errore trovato**: prima «Richiedi informazioni» apriva il modulo generico perdendo il prodotto.
+- **Servizi**: i pulsanti delle 4 pagine aprono il modulo contatti indicando il servizio (`?service=`). Prima non veniva indicato.
+- **Email a ItalTherm in italiano**, con prodotto, servizio, pagina del modulo e lingua del cliente (prima era in inglese). Oggetto: `[ItalTherm] Richiesta da …`.
+- **Email di conferma al cliente** nella sua lingua: non ripete il testo del modulo (altrimenti il modulo potrebbe essere usato per spedire messaggi a terzi), massimo una all'ora per indirizzo; si disattiva in Impostazioni.
+- **Errori trovati e corretti**: un prodotto o servizio aggiunto dal back office non compariva nell'email; dopo l'invio restava scritto «Richiesta per: …» anche con il modulo svuotato e il pulsante perdeva la freccia; cambiando prodotto nel menu la riga non si aggiornava; senza JavaScript si torna ora alla pagina di partenza.
+- **Refusi nelle tabelle** (IT e EN, verificati sui PDF): IT.GMB parentesi non chiuse in «Potenza» e «15 K» → «15 KG»; IT.FM «EQUIPPE» → «EQUIPPED»; IT.FM, IT.MT, IT.SM «MAX TEMPERATUR» → «MAX TEMPERATURE». Etichette bilingui e valori lasciati come sono (deciso).
+- **Informativa privacy** IT/EN: aggiunti servizio, pagina del modulo ed email di conferma.
+- Sul sito già installato, refusi e informativa si aggiornano da soli all'apertura del back office; poi va premuto **Pubblica**.
+- **Non modificato**: titolo di IT.GT troncato con «…», PDF unico per le due lingue, limite di 3 richieste all'ora per indirizzo IP.
+
+## Email dei moduli con grafica ItalTherm (22 dicembre)
+- **Notifica all'azienda e conferma al cliente (IT/EN)** ora hanno logo, colori del sito e pulsanti (Rispondi, Chiama, Apri nel back office / Chiamaci, WhatsApp). Senza foto del prodotto (deciso). Ogni email contiene anche la versione in solo testo.
+- Il logo viaggia dentro l'email: aprendola non si contatta alcun sito. I testi scritti dal cliente non possono inserire codice.
+- I collegamenti usano l'indirizzo registrato quando si preme **Pubblica**: prima della prima pubblicazione dopo l'aggiornamento non compaiono.
+- **Refuso trovato e corretto**: titolo della tabella inglese di IT.MT «TILT/NG … MELT/NG» → «TILTING … MELTING» (letto solo dagli screen reader). Sul sito già installato si aggiorna all'apertura del back office.
+
+## Istruzioni di caricamento corrette (22 dicembre)
+- **Errore trovato e corretto**: `LEGGIMI-CARICAMENTO.txt` nello zip completo era rimasto alla versione senza back office (non nominava `_app`, `admin` e il pulsante Pubblica). Ora distingue aggiornamento e prima installazione.
+
+## Sito definitivo su ital-therm.it: statistiche, consensi, copia nascosta, indicizzazione (22 dicembre)
+- **Pacchetto per il sito definitivo**: `npm run release` ora produce pagine indicizzabili (`NOINDEX=1` solo per una copia di prova). Il wizard propone «Sito di prova» solo se l'indirizzo non è ital-therm.it; la Panoramica avvisa se il definitivo è nascosto a Google o se una copia è visibile.
+- **Statistiche dettagliate** (Statistiche): visite, pagine, canali, siti di provenienza, campagne, paesi, pagine di ingresso, passaggi tra pagine, azioni, dispositivi, schermo, browser, sistema, lingua, orari, CSV. Totali anonimi per tutti (nessun cookie, IP non salvato); percorso della singola visita solo con consenso. Conservazione: 90 giorni i percorsi, 25 mesi i totali.
+- **Avviso «Accetta / Rifiuta»** con pulsanti uguali e «Preferenze cookie» nel footer; la revoca cancella la visita. Informativa e cookie policy (IT/EN) si aggiornano da sole alla pubblicazione in base all'interruttore delle statistiche.
+- **Moduli**: casella obbligatoria con richiesta esplicita («Ho letto e accetto l’informativa privacy e autorizzo il trattamento…»); accettazione con data nell'email all'azienda, frase nella conferma al cliente, riga nell'archivio Richieste.
+- **Copia nascosta** delle richieste (Impostazioni e wizard): invio separato, il destinatario non la vede; arriva anche se la casella principale rifiuta il messaggio. L'informativa cita l'assistenza tecnica tra i destinatari.
+- **Conferme al cliente**: una per richiesta, massimo tre all'ora per indirizzo (prima una).
+- **Errori trovati e corretti**: il contatore era acceso sul sito di prova mentre l'informativa diceva «nessuna analisi statistica»; in Panoramica «Visite» contava le pagine viste (ora «Pagine viste»); l'archivio Richieste indicava sempre info@ital-therm.it anche con un altro destinatario.
+- **Da validare** con il titolare o un consulente: testi privacy, tempi di conservazione, nomina a responsabile del trattamento di chi riceve la copia.
+
+## Correzioni dopo la messa online (22 dicembre)
+- **Errore corretto**: `/admin/` e `/admin/install/` rispondevano 403 e si aprivano solo scrivendo `index.php`. La regola generale `DirectoryIndex index.html` valeva anche lì; ora `admin/.htaccess` indica `index.php`.
+- **Errore corretto**: zip caricati nella cartella, `LEGGIMI-CARICAMENTO.txt` e `GUIDA-BACKOFFICE.md` erano scaricabili da chiunque; ora sono bloccati (dopo «Pubblica»).
+- **Errore corretto**: `/admin` senza barra finale rispondeva ancora 403 (la barra veniva aggiunta solo sotto `/en` e `/it`); ora porta a `/admin/`.
