@@ -59,6 +59,8 @@ RewriteRule ^$ {{SITE_URL}}/en/ [R=301,L]
 # directory has an index.html, and its target ends in "/" so it cannot loop.
 RewriteCond %{DOCUMENT_ROOT}/$0/index.html -f
 RewriteRule ^(en|it)(/[a-z0-9-]+)*$ {{SITE_URL}}/$0/? [R=301,L]
+# Back office typed without the final slash.
+RewriteRule ^admin(/install)?$ {{SITE_URL}}/$0/ [R=302,L]
 
 # Canonical host: the host being requested, without "www", always HTTPS (no domain is written here, so the same files work on any
 # domain or subdomain). The query string is kept.

@@ -453,4 +453,5 @@ test('live-site URLs found in the current sitemap (renamed CWA slug, product tag
 test('.htaccess: /admin/ opens index.php; packages and guides are not public', () => {
   assert.match(readFileSync(new URL('../server/admin/.htaccess', import.meta.url), 'utf8'), /^DirectoryIndex index\.php$/m);
   assert.match(readFileSync(new URL('../server/.htaccess.tpl', import.meta.url), 'utf8'), /\(zip\|md\|bak\|sql\|gz\)\|\^LEGGIMI/);
+  assert.match(readFileSync(new URL('../server/.htaccess.tpl', import.meta.url), 'utf8'), /^RewriteRule \^admin\(\/install\)\?\$ \{\{SITE_URL\}\}\/\$0\/ \[R=302,L\]$/m);
 });

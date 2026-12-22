@@ -636,3 +636,4 @@ Quattro pacchetti Python (`lxml`, `packaging`, `pikepdf`, `pillow`, ~15 MB) eran
 ## Correzioni dopo la messa online (22 dicembre)
 - **Errore corretto**: `/admin/` e `/admin/install/` rispondevano 403 e si aprivano solo scrivendo `index.php`. La regola generale `DirectoryIndex index.html` valeva anche lì; ora `admin/.htaccess` indica `index.php`.
 - **Errore corretto**: zip caricati nella cartella, `LEGGIMI-CARICAMENTO.txt` e `GUIDA-BACKOFFICE.md` erano scaricabili da chiunque; ora sono bloccati (dopo «Pubblica»).
+- **Errore corretto**: `/admin` senza barra finale rispondeva ancora 403 (la barra veniva aggiunta solo sotto `/en` e `/it`); ora porta a `/admin/`.
