@@ -8,7 +8,7 @@ use Italtherm\App\{Db, Schema, Store};
 $dsn = getenv('IT_TEST_DSN') ?: 'sqlite::memory:';
 $db = new Db($dsn, getenv('IT_TEST_USER') ?: null, getenv('IT_TEST_PASS') ?: null);
 if (!$db->sqlite) {
-    foreach (['revisions','requests','page_hits','login_attempts','redirects','media','page_i18n','pages','service_i18n','services','product_i18n','products','docs','users','settings'] as $t) {
+    foreach (['revisions','requests','page_hits','stat_daily','stat_visits','stat_views','login_attempts','redirects','media','page_i18n','pages','service_i18n','services','product_i18n','products','docs','users','settings'] as $t) {
         $db->pdo->exec("DROP TABLE IF EXISTS $t");
     }
 }

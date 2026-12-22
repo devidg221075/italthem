@@ -81,26 +81,15 @@ final class Archive
         }
     }
 
-    public static function hit(string $path): void
+    /** Visit statistics (hit.php). */
+    public static function hit(string $path, array $post, string $ua, string $lang): void
     {
         $db = self::db();
         if (!$db) {
             return;
         }
         try {
-            // only when the counter is enabled and only for pages that really exist (no table flooding with random paths)
-            if ($db->val("SELECT v FROM settings WHERE k='stats_enabled'") !== '1') {
-                return;
-            }
-            $pub = json_decode((string) $db->val("SELECT v FROM settings WHERE k='published_files'"), true) ?: [];
-            if (!in_array(ltrim(rtrim($path, '/') . '/index.html', '/'), $pub, true)) {
-                return;
-            }
-            $day = gmdate('Y-m-d');
-            $st = $db->pdo->prepare($db->sqlite
-                ? 'INSERT INTO page_hits (day, path, hits) VALUES (?,?,1) ON CONFLICT(day, path) DO UPDATE SET hits=hits+1'
-                : 'INSERT INTO page_hits (day, path, hits) VALUES (?,?,1) ON DUPLICATE KEY UPDATE hits=hits+1');
-            $st->execute([$day, $path]);
+            Stats::collect($db, $path, $post, $ua, $lang);
         } catch (\Throwable) {
         }
     }

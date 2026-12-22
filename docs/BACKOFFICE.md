@@ -21,7 +21,7 @@ Dopo l'installazione il wizard si blocca da solo e il file con il codice viene c
 
 Tutto vive nella cartella del sito (sito pubblico + `_app` + `admin`): per spostarlo basta caricare lo zip nella cartella del dominio o sottodominio che vuoi, aprire `/admin/install/` e inserire nome database, utente e password. Nessun dominio è scritto nei file: l'indirizzo viene rilevato dal wizard, che alla fine **pubblica da solo** il sito con l'indirizzo giusto. Per spostare il sito su un altro dominio/sottodominio: copia la cartella (e il database, o rifai il wizard con un database vuoto) e premi **Pubblica**.
 
-In **Impostazioni** (solo amministratori): indirizzo pubblico (vuoto = automatico), «sito di prova» (nascosto ai motori di ricerca, **attivo di default**: da togliere quando il sito va online), destinatario e mittente del modulo contatti. Durante i test metti **il tuo** indirizzo come destinatario, così le prove non arrivano al cliente. La casella «Invia al cliente un’email di conferma» attiva o disattiva la risposta automatica a chi compila un modulo.
+In **Impostazioni** (solo amministratori): indirizzo pubblico (vuoto = automatico), «sito di prova» (nascosto ai motori di ricerca, attivo di default sugli indirizzi diversi da ital-therm.it), destinatario, copia nascosta e mittente del modulo contatti. Durante i test metti **il tuo** indirizzo come destinatario, così le prove non arrivano al cliente. La casella «Invia al cliente un’email di conferma» attiva o disattiva la risposta automatica a chi compila un modulo.
 
 ## Cosa si può modificare
 
@@ -30,7 +30,7 @@ In **Impostazioni** (solo amministratori): indirizzo pubblico (vuoto = automatic
 - **Servizi**, **menu/footer/dati azienda**, **stringhe dell'interfaccia**, **testi legali**, **selezioni in evidenza**.
 - **Traduzioni**: quadro delle voci IT/EN, con «EN da rivedere».
 - **Foto e video**: libreria media (conversione automatica in WebP a più misure).
-- **Richieste** dal modulo contatti archiviate nel database (con esportazione CSV), **Statistiche** di visita senza cookie né dati personali, **Reindirizzamenti**.
+- **Richieste** dal modulo contatti archiviate nel database (con esportazione CSV), **Statistiche** di visita (totali anonimi per tutti, percorso della singola visita solo con consenso), **Reindirizzamenti**.
 - **Cronologia**: ogni modifica registra utente, data e ora; si può ripristinare una versione precedente.
 - **Utenti**: ruoli Amministratore (tutto) e Redattore (contenuti, non utenti/strumenti).
 

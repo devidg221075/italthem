@@ -22,13 +22,13 @@
           "il tuo indirizzo IP, l’identificativo del browser (user agent) e la data e l’ora della richiesta, che vengono aggiunti all’email di notifica che riceviamo."
         ],
         "after": [
-          "Nome, email e messaggio sono necessari per risponderti: senza di essi non possiamo gestire la richiesta. L’indirizzo IP viene inoltre memorizzato, in forma di hash con sale, insieme agli orari, al solo scopo di limitare l’invio ripetuto di richieste (misura anti-abuso). Dopo l’invio puoi ricevere un’email automatica di conferma all’indirizzo indicato; per non inviarne più di una all’ora conserviamo temporaneamente un codice (hash con sale) di quell’indirizzo."
+          "Nome, email e messaggio sono necessari per risponderti: senza di essi non possiamo gestire la richiesta. L’indirizzo IP viene inoltre memorizzato, in forma di hash con sale, insieme agli orari, al solo scopo di limitare l’invio ripetuto di richieste (misura anti-abuso). Dopo l’invio puoi ricevere un’email automatica di conferma all’indirizzo indicato; per non inviarne più di tre all’ora conserviamo temporaneamente un codice (hash con sale) di quell’indirizzo."
         ]
       },
       {
         "h": "Base giuridica",
         "p": [
-          "La gestione della tua richiesta è necessaria per dare seguito a una tua richiesta (Art. 6, par. 1, lett. b GDPR); selezionando la casella sulla privacy confermi inoltre di aver letto questa informativa. I dati tecnici e il controllo anti-abuso si basano sul nostro legittimo interesse a mantenere sicuro il modulo (Art. 6, par. 1, lett. f GDPR)."
+          "La gestione della tua richiesta è necessaria per dare seguito a una tua richiesta (Art. 6, par. 1, lett. b GDPR); selezionando la casella sulla privacy confermi inoltre di aver letto e accettato questa informativa. I dati tecnici e il controllo anti-abuso si basano sul nostro legittimo interesse a mantenere sicuro il modulo (Art. 6, par. 1, lett. f GDPR)."
         ]
       },
       {
@@ -40,7 +40,7 @@
       {
         "h": "Destinatari",
         "p": [
-          "I dati sono trattati dal personale autorizzato di ITALTHERM. I fornitori di hosting e di posta elettronica operano come responsabili del trattamento e trattano i dati solo per nostro conto. Non vendiamo i tuoi dati e non li usiamo per pubblicità."
+          "I dati sono trattati dal personale autorizzato di ITALTHERM. I fornitori di hosting, di posta elettronica e di assistenza tecnica del sito (che può ricevere copia delle richieste per verificarne il recapito) operano come responsabili del trattamento e trattano i dati solo per nostro conto. Non vendiamo i tuoi dati e non li usiamo per pubblicità."
         ]
       },
       {

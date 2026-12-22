@@ -18,6 +18,7 @@ final class Admin
     {
         $this->store = new Store($db);
         try {
+            Schema::migrate($db);
             $this->store->migrateLegalRetention();
             $this->store->migrateSpecTypos();
         } catch (\Throwable) {
@@ -239,9 +240,12 @@ final class Admin
         $pub = count(array_filter($prodRows, static fn ($r) => (int) $r['published'] === 1));
         $media = (int) $this->db->val('SELECT COUNT(*) FROM media');
         $card = static fn (string $label, string $value, string $foot = '', string $cls = '') => '<div class="card kc ' . $cls . '"><div class="mut sm">' . $label . '</div><div class="kpi">' . $value . '</div><div class="kf">' . $foot . '</div></div>';
-        $h = '<div class="grid g4">'
-            . $card('Visite · 30 giorni', $statsOn || $v30 ? number_format($v30, 0, ',', '.') : '—', $statsOn ? $deltaHtml : '<a href="' . self::h($this->url('stats')) . '">Attiva il contatore →</a>')
-            . $card('Visite · 7 giorni', $statsOn || $v7 ? number_format($v7, 0, ',', '.') : '—', '<span class="mut sm">oggi: ' . number_format($v1, 0, ',', '.') . '</span>')
+        $prod = (bool) preg_match('/(^|\.)ital-therm\.it$/i', (string) preg_replace('/:\d+$/', '', (string) ($_SERVER['HTTP_HOST'] ?? '')));
+        $hidden = $this->store->setting('noindex', '0') === '1';
+        $h = $prod === $hidden ? '<div class="flash warn">' . ($prod ? 'Il sito definitivo è nascosto a Google: togli la spunta «Sito di prova» in Impostazioni e premi «Pubblica».' : 'Questo indirizzo non è ital-therm.it ma è visibile a Google: se è una copia di prova, spunta «Sito di prova» in Impostazioni e premi «Pubblica».') . '</div>' : '';
+        $h .= '<div class="grid g4">'
+            . $card('Pagine viste · 30 giorni', $statsOn || $v30 ? number_format($v30, 0, ',', '.') : '—', $statsOn ? $deltaHtml : '<a href="' . self::h($this->url('stats')) . '">Attiva il contatore →</a>')
+            . $card('Pagine viste · 7 giorni', $statsOn || $v7 ? number_format($v7, 0, ',', '.') : '—', '<span class="mut sm">oggi: ' . number_format($v1, 0, ',', '.') . '</span>')
             . $card('Richieste nuove', (string) $reqNew, '<a href="' . self::h($this->url('requests')) . '">' . $req30 . ' negli ultimi 30 giorni →</a>', $reqNew ? 'hot' : '')
             . $card('Prodotti', (string) count($prodRows), '<span class="mut sm">' . $pub . ' pubblicati · ' . (count($prodRows) - $pub) . ' non pubblicati</span>')
             . '</div>';
@@ -261,11 +265,11 @@ final class Admin
         $max = max(1, ...array_values($series));
         $chart = '<div class="bars" style="height:150px">';
         foreach ($series as $d => $n) {
-            $chart .= '<i title="' . self::h("$d: $n visite") . '" style="height:' . max(2, (int) round(100 * $n / $max)) . '%"></i>';
+            $chart .= '<i title="' . self::h("$d: $n pagine") . '" style="height:' . max(2, (int) round(100 * $n / $max)) . '%"></i>';
         }
         $chart .= '</div><div class="row sp mut sm"><span>' . self::h(gmdate('d/m/Y', time() - 29 * 86400)) . '</span><span>oggi</span></div>';
-        $h .= '<div class="grid" style="grid-template-columns:2fr 1fr;margin-top:18px"><div class="card"><div class="row sp"><h2 style="margin:0">Visite degli ultimi 30 giorni</h2><a class="btn s" href="' . self::h($this->url('stats')) . '">Dettagli</a></div>'
-            . ($statsOn || $v30 ? $chart : '<p class="mut">Il contatore di visite è spento. Attivalo da <a href="' . self::h($this->url('stats')) . '">Statistiche</a> (anonimo, senza cookie) e ripubblica il sito: qui vedrai visite, prodotti più visti e lingue.</p>') . '</div>';
+        $h .= '<div class="grid" style="grid-template-columns:2fr 1fr;margin-top:18px"><div class="card"><div class="row sp"><h2 style="margin:0">Pagine viste negli ultimi 30 giorni</h2><a class="btn s" href="' . self::h($this->url('stats')) . '">Dettagli</a></div>'
+            . ($statsOn || $v30 ? $chart : '<p class="mut">Il contatore di visite è spento. Attivalo da <a href="' . self::h($this->url('stats')) . '">Statistiche</a> e ripubblica il sito: qui vedrai visite, prodotti più visti e lingue.</p>') . '</div>';
         // language split
         $en = (int) $this->db->val("SELECT COALESCE(SUM(hits),0) FROM page_hits WHERE day>=? AND path LIKE '/en/%'", [$day(29)]);
         $it = (int) $this->db->val("SELECT COALESCE(SUM(hits),0) FROM page_hits WHERE day>=? AND path LIKE '/it/%'", [$day(29)]);
@@ -821,10 +825,10 @@ final class Admin
         foreach ($this->db->all('SELECT id, created_at, name, email, status, product FROM requests ORDER BY id DESC LIMIT 200') as $r) {
             $h .= '<tr><td><a href="' . self::h($this->url('requests', ['id' => $r['id']])) . '">' . self::h(View::dt($r['created_at'])) . '</a></td><td>' . self::h($r['name'] ?: $r['email']) . ($r['product'] ? '<div class="mut sm">' . self::h($r['product']) . '</div>' : '') . '</td><td><span class="pill ' . $names[$r['status']][1] . '">' . $names[$r['status']][0] . '</span></td></tr>';
         }
-        $h .= '</table><p class="mut sm">Le richieste arrivano anche via email a info@ital-therm.it. Qui restano archiviate.</p></div><div>';
+        $h .= '</table><p class="mut sm">Le richieste arrivano anche via email a ' . self::h($this->store->setting('mail_to') ?: 'info@ital-therm.it') . '. Qui restano archiviate.</p></div><div>';
         if ($id && ($r = $this->db->one('SELECT * FROM requests WHERE id=?', [$id]))) {
             $h .= '<div class="card"><h2>' . self::h($r['name'] ?: $r['email']) . '</h2><p class="mut sm">' . self::h(View::dt($r['created_at'])) . ' · lingua ' . self::h(strtoupper((string) $r['lang'])) . '</p>'
-                . '<p><b>Email:</b> <a href="mailto:' . self::h($r['email']) . '">' . self::h($r['email']) . '</a>' . ($r['phone'] ? '<br><b>Telefono:</b> ' . self::h($r['phone']) : '') . ($r['company'] ? '<br><b>Azienda:</b> ' . self::h($r['company']) : '') . ($r['product'] ? '<br><b>Prodotto:</b> ' . self::h($r['product']) : '') . '</p>'
+                . '<p><b>Email:</b> <a href="mailto:' . self::h($r['email']) . '">' . self::h($r['email']) . '</a>' . ($r['phone'] ? '<br><b>Telefono:</b> ' . self::h($r['phone']) : '') . ($r['company'] ? '<br><b>Azienda:</b> ' . self::h($r['company']) : '') . ($r['product'] ? '<br><b>Prodotto:</b> ' . self::h($r['product']) : '') . '<br><b>Privacy:</b> informativa accettata il ' . self::h(View::dt($r['created_at'])) . '</p>'
                 . '<div style="white-space:pre-wrap;border-left:3px solid var(--line);padding-left:12px">' . self::h($r['message']) . '</div>'
                 . '<form method="post">' . $this->csrf() . '<input type="hidden" name="id" value="' . $id . '"><label class="f">Stato</label><select name="status">';
             foreach ($names as $k => [$l]) {
@@ -846,33 +850,32 @@ final class Admin
             $this->store->setSetting('stats_enabled', !empty($_POST['stats_on']) ? '1' : '0');
             $this->go('stats', [], 'Impostazione salvata. Pubblica il sito per applicarla.');
         }
-        $days = in_array((int) ($_GET['d'] ?? 30), [7, 30, 90], true) ? (int) ($_GET['d'] ?? 30) : 30;
-        $since = gmdate('Y-m-d', time() - $days * 86400);
-        $per = $this->db->all('SELECT day, SUM(hits) h FROM page_hits WHERE day>=? GROUP BY day ORDER BY day', [$since]);
-        $by = array_column($per, 'h', 'day');
-        $series = [];
-        for ($i = $days - 1; $i >= 0; $i--) {
-            $d = gmdate('Y-m-d', time() - $i * 86400);
-            $series[$d] = (int) ($by[$d] ?? 0);
+        Stats::purge($this->db);
+        $days = (int) ($_GET['d'] ?? 30);
+        $names = [];
+        foreach ($this->db->all("SELECT p.slug, p.code, (SELECT title FROM product_i18n i WHERE i.slug=p.slug AND i.lang='it') t FROM products p") as $r) {
+            $names[$r['slug']] = (string) $r['code'];
         }
-        $max = max(1, ...array_values($series));
-        $total = array_sum($series);
+        $view = new StatsView($this->db, fn (array $q) => $this->url('stats', $q), $names);
+        if (isset($_GET['csv'])) {
+            $view->csv($days);
+            return;
+        }
+        if (isset($_GET['v'])) {
+            $this->page('Statistiche · visita', $view->visit((string) $_GET['v'], $days));
+            return;
+        }
         $on = $this->store->setting('stats_enabled', '0') === '1';
-        $h = '<div class="card"><form method="post" class="row wrap">' . $this->csrf() . '<label><input type="checkbox" name="stats_on" value="1"' . ($on ? ' checked' : '') . '> Attiva il contatore di visite (anonimo, senza cookie)</label><input type="hidden" name="stats_toggle" value="1"><button class="btn s">Salva</button></form>'
-            . '<p class="mut sm">Attenzione: l’informativa privacy/cookie del sito oggi dichiara «nessuna analisi statistica». Prima di attivarlo fai verificare e aggiornare quei testi (Testi → Privacy e cookie).</p></div>'
-            . '<div class="card"><div class="row sp"><div><div class="mut sm">Visualizzazioni di pagina</div><div class="kpi">' . number_format($total, 0, ',', '.') . '</div></div><div class="row">';
-        foreach ([7, 30, 90] as $d) {
-            $h .= '<a class="btn s' . ($d === $days ? ' p' : '') . '" href="' . self::h($this->url('stats', ['d' => $d])) . '">' . $d . ' giorni</a>';
+        $h = '';
+        foreach (['it' => 'italiana', 'en' => 'inglese'] as $l => $n) {
+            if ($on && Stats::legalConflict($this->store->getDoc('legal', $l) ?? [], $l)) {
+                $h .= '<div class="flash warn">L’informativa ' . $n . ' è stata modificata a mano e parla ancora del cookie «it_notice»: controllala in Testi → Privacy e cookie.</div>';
+            }
         }
-        $h .= '</div></div><div class="bars" style="margin-top:14px">';
-        foreach ($series as $d => $n) {
-            $h .= '<i title="' . self::h("$d: $n") . '" style="height:' . max(2, (int) round(100 * $n / $max)) . '%"></i>';
-        }
-        $h .= '</div></div><div class="card"><h2>Pagine più viste</h2><table class="t"><tr><th>Pagina</th><th>Visualizzazioni</th></tr>';
-        foreach ($this->db->all('SELECT path, SUM(hits) h FROM page_hits WHERE day>=? GROUP BY path ORDER BY h DESC LIMIT 25', [$since]) as $r) {
-            $h .= '<tr><td>' . self::h($r['path']) . '</td><td>' . (int) $r['h'] . '</td></tr>';
-        }
-        $this->page('Statistiche', $h . '</table><p class="mut sm">Contatore anonimo, senza cookie né dati personali: conta solo il numero di visualizzazioni per pagina e giorno. I bot noti sono esclusi. Se non vedi dati, il contatore non è attivo sul sito.</p></div>');
+        $h .= $view->overview($days);
+        $h .= '<div class="card" style="margin-top:18px"><h2>Impostazioni</h2><form method="post" class="row wrap">' . $this->csrf() . '<label><input type="checkbox" name="stats_on" value="1"' . ($on ? ' checked' : '') . '> Raccogli le statistiche di visita</label><input type="hidden" name="stats_toggle" value="1"><button class="btn s">Salva</button></form>'
+            . '<p class="mut sm">Premi «Pubblica» dopo ogni cambio: avviso con «Accetta / Rifiuta», informativa privacy e cookie policy si aggiornano insieme. I totali sono anonimi e contano tutti; il percorso della singola visita si registra solo con il consenso. L’indirizzo IP non viene salvato. I bot noti sono esclusi.</p></div>';
+        $this->page('Statistiche', $h);
     }
 
     // ------------------------------------------------------------------ history
@@ -896,10 +899,10 @@ final class Admin
             if ($url !== '' && !preg_match('{^https?://[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:\d{1,5})?$}i', $url)) {
                 throw new \InvalidArgumentException('Indirizzo del sito non valido: scrivi solo il dominio, es. https://italtherm.keyidea.it');
             }
-            foreach (['mail_to' => 'destinatario', 'mail_from' => 'mittente'] as $k => $lbl) {
+            foreach (['mail_to' => 'destinatario', 'mail_bcc' => 'copia nascosta', 'mail_from' => 'mittente'] as $k => $lbl) {
                 $v = trim((string) $_POST[$k]);
                 if ($v !== '' && !filter_var($v, FILTER_VALIDATE_EMAIL)) {
-                    throw new \InvalidArgumentException("Email del $lbl non valida.");
+                    throw new \InvalidArgumentException("Indirizzo email non valido: $lbl.");
                 }
                 $this->store->setSetting($k, $v);
             }
@@ -917,10 +920,12 @@ final class Admin
             . '<p class="mut sm">Da togliere quando il sito va in produzione.</p></div>'
             . '<div class="card" style="max-width:720px"><h2>Email del modulo contatti</h2>'
             . '<label class="f">Destinatario delle richieste</label><input type="text" name="mail_to" value="' . self::h($g('mail_to')) . '" placeholder="info@ital-therm.it">'
+            . '<label class="f">Copia nascosta</label><input type="text" name="mail_bcc" value="' . self::h($g('mail_bcc')) . '" placeholder="facoltativa">'
+            . '<p class="mut sm">Riceve la stessa email in un invio separato: il destinatario non la vede, e se la casella principale rifiuta il messaggio la copia arriva lo stesso. Chi la riceve tratta dati personali dei clienti: va nominato responsabile del trattamento.</p>'
             . '<label class="f">Mittente</label><input type="text" name="mail_from" value="' . self::h($g('mail_from')) . '" placeholder="info@ital-therm.it">'
             . '<p class="mut sm">Vuoti = info@ital-therm.it. Durante i test metti il tuo indirizzo come destinatario, così le prove non arrivano al cliente; come mittente conviene un indirizzo del dominio che ospita il sito (es. no-reply@keyidea.it) per evitare lo spam.</p>'
             . '<label><input type="checkbox" name="mail_ack" value="1"' . ($g('mail_ack', '1') !== '0' ? ' checked' : '') . '> Invia al cliente un’email di conferma nella sua lingua</label>'
-            . '<p class="mut sm">Dice solo che la richiesta è arrivata: non ripete il testo scritto nel modulo. Al massimo una all’ora per indirizzo.</p></div>'
+            . '<p class="mut sm">Dice solo che la richiesta è arrivata: non ripete il testo scritto nel modulo. Una per ogni richiesta, al massimo tre all’ora per indirizzo.</p></div>'
             . '<div class="sticky"><button class="btn p">Salva impostazioni</button></div></form>';
         $this->page('Impostazioni', $h);
     }

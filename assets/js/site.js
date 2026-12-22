@@ -127,7 +127,7 @@
     }
 
     /* notice bar: shown until OK is pressed; first-party technical cookie, no storage API */
-    var nb = $('.nb');
+    var nb = $('.nb:not([data-consent])');
     if (nb) {
       if (document.cookie.indexOf('it_notice=1') < 0) nb.hidden = false;
       var ok = $('button', nb);

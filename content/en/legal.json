@@ -22,13 +22,13 @@
           "your IP address, browser identifier (user agent) and the date and time of the request, which are added to the notification email we receive."
         ],
         "after": [
-          "Name, email address and message are needed to reply: without them we cannot handle your request. The IP address is also stored in a salted, hashed form together with timestamps, only to limit repeated submissions (anti-abuse measure). After sending the form you may receive an automatic confirmation email at the address you gave; to send no more than one per hour we temporarily keep a code (salted hash) of that address."
+          "Name, email address and message are needed to reply: without them we cannot handle your request. The IP address is also stored in a salted, hashed form together with timestamps, only to limit repeated submissions (anti-abuse measure). After sending the form you may receive an automatic confirmation email at the address you gave; to send no more than three per hour we temporarily keep a code (salted hash) of that address."
         ]
       },
       {
         "h": "Legal basis",
         "p": [
-          "Handling your request is necessary to take steps at your request (Art. 6(1)(b) GDPR); by ticking the privacy box you also confirm that you have read this notice. Technical data and the anti-abuse check rely on our legitimate interest in keeping the form secure (Art. 6(1)(f) GDPR)."
+          "Handling your request is necessary to take steps at your request (Art. 6(1)(b) GDPR); by ticking the privacy box you also confirm that you have read and accept this notice. Technical data and the anti-abuse check rely on our legitimate interest in keeping the form secure (Art. 6(1)(f) GDPR)."
         ]
       },
       {
@@ -40,7 +40,7 @@
       {
         "h": "Recipients",
         "p": [
-          "Data are handled by authorized ITALTHERM staff. Our hosting and email service providers act as data processors and only process data on our behalf. We do not sell your data and do not use it for advertising."
+          "Data are handled by authorized ITALTHERM staff. Our providers of hosting, email and technical support for the site (who may receive a copy of requests to check that they are delivered) act as data processors and only process data on our behalf. We do not sell your data and do not use it for advertising."
         ]
       },
       {

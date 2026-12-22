@@ -132,16 +132,26 @@ final class Store
         // modulo nelle schede prodotto, servizio di provenienza, email di conferma al cliente
         $more = [
             'it' => [
+                'confermi inoltre di aver letto questa informativa'
+                    => 'confermi inoltre di aver letto e accettato questa informativa',
+                'I fornitori di hosting e di posta elettronica operano come'
+                    => 'I fornitori di hosting, di posta elettronica e di assistenza tecnica del sito (che può ricevere copia delle richieste per verificarne il recapito) operano come',
+                'più di una all’ora' => 'più di tre all’ora',
                 'il prodotto che stavi consultando, se sei arrivato al modulo da una pagina prodotto;'
                     => 'il prodotto o il servizio a cui si riferisce la richiesta e la pagina da cui invii il modulo;',
                 'al solo scopo di limitare l’invio ripetuto di richieste (misura anti-abuso).'
-                    => 'al solo scopo di limitare l’invio ripetuto di richieste (misura anti-abuso). Dopo l’invio puoi ricevere un’email automatica di conferma all’indirizzo indicato; per non inviarne più di una all’ora conserviamo temporaneamente un codice (hash con sale) di quell’indirizzo.',
+                    => 'al solo scopo di limitare l’invio ripetuto di richieste (misura anti-abuso). Dopo l’invio puoi ricevere un’email automatica di conferma all’indirizzo indicato; per non inviarne più di tre all’ora conserviamo temporaneamente un codice (hash con sale) di quell’indirizzo.',
             ],
             'en' => [
+                'you also confirm that you have read this notice'
+                    => 'you also confirm that you have read and accept this notice',
+                'Our hosting and email service providers act as'
+                    => 'Our providers of hosting, email and technical support for the site (who may receive a copy of requests to check that they are delivered) act as',
+                'more than one per hour' => 'more than three per hour',
                 'the product you were looking at, if you reached the form from a product page;'
                     => 'the product or service your request refers to and the page you send the form from;',
                 'only to limit repeated submissions (anti-abuse).'
-                    => 'only to limit repeated submissions (anti-abuse measure). After sending the form you may receive an automatic confirmation email at the address you gave; to send no more than one per hour we temporarily keep a code (salted hash) of that address.',
+                    => 'only to limit repeated submissions (anti-abuse measure). After sending the form you may receive an automatic confirmation email at the address you gave; to send no more than three per hour we temporarily keep a code (salted hash) of that address.',
             ],
         ];
         foreach ($map as $lang => [$old, $new]) {

@@ -23,3 +23,9 @@ test('import content/ into the database and export it back: identical', { skip: 
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /OK roundtrip identical/);
 });
+
+test('statistics: anonymous totals, visits only with consent, privacy texts in step', { skip: skip || (spawnSync('php', ['-r', 'exit(extension_loaded("pdo_sqlite")?0:1);']).status !== 0 && 'pdo_sqlite missing') }, () => {
+  const r = spawnSync('php', ['tests/php/stats.php'], { cwd: ROOT, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /OK statistics/);
+});

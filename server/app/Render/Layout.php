@@ -192,7 +192,20 @@ final class Layout
         foreach (array_values($site['phones'] ?? []) as $p) {
             $phones .= '<a class="ci" href="' . self::tel($p) . '">' . Icons::icon('phone') . '<span>' . e($p) . '</span></a>';
         }
-        return ($cta ? $this->ctaStrip($lang, $cta === true ? null : $cta) : '') . '<footer class="ft"><div class="w"><div class="fc"><div class="fb"><a class="brand" href="' . Routes::pageUrl('home', $lang) . '" aria-label="' . e($ui['home']) . '">' . $this->logo('lgo', true) . '</a><p>' . e($t['footTagline'] ?? null) . '</p><i class="bar" aria-hidden="true"></i></div><details class="fd" open><summary>' . e($t['footNav'] ?? null) . Icons::icon('down', 'ic dn') . '</summary><div class="fl">' . $pages . '</div></details><details class="fd" open><summary>' . e($t['footProducts'] ?? null) . Icons::icon('down', 'ic dn') . '</summary><div class="fl">' . $prods . '</div></details><details class="fd" open><summary>' . e($t['footContacts'] ?? null) . Icons::icon('down', 'ic dn') . '</summary><div class="fl"><b>' . e($site['name'] ?? null) . '</b><address class="ci">' . Icons::icon('pin') . '<span>' . e($site['address'] ?? null) . '</span></address><a class="ci" href="mailto:' . e($site['email'] ?? null) . '">' . Icons::icon('mail') . '<span>' . e($site['email'] ?? null) . '</span></a>' . $phones . '</div></details></div><div class="bt"><span>© <span data-year>' . $year . '</span> ' . e($site['name'] ?? null) . ' · P.IVA ' . e($site['vat'] ?? null) . ' · REA ' . e($site['rea'] ?? null) . '</span><span class="lg"><a href="' . Routes::pageUrl('privacy', $lang) . '">' . e($ui['privacy']) . '</a><a href="' . Routes::pageUrl('cookies', $lang) . '">' . e($t['cookies'] ?? null) . '</a></span><a class="up" href="#main" aria-label="' . e($t['toTop'] ?? null) . '">' . Icons::icon('up') . '</a></div></div></footer>';
+        return ($cta ? $this->ctaStrip($lang, $cta === true ? null : $cta) : '') . '<footer class="ft"><div class="w"><div class="fc"><div class="fb"><a class="brand" href="' . Routes::pageUrl('home', $lang) . '" aria-label="' . e($ui['home']) . '">' . $this->logo('lgo', true) . '</a><p>' . e($t['footTagline'] ?? null) . '</p><i class="bar" aria-hidden="true"></i></div><details class="fd" open><summary>' . e($t['footNav'] ?? null) . Icons::icon('down', 'ic dn') . '</summary><div class="fl">' . $pages . '</div></details><details class="fd" open><summary>' . e($t['footProducts'] ?? null) . Icons::icon('down', 'ic dn') . '</summary><div class="fl">' . $prods . '</div></details><details class="fd" open><summary>' . e($t['footContacts'] ?? null) . Icons::icon('down', 'ic dn') . '</summary><div class="fl"><b>' . e($site['name'] ?? null) . '</b><address class="ci">' . Icons::icon('pin') . '<span>' . e($site['address'] ?? null) . '</span></address><a class="ci" href="mailto:' . e($site['email'] ?? null) . '">' . Icons::icon('mail') . '<span>' . e($site['email'] ?? null) . '</span></a>' . $phones . '</div></details></div><div class="bt"><span>© <span data-year>' . $year . '</span> ' . e($site['name'] ?? null) . ' · P.IVA ' . e($site['vat'] ?? null) . ' · REA ' . e($site['rea'] ?? null) . '</span><span class="lg"><a href="' . Routes::pageUrl('privacy', $lang) . '">' . e($ui['privacy']) . '</a><a href="' . Routes::pageUrl('cookies', $lang) . '">' . e($t['cookies'] ?? null) . '</a>' . ($this->ctx->stats ? '<button type="button" class="cpref">' . e(self::CONSENT[$lang]['pref']) . '</button>' : '') . '</span><a class="up" href="#main" aria-label="' . e($t['toTop'] ?? null) . '">' . Icons::icon('up') . '</a></div></div></footer>';
+    }
+
+    /** Notice while the statistics are on: Reject and Accept have the same look (assets/js/hit.js). */
+    private const CONSENT = [
+        'en' => ['title' => 'Privacy and cookies', 'text' => 'We count visits anonymously, without cookies. With your consent we also record the path of your visit (pages, duration, device) to improve the site. No advertising, no third parties.', 'no' => 'Reject', 'yes' => 'Accept', 'pref' => 'Cookie preferences'],
+        'it' => ['title' => 'Privacy e cookie', 'text' => 'Contiamo le visite in forma anonima, senza cookie. Con il tuo consenso registriamo anche il percorso della tua visita (pagine, durata, dispositivo) per migliorare il sito. Nessuna pubblicità, nessun servizio di terzi.', 'no' => 'Rifiuta', 'yes' => 'Accetta', 'pref' => 'Preferenze cookie'],
+    ];
+
+    private function consent(string $lang): string
+    {
+        $c = self::CONSENT[$lang];
+        $ui = self::UI[$lang];
+        return '<div class="nb" data-consent role="region" aria-label="' . e($c['title']) . '" hidden><p><b>' . e($c['title']) . '.</b> ' . e($c['text']) . '</p><p class="nl"><a href="' . Routes::pageUrl('privacy', $lang) . '">' . e($ui['noticeLink']) . '</a> · <a href="' . Routes::pageUrl('cookies', $lang) . '">' . e($ui['noticeCookies']) . '</a></p><div class="nc"><button type="button" data-c="no">' . e($c['no']) . '</button><button type="button" data-c="yes">' . e($c['yes']) . '</button></div></div>';
     }
 
     /** Cookie notice: markup is `hidden`; site.js reveals it until the visitor presses OK (cookie it_notice). */
@@ -236,9 +249,9 @@ final class Layout
             . $this->header($lang, $slug, $site, $o['switchUrls'] ?? null, $o['navKey'] ?? null, $products, $o['menuPages'] ?? []) . "\n"
             . "<main id=\"main\">\n" . $o['body'] . "\n</main>\n"
             . $this->footer($lang, $slug, $site, $products, $o['cta'] ?? true, $o['menuPages'] ?? []) . "\n"
-            . $this->notice($lang) . "\n"
+            . ($this->ctx->stats ? $this->consent($lang) : $this->notice($lang)) . "\n"
             . '<script src="' . $a->url('/assets/js/site.js') . "\" defer></script>\n"
-            . $scriptsHtml . ($scripts ? "\n" : '') . "</body>\n</html>\n";
+            . $scriptsHtml . ($scripts ? "\n" : '') . ($this->ctx->stats ? '<script src="' . $a->url('/assets/js/hit.js') . "\" defer></script>\n" : '') . "</body>\n</html>\n";
     }
 
     private static function text(mixed $v): string

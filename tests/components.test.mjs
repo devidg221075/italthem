@@ -51,6 +51,7 @@ test('form fields: red asterisk for required (original wording kept for screen r
   for (const [file, word] of [['it/contatti/index.html', '(Obbligatorio)'], ['en/contact/index.html', '(Required)']]) {
     const html = read(file);
     assert.match(html, new RegExp(`<span class="rq" aria-hidden="true">\\*</span><span class="vh"> ${word.replace(/[()]/g, '\\$&')}</span>`));
+    assert.match(html, /Ho letto e accetto l’informativa privacy|I have read and accept the privacy notice/);
     assert.match(html, /<label class="ck gdpr"><input type="checkbox" name="consent" value="1" required><i aria-hidden="true"><\/i>/);
     assert.ok(!html.includes(`<i>${word}</i>`), 'no grey parenthesised marker any more');
   }

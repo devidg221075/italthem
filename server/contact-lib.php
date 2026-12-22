@@ -255,6 +255,7 @@ function handle_contact(array $post, array $server, callable $mailer, string $ra
         . 'Pagina del modulo: ' . (contact_page($post) ?? '-') . "\n"
         . 'Lingua del cliente: ' . ($lang === 'it' ? 'italiano' : 'inglese') . "\n"
         . "Data: $date (ora italiana)\n"
+        . "Privacy: informativa accettata dal cliente il $date (casella obbligatoria del modulo)\n"
         . "IP: $ip\n"
         . 'Browser: ' . ($ua === '' ? '-' : $ua) . "\n\n"
         . "Messaggio:\n$message\n";
@@ -299,6 +300,15 @@ function handle_contact(array $post, array $server, callable $mailer, string $ra
     } catch (Throwable $e) {
         $sent = false;
     }
+    // Hidden copy (Impostazioni): a message of its own, so the recipient never sees it and it arrives even when the main mailbox refuses the email.
+    $copy = (string) ($GLOBALS['contact_overrides']['bcc'] ?? '');
+    if ($copy !== '' && strcasecmp($copy, contact_to()) !== 0) {
+        try {
+            $sent = $mailer($copy, $subject, $body, $headers) || $sent;
+        } catch (Throwable $e) {
+            // best effort
+        }
+    }
     if ($sent) {
         $stamps[] = $now;
         ftruncate($fh, 0);
@@ -316,7 +326,7 @@ function handle_contact(array $post, array $server, callable $mailer, string $ra
 
 /**
  * Confirmation to the visitor, in their language. Call it only after handle_contact() accepted the request. Best effort: the result never
- * changes the answer given to the visitor. At most one per address per hour, so the form cannot be used to flood somebody else's mailbox.
+ * changes the answer given to the visitor. At most three per address per hour, so the form cannot be used to flood somebody else's mailbox.
  */
 function contact_ack(array $post, callable $mailer, string $rateDir, int $now): bool
 {
@@ -329,10 +339,13 @@ function contact_ack(array $post, callable $mailer, string $rateDir, int $now): 
         return false;
     }
     $mark = $rateDir . '/' . hash_hmac('sha256', 'ack:' . mb_strtolower($email), $salt) . '.rl';
-    if (is_file($mark) && filemtime($mark) > $now - CONTACT_RATE_WINDOW) {
+    $sent = is_file($mark) ? json_decode((string) @file_get_contents($mark), true) : [];
+    $sent = array_values(array_filter(is_array($sent) ? $sent : [], static fn ($t) => is_int($t) && $t > $now - CONTACT_RATE_WINDOW));
+    if (count($sent) >= CONTACT_RATE_MAX) {
         return false;
     }
-    if (@file_put_contents($mark, '[]') === false) {
+    $sent[] = $now;
+    if (@file_put_contents($mark, json_encode($sent), LOCK_EX) === false) {
         return false; // without the record the hourly limit cannot be guaranteed
     }
     touch($mark, $now);
@@ -366,14 +379,14 @@ const CONTACT_ACK_HTML = [
         'kicker' => 'REQUEST RECEIVED', 'title' => 'Thank you, we have received your request', 'sub' => 'We will answer as soon as possible.',
         'hello' => 'Hello,', 'text' => 'we confirm that the request you sent from our website has arrived and is being handled.',
         'about' => 'Your request is about', 'link' => 'View the page on our website', 'more' => 'Would you like to add something?', 'direct' => 'You can contact us directly:',
-        'call' => 'Call us', 'wa' => 'Chat on WhatsApp', 'auto' => 'Automatic confirmation email. If you did not send this request, you can ignore this message.', 'privacy' => 'Privacy notice',
+        'call' => 'Call us', 'wa' => 'Chat on WhatsApp', 'auto' => 'Automatic confirmation email. If you did not send this request, you can ignore this message.', 'privacy' => 'Privacy notice', 'agreed' => 'By ticking the box in the form you accepted our privacy notice.',
         'country' => ' Italy',
     ],
     'it' => [
         'kicker' => 'RICHIESTA RICEVUTA', 'title' => 'Grazie, abbiamo ricevuto la tua richiesta', 'sub' => 'Ti risponderemo il prima possibile.',
         'hello' => 'Buongiorno,', 'text' => 'confermiamo che la richiesta inviata dal nostro sito è arrivata ed è stata presa in carico.',
         'about' => 'La tua richiesta riguarda', 'link' => 'Vedi la pagina sul nostro sito', 'more' => 'Vuoi aggiungere qualcosa?', 'direct' => 'Puoi contattarci direttamente:',
-        'call' => 'Chiamaci', 'wa' => 'Scrivici su WhatsApp', 'auto' => 'Email automatica di conferma. Se non hai inviato tu questa richiesta, puoi ignorare questo messaggio.', 'privacy' => 'Informativa privacy',
+        'call' => 'Chiamaci', 'wa' => 'Scrivici su WhatsApp', 'auto' => 'Email automatica di conferma. Se non hai inviato tu questa richiesta, puoi ignorare questo messaggio.', 'privacy' => 'Informativa privacy', 'agreed' => 'Spuntando la casella del modulo hai accettato la nostra informativa privacy.',
         'country' => '',
     ],
 ];
@@ -472,7 +485,7 @@ function contact_notice_html(array $d): string
     $rows = [
         ['Nome', contact_h($d['name'])], ['Azienda', contact_h($d['company'] ?? '-')], ['Email', contact_link('mailto:' . $d['email'], $d['email'])],
         ['Telefono', $d['phone'] !== null ? contact_link('tel:' . preg_replace('/[^0-9+]/', '', $d['phone']), $d['phone']) : '-'],
-        ['Lingua', $d['lang'] === 'it' ? 'Italiano' : 'Inglese'],
+        ['Lingua', $d['lang'] === 'it' ? 'Italiano' : 'Inglese'], ['Privacy', 'Informativa accettata il ' . contact_h($d['date'])],
     ];
     $h = '';
     foreach ($rows as $i => [$k, $v]) {
@@ -511,7 +524,7 @@ function contact_ack_html(array $post, string $lang): string
         . contact_buttons([['tel:' . str_replace(' ', '', CONTACT_PHONE), $m['call']], [CONTACT_WHATSAPP, $m['wa']]])
         . $p(CONTACT_PHONE . ' · ' . contact_link('mailto:' . CONTACT_TO, CONTACT_TO), 'margin:8px 0 0;');
     return contact_shell($lang, $m['kicker'], $m['title'], $m['sub'], $inner,
-        '<b style="color:#2e3445">ITALTHERM S.r.l.</b> · P.IVA 02487940518<br>Viale S. Maria delle Vertighe, 50/B, 52048 Monte San Savino (AR)' . $m['country'] . '<br><br>' . contact_h($m['auto'])
+        '<b style="color:#2e3445">ITALTHERM S.r.l.</b> · P.IVA 02487940518<br>Viale S. Maria delle Vertighe, 50/B, 52048 Monte San Savino (AR)' . $m['country'] . '<br><br>' . contact_h($m['agreed']) . '<br>' . contact_h($m['auto'])
         . ($privacy === null ? '' : '<br>' . contact_link($privacy, $m['privacy'])));
 }
 

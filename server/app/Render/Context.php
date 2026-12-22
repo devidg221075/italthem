@@ -24,10 +24,13 @@ final class Context
     /** .htaccess template */
     public string $htaccessTemplate;
     public \DateTimeImmutable $now;
+    /** Visit statistics switched on in the back office: consent notice, footer button and assets/js/hit.js. Never set by the static build. */
+    public bool $stats;
 
     public function __construct(array $bundle, public string $root, ?\DateTimeInterface $now = null, ?string $templatesDir = null)
     {
         $this->now = $now ? \DateTimeImmutable::createFromInterface($now) : new \DateTimeImmutable('now');
+        $this->stats = !empty($bundle['stats']);
         $this->images = new Images($root);
         $this->assets = new Assets($root);
         $T = [];

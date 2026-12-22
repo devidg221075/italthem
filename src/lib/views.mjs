@@ -263,11 +263,17 @@ function requestForm(content, lang, product = null) {
     + `<input type="hidden" name="lang" value="${esc(lang)}">`
     + `<input type="hidden" name="page" value="${esc(product ? productUrl(product, lang) : pageUrl('contact', lang))}">`
     + (product ? `<p class="about">${esc(t.about)} ${esc(product.code)}</p>` : `<input type="hidden" name="service" value=""><p class="about" hidden></p>`)
-    + `<label class="ck gdpr"><input type="checkbox" name="consent" value="1" required><i aria-hidden="true"></i><span><b>${esc(form[gi])}</b> ${esc(form[gi + 1])} · ${esc(sentence.replace(/\.?$/, '.'))} ${esc(lead)} <a href="${pageUrl('privacy', lang)}">${esc(form[at(L.link)])}</a>.</span></label>`
+    + `<label class="ck gdpr"><input type="checkbox" name="consent" value="1" required><i aria-hidden="true"></i><span><b>${esc(form[gi])}</b> ${esc(form[gi + 1])} · <strong>${esc(CONSENT_ASK[lang])}</strong> ${esc(sentence.replace(/\.?$/, '.'))} ${esc(lead)} <a href="${pageUrl('privacy', lang)}">${esc(form[at(L.link)])}</a>.</span></label>`
     + `<button class="btn b1" type="submit">${esc(t.send)}${icon('arrow', 'ic ar')}</button>`
     + `<div class="fmsg" role="status" aria-live="polite" aria-label="${esc(t.status)}"></div>`
     + `<p class="st ok" id="st-ok">${esc(t.sentOk)}</p><p class="st bad" id="st-err">${esc(t.sentErr)}</p></form>`;
 }
+
+/** Express acceptance next to the mandatory checkbox (same text in server/app/Render/Views.php). */
+const CONSENT_ASK = {
+  it: 'Ho letto e accetto l’informativa privacy e autorizzo il trattamento dei miei dati per rispondere alla richiesta.',
+  en: 'I have read and accept the privacy notice and authorise the processing of my data to answer my request.',
+};
 
 /** Contact page (approved mockup): banner, company card with map link, form card. The form keeps the /contact.php contract. */
 function contactBody(content, lang) {

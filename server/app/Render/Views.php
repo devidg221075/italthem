@@ -554,11 +554,17 @@ final class Views
             . '<input type="hidden" name="lang" value="' . e($lang) . '">'
             . '<input type="hidden" name="page" value="' . e($product ? Routes::productUrl($product, $lang) : Routes::pageUrl('contact', $lang)) . '">'
             . ($product ? '<p class="about">' . e($t['about'] ?? null) . ' ' . e($product['code'] ?? null) . '</p>' : '<input type="hidden" name="service" value=""><p class="about" hidden></p>')
-            . '<label class="ck gdpr"><input type="checkbox" name="consent" value="1" required><i aria-hidden="true"></i><span><b>' . e($form[$gi] ?? null) . '</b> ' . e($form[$gi + 1] ?? null) . ' · ' . e(preg_replace('/\.?\z/', '.', Html::str($sentence), 1)) . ' ' . e($lead) . ' <a href="' . Routes::pageUrl('privacy', $lang) . '">' . e($form[$at($L['link'])] ?? null) . '</a>.</span></label>'
+            . '<label class="ck gdpr"><input type="checkbox" name="consent" value="1" required><i aria-hidden="true"></i><span><b>' . e($form[$gi] ?? null) . '</b> ' . e($form[$gi + 1] ?? null) . ' · <strong>' . e(self::CONSENT_ASK[$lang]) . '</strong> ' . e(preg_replace('/\.?\z/', '.', Html::str($sentence), 1)) . ' ' . e($lead) . ' <a href="' . Routes::pageUrl('privacy', $lang) . '">' . e($form[$at($L['link'])] ?? null) . '</a>.</span></label>'
             . '<button class="btn b1" type="submit">' . e($t['send'] ?? null) . Icons::icon('arrow', 'ic ar') . '</button>'
             . '<div class="fmsg" role="status" aria-live="polite" aria-label="' . e($t['status'] ?? null) . '"></div>'
             . '<p class="st ok" id="st-ok">' . e($t['sentOk'] ?? null) . '</p><p class="st bad" id="st-err">' . e($t['sentErr'] ?? null) . '</p></form>';
     }
+
+    /** Express acceptance next to the mandatory checkbox (same text in src/lib/views.mjs). */
+    private const CONSENT_ASK = [
+        'it' => 'Ho letto e accetto l’informativa privacy e autorizzo il trattamento dei miei dati per rispondere alla richiesta.',
+        'en' => 'I have read and accept the privacy notice and authorise the processing of my data to answer my request.',
+    ];
 
     /** Contact page (approved mockup): banner, company card with map link, form card. The form keeps the /contact.php contract. */
     private function contactBody(array $content, string $lang): string

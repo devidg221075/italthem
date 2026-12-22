@@ -6,7 +6,7 @@ namespace Italtherm\App;
 /** Database schema (created by the install wizard; `migrate()` is idempotent and applies later versions). */
 final class Schema
 {
-    public const VERSION = 1;
+    public const VERSION = 2;
 
     /** @return list<string> */
     public static function statements(bool $sqlite): array
@@ -42,11 +42,27 @@ final class Schema
             "CREATE TABLE IF NOT EXISTS requests (id $ai, created_at $dt NOT NULL, lang {$v(2)} NULL, name {$v(200)} NULL, company {$v(200)} NULL, email {$v(200)} NOT NULL, phone {$v(60)} NULL,
                product {$v(120)} NULL, message $txt NOT NULL, ip_hash {$v(64)} NULL, status {$v(12)} NOT NULL DEFAULT 'new', note $txt NULL, handled_by {$v(120)} NULL, handled_at $dt NULL)$tail",
             "CREATE TABLE IF NOT EXISTS page_hits (day {$v(10)} NOT NULL, path {$v(190)} NOT NULL, hits INT NOT NULL DEFAULT 0, PRIMARY KEY (day, path))$tail",
+            // Statistics: anonymous daily counters, and single visits (only with consent). See Stats.php.
+            "CREATE TABLE IF NOT EXISTS stat_daily (day {$v(10)} NOT NULL, dim {$v(12)} NOT NULL, val {$v(190)} NOT NULL, hits INT NOT NULL DEFAULT 0, PRIMARY KEY (day, dim, val))$tail",
+            "CREATE TABLE IF NOT EXISTS stat_visits (id {$v(32)} NOT NULL PRIMARY KEY, started_at $dt NOT NULL, last_at $dt NOT NULL, channel {$v(40)} NULL, source {$v(190)} NULL, campaign {$v(190)} NULL,
+               country {$v(2)} NULL, lang {$v(2)} NULL, device {$v(20)} NULL, browser {$v(30)} NULL, os {$v(30)} NULL, screen {$v(12)} NULL, viewport {$v(12)} NULL)$tail",
+            "CREATE TABLE IF NOT EXISTS stat_views (id $ai, visit_id {$v(32)} NOT NULL, seq INT NOT NULL, path {$v(190)} NOT NULL, at $dt NOT NULL, secs INT NOT NULL DEFAULT 0)$tail",
+            'CREATE UNIQUE INDEX idx_stat_views ON stat_views (visit_id, seq)',
+            'CREATE INDEX idx_stat_views_at ON stat_views (at)',
+            'CREATE INDEX idx_stat_visits_start ON stat_visits (started_at)',
             'CREATE INDEX idx_revisions_entity ON revisions (entity, entity_key)',
             'CREATE INDEX idx_revisions_created ON revisions (created_at)',
             'CREATE INDEX idx_requests_created ON requests (created_at)',
             'CREATE INDEX idx_login_at ON login_attempts (at)',
         ];
+    }
+
+    /** Adds what a later version needs to an installed database. */
+    public static function migrate(Db $db): void
+    {
+        if ((int) $db->val("SELECT v FROM settings WHERE k='schema_version'") < self::VERSION) {
+            self::create($db);
+        }
     }
 
     public static function create(Db $db): void

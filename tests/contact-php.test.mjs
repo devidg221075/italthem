@@ -248,20 +248,38 @@ test('without JavaScript the visitor returns to the page of the form, never to a
     ['/it/contatti/?sent=1#st-ok', '/it/prodotti/it-cc/?sent=1#st-ok', '/en/contact/?error=1#st-err']);
 });
 
-test('confirmation to the visitor: own language, no typed text, one per address per hour', () => {
+test('confirmation to the visitor: own language, no typed text, at most three per address per hour', () => {
   const o = php(`$d = sys_get_temp_dir() . '/itc-ack-' . bin2hex(random_bytes(5)); mkdir($d); file_put_contents("$d/.salt", 'x'); $m = [];
     $mail = function ($to, $s, $b, $h) use (&$m) { $m[] = [$to, mb_decode_mimeheader($s), quoted_printable_decode(preg_replace('/=\r\n/', '', $b)), implode("\n", $h)]; return true; };
     $p = ['email' => 'mario@example.com', 'first_name' => 'SPAMNAME', 'message' => 'SPAMTEXT', 'lang' => 'it', 'product' => 'it-cc'];
-    $r = [contact_ack($p, $mail, $d, 1800000000), contact_ack(['email' => 'MARIO@example.com'] + $p, $mail, $d, 1800000100), contact_ack($p, $mail, $d, 1800003700), contact_ack(['lang' => 'en', 'email' => 'x@example.com', 'service' => 'italtherm-annealing-furnaces'], $mail, $d, 1800000000), contact_ack(['email' => "a@b.it\r\nBcc: x@y.z"], $mail, $d, 1800000000)];
+    $r = [contact_ack($p, $mail, $d, 1800000000), contact_ack(['email' => 'MARIO@example.com'] + $p, $mail, $d, 1800000100), contact_ack($p, $mail, $d, 1800000200), contact_ack($p, $mail, $d, 1800000300), contact_ack($p, $mail, $d, 1800003700), contact_ack(['lang' => 'en', 'email' => 'x@example.com', 'service' => 'italtherm-annealing-furnaces'], $mail, $d, 1800000000), contact_ack(['email' => "a@b.it\r\nBcc: x@y.z"], $mail, $d, 1800000000)];
     array_map('unlink', glob("$d/{*,.salt}", GLOB_BRACE)); rmdir($d); echo json_encode([$r, $m]);`);
-  assert.deepEqual(o[0], [true, false, true, true, false]);
+  assert.deepEqual(o[0], [true, true, true, false, true, true, false]);
   const [to, subject, body, headers] = o[1][0];
   assert.equal(to, 'mario@example.com');
   assert.match(subject, /Abbiamo ricevuto la tua richiesta/);
   assert.match(body, /dal nostro sito per: IT\.CC\./);
   assert.ok(!/SPAM/.test(body + subject + headers));
   assert.match(headers, /Auto-Submitted: auto-replied/);
-  assert.match(o[1][2][2], /from our website about: ItalTherm Annealing Furnaces\./);
+  assert.match(o[1][4][2], /from our website about: ItalTherm Annealing Furnaces\./);
+});
+
+test('hidden copy: a separate message, never named in the first one; privacy acceptance written in both emails', () => {
+  const run = (bcc, fail) => php(`$GLOBALS['contact_overrides'] = ['to' => 'info@ital-therm.it', 'bcc' => '${bcc}']; $d = sys_get_temp_dir() . '/itc-bcc-' . bin2hex(random_bytes(5)); $m = [];
+    $mail = function ($to, $s, $b, $h) use (&$m) { $m[] = [$to, quoted_printable_decode($b), implode("\n", $h)]; return $to !== '${fail}'; };
+    $p = ['first_name' => 'Mario', 'last_name' => 'Rossi', 'email' => 'm@example.com', 'email_confirm' => 'm@example.com', 'message' => 'Buongiorno, una richiesta.', 'consent' => '1', 'lang' => 'it'];
+    $r = handle_contact($p, ['REQUEST_METHOD' => 'POST', 'REMOTE_ADDR' => '203.0.113.9'], $mail, $d, 1800000000); contact_ack($p, $mail, $d, 1800000000);
+    array_map('unlink', glob("$d/{*,.salt}", GLOB_BRACE)); rmdir($d); echo json_encode([$r['ok'], $m]);`);
+  let [ok, m] = run('copia@example.net', '');
+  assert.ok(ok);
+  assert.deepEqual(m.map((x) => x[0]), ['info@ital-therm.it', 'copia@example.net', 'm@example.com']);
+  assert.ok(!m[0].join().includes('copia@example.net') && !m[2].join().includes('copia@example.net'));
+  assert.match(m[0][1], /Privacy: informativa accettata dal cliente il 15\/01\/2027 09:00/);
+  assert.match(m[2][1], /hai accettato la nostra informativa privacy/);
+  [ok] = run('copia@example.net', 'info@ital-therm.it');
+  assert.ok(ok, 'the copy alone is enough');
+  [ok, m] = run('INFO@ital-therm.it', '');
+  assert.equal(m.length, 2, 'same address: no duplicate');
 });
 
 test('HTML version: typed text is escaped, logo inside the message, nothing loaded from the web', () => {

@@ -19,18 +19,15 @@ final class Publisher
         \Italtherm\Render\Seo::$noindex = $this->store->setting('noindex', '0') === '1';
         $bundle = $this->store->exportBundle(true);
         $bundle['redirects'] = array_map(fn ($r) => ['from' => $r['from_path'], 'to' => $r['to_path'], 'code' => (int) $r['code']], $this->store->db->all('SELECT from_path, to_path, code FROM redirects ORDER BY id'));
+        $bundle['stats'] = $this->store->setting('stats_enabled', '0') === '1';
+        if ($bundle['stats']) { // notice with Accept / Reject, counter script and privacy texts go together
+            foreach (['en', 'it'] as $l) {
+                $bundle[$l]['legal'] = Stats::legal($bundle[$l]['legal'] ?? [], $l);
+            }
+        }
         $files = \Italtherm\Render\Site::build($bundle, $this->root);
         if (!isset($files['en/index.html'], $files['it/index.html'])) {
             throw new \RuntimeException('Rendering incompleto: pagine principali mancanti, pubblicazione annullata.');
-        }
-        if ($this->store->setting('stats_enabled', '0') === '1') {
-            // Optional cookie-less visit counter: one tiny script that posts the page path to /hit.php.
-            foreach ($files as $rel => $content) {
-                if (str_ends_with($rel, '.html') && $rel !== '404.html' && str_contains($content, '</body>')) {
-                    $files[$rel] = str_replace('</body>', '<script src="/assets/js/hit.js" defer></script></body>', $content);
-                }
-            }
-            $files['assets/js/hit.js'] = "(function(){try{var p=location.pathname;if(/^\\/(en|it)\\//.test(p)&&navigator.sendBeacon){navigator.sendBeacon('/hit.php?p='+encodeURIComponent(p));}}catch(e){}})();\n";
         }
         $written = 0;
         foreach ($files as $rel => $content) {

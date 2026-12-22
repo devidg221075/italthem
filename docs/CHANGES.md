@@ -622,3 +622,13 @@ Quattro pacchetti Python (`lxml`, `packaging`, `pikepdf`, `pillow`, ~15 MB) eran
 
 ## Istruzioni di caricamento corrette (22 dicembre)
 - **Errore trovato e corretto**: `LEGGIMI-CARICAMENTO.txt` nello zip completo era rimasto alla versione senza back office (non nominava `_app`, `admin` e il pulsante Pubblica). Ora distingue aggiornamento e prima installazione.
+
+## Sito definitivo su ital-therm.it: statistiche, consensi, copia nascosta, indicizzazione (22 dicembre)
+- **Pacchetto per il sito definitivo**: `npm run release` ora produce pagine indicizzabili (`NOINDEX=1` solo per una copia di prova). Il wizard propone «Sito di prova» solo se l'indirizzo non è ital-therm.it; la Panoramica avvisa se il definitivo è nascosto a Google o se una copia è visibile.
+- **Statistiche dettagliate** (Statistiche): visite, pagine, canali, siti di provenienza, campagne, paesi, pagine di ingresso, passaggi tra pagine, azioni, dispositivi, schermo, browser, sistema, lingua, orari, CSV. Totali anonimi per tutti (nessun cookie, IP non salvato); percorso della singola visita solo con consenso. Conservazione: 90 giorni i percorsi, 25 mesi i totali.
+- **Avviso «Accetta / Rifiuta»** con pulsanti uguali e «Preferenze cookie» nel footer; la revoca cancella la visita. Informativa e cookie policy (IT/EN) si aggiornano da sole alla pubblicazione in base all'interruttore delle statistiche.
+- **Moduli**: casella obbligatoria con richiesta esplicita («Ho letto e accetto l’informativa privacy e autorizzo il trattamento…»); accettazione con data nell'email all'azienda, frase nella conferma al cliente, riga nell'archivio Richieste.
+- **Copia nascosta** delle richieste (Impostazioni e wizard): invio separato, il destinatario non la vede; arriva anche se la casella principale rifiuta il messaggio. L'informativa cita l'assistenza tecnica tra i destinatari.
+- **Conferme al cliente**: una per richiesta, massimo tre all'ora per indirizzo (prima una).
+- **Errori trovati e corretti**: il contatore era acceso sul sito di prova mentre l'informativa diceva «nessuna analisi statistica»; in Panoramica «Visite» contava le pagine viste (ora «Pagine viste»); l'archivio Richieste indicava sempre info@ital-therm.it anche con un altro destinatario.
+- **Da validare** con il titolare o un consulente: testi privacy, tempi di conservazione, nomina a responsabile del trattamento di chi riceve la copia.

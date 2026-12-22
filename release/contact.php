@@ -11,7 +11,7 @@ if (is_file(__DIR__ . '/_app/bootstrap.php')) {
     try {
         require_once __DIR__ . '/_app/bootstrap.php';
         $ov = \Italtherm\App\Archive::catalogue(); // products and services added in the back office
-        foreach (\Italtherm\App\Archive::settings(['mail_to', 'mail_from']) as $k => $v) {
+        foreach (\Italtherm\App\Archive::settings(['mail_to', 'mail_from', 'mail_bcc']) as $k => $v) {
             if ($v !== null && filter_var($v, FILTER_VALIDATE_EMAIL) && !preg_match('/[\r\n]/', $v)) {
                 $ov[substr($k, 5)] = $v;
             }
