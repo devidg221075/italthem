@@ -619,3 +619,6 @@ Quattro pacchetti Python (`lxml`, `packaging`, `pikepdf`, `pillow`, ~15 MB) eran
 - Il logo viaggia dentro l'email: aprendola non si contatta alcun sito. I testi scritti dal cliente non possono inserire codice.
 - I collegamenti usano l'indirizzo registrato quando si preme **Pubblica**: prima della prima pubblicazione dopo l'aggiornamento non compaiono.
 - **Refuso trovato e corretto**: titolo della tabella inglese di IT.MT «TILT/NG … MELT/NG» → «TILTING … MELTING» (letto solo dagli screen reader). Sul sito già installato si aggiorna all'apertura del back office.
+
+## Istruzioni di caricamento corrette (22 dicembre)
+- **Errore trovato e corretto**: `LEGGIMI-CARICAMENTO.txt` nello zip completo era rimasto alla versione senza back office (non nominava `_app`, `admin` e il pulsante Pubblica). Ora distingue aggiornamento e prima installazione.
